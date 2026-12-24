@@ -122,12 +122,60 @@ touch-action: none;
 .btn-expand { background: #3498db; }
 .btn-clear { background: #e74c3c; }
 .scratchpad-canvas { flex: 1; width: 100%; height: 100%; display: block; background: #fffdf0; touch-action: none; cursor: crosshair; }
+
+/* ===== Чистый учебный интерфейс ===== */
+:root{color-scheme:light;--ink:#24364b;--muted:#718096;--blue:#3977a8;--line:#dce7ef;--border:#d7e0e8}
+*{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{background:#edf2f6;padding:22px 14px;color:var(--ink)}
+.app-container{max-width:900px;padding:26px 30px 22px;border:1px solid #dfe6ed;border-radius:16px;box-shadow:0 12px 36px rgba(34,54,76,.09)}
+.app-heading{display:flex;align-items:center;gap:15px;margin:0 0 22px;padding:2px 0 20px;border-bottom:1px solid #e8edf2}
+.heading-mark{width:48px;height:48px;display:grid;place-items:center;border:1px solid #c9dceb;border-radius:12px;background:#edf5fb;color:#326f9e;font:29px Georgia,serif}
+.eyebrow{font-size:10px;letter-spacing:1.35px;font-weight:750;color:#6b879e;margin:0 0 4px}
+.app-heading h3{text-align:left;margin:0;color:#23384e;font-size:23px}
+.heading-subtitle{margin-top:4px;color:#7a8998;font-size:13px}
+.session-settings{justify-content:flex-start;background:#f7f9fb;border:1px solid #e5ebf0;border-radius:10px;padding:10px 13px;color:#526579}
+.session-settings select,.mode-panel select{appearance:none;background:#fff;border:1px solid #d4dee7;border-radius:8px;color:#263b50;font-weight:600;padding:9px 36px 9px 11px;font-size:14px;min-height:40px}
+.mode-panel{display:grid;grid-template-columns:1fr 1.25fr;gap:14px;margin:0 0 14px;padding:16px;background:#f7f9fb;border:1px solid #e3eaf0;border-radius:12px}
+.field-group{display:flex;flex-direction:column;gap:7px;min-width:0}.field-group label{font-size:12px;font-weight:700;color:#66798c}
+.select-wrap{position:relative}.select-wrap select{width:100%;cursor:pointer}
+.select-chevron{position:absolute;right:13px;top:50%;width:8px;height:8px;border-right:1.7px solid #657b8e;border-bottom:1.7px solid #657b8e;transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.score-board{background:#263e55;border-radius:10px;padding:12px 15px;margin:0 0 14px;color:#f7fbff;font-size:13px}.score-board span{color:#b9e2cb}
+#toggle-pad-btn{width:100%;margin:0 0 14px;padding:10px 14px;display:flex;justify-content:center;align-items:center;gap:9px;background:#edf4f9;color:#315d7e;border:1px solid #d5e4ef;border-radius:9px;font-size:13px;font-weight:650}
+#toggle-pad-btn svg,.sound-toggle svg,.btn-expand svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sound-toggle{top:25px;right:25px;width:36px;height:36px;border:1px solid #e0e7ed;border-radius:10px;background:#f6f8fa;color:#61778a}
+.notebook-wrapper{border:1px solid #d7e2eb;border-radius:12px;background:#fff;overflow:auto;max-width:100%;margin-bottom:14px;box-shadow:inset 0 1px 2px rgba(28,52,74,.025)}
+.notebook{display:block;width:100%;min-width:0;min-height:310px;padding:30px 28px;background-color:#fff;background-image:linear-gradient(to right,rgba(115,164,198,.17) 1px,transparent 1px),linear-gradient(to bottom,rgba(115,164,198,.17) 1px,transparent 1px);background-size:28px 28px}
+.notebook::before{content:"";display:block;position:absolute;left:46px;top:0;bottom:0;width:1px;background:rgba(207,111,111,.35)}
+.fraction-task{min-height:110px;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;color:#23384e;font:500 clamp(23px,4vw,34px) Georgia,serif;text-align:center;padding:16px 6px}
+.fraction-task .task-note{width:100%;font:600 12px/1.4 Inter,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#7c8fa1}
+.fraction{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.12;min-width:25px;font-family:Georgia,serif}
+.fraction .numerator{padding:0 5px 3px;border-bottom:1.6px solid currentColor}.fraction .denominator{padding:3px 5px 0}
+.fraction-answer{display:flex;justify-content:center;align-items:center;gap:20px;flex-wrap:wrap;padding:16px 8px 20px;min-height:90px}
+.answer-group{display:flex;align-items:center;gap:9px}.answer-label{font:600 12px Inter,system-ui,sans-serif;color:#708195}
+.answer-fraction{display:flex;flex-direction:column;align-items:center;gap:4px}
+.answer-fraction input{width:58px;height:34px;border:1px solid #b9cad8;border-radius:6px;background:rgba(255,255,255,.92);text-align:center;color:#245d86;font-size:17px;font-weight:650;outline:none}
+.answer-fraction input:focus{border-color:#4b91bf;box-shadow:0 0 0 3px rgba(75,145,191,.14);background:#fff}
+.answer-fraction .answer-bar{height:2px;width:48px;background:#526d83}
+.answer-hint{width:100%;text-align:center;font-size:12px;color:#8090a0}
+.action-container{gap:10px;margin:0}.action-container button{min-height:46px;border-radius:9px;font-size:14px;font-weight:650}
+button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{background:#eaf1f6;color:#31536f;border:1px solid #d4e0e9;flex:1}
+.button-icon{font-size:17px;margin-right:5px}#result-msg{font-size:14px;margin-top:12px;min-height:24px}
+.correct-text{color:#34785c}.incorrect-text{color:#b64b4b}
+.footer-contact{border-top:1px solid #e8edf2;color:#8a98a6;font-size:12px;margin-top:18px}.footer-contact a{color:#47799f}
+.modal{background:rgba(32,53,73,.96);border-radius:16px}.modal button{background:#315f82!important;border-radius:9px}
+.scratchpad{border:1px solid #cbd9e4;border-radius:12px;background:#fff;box-shadow:0 14px 40px rgba(26,45,65,.2)}
+.scratchpad-header{background:#263e55;padding:9px 11px;font-size:11px;letter-spacing:.5px}
+.scratchpad-btns button{border-radius:6px}.btn-expand{background:#477da3}.btn-clear{background:#f0f3f6;color:#53697d}
+.btn-expand svg{width:16px;height:16px}
+.scratchpad-canvas{background-color:#fff;background-image:linear-gradient(rgba(115,164,198,.18) 1px,transparent 1px),linear-gradient(90deg,rgba(115,164,198,.18) 1px,transparent 1px);background-size:24px 24px}
+@media(max-width:600px){body{padding:10px 8px}.app-container{padding:19px 13px 16px;border-radius:13px}.app-heading{padding-right:40px;gap:11px}.heading-mark{width:42px;height:42px;flex:0 0 42px}.app-heading h3{font-size:19px}.mode-panel{grid-template-columns:1fr;gap:10px;padding:12px}.notebook{padding:20px 12px;min-height:280px;background-size:24px 24px}.notebook::before{left:22px}.fraction-task{font-size:26px;gap:9px}.answer-fraction input{width:52px}.action-container{flex-direction:column}.action-container button{width:100%;flex:auto!important}.sound-toggle{top:18px;right:15px}}
+
 </style>
 </head>
 <body>
 <div class="app-container">
-<button class="sound-toggle" id="sound-toggle" onclick="toggleSound()" title="Звук">🔊</button>
-<h3>Математический Контрольный Тренажёр</h3>
+<button class="sound-toggle" id="sound-toggle" onclick="toggleSound()" title="Звук" aria-label="Звук"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11"/></svg></button>
+<div class="app-heading"><div class="heading-mark" aria-hidden="true">∑</div><div><p class="eyebrow">МАТЕМАТИКА · 5 КЛАСС</p><h3>Тренажёр по дробям</h3><p class="heading-subtitle">Тренируйся, решай и проверяй себя</p></div></div>
 <div class="session-settings">
 <label for="total-tasks-select">Примеров в сессии:</label>
 <select id="total-tasks-select" onchange="restartSession()">
@@ -141,26 +189,23 @@ touch-action: none;
 <div id="task-counter">Пример: 1 из 10</div>
 <div>Верно: <span id="correct-counter">0</span></div>
 </div>
-<div class="controls">
-<button class="op-btn" id="btn-add" onclick="selectOperation('add')">+</button>
-<button class="op-btn" id="btn-sub" onclick="selectOperation('sub')">-</button>
-<button class="op-btn" id="btn-mul" onclick="selectOperation('mul')">×</button>
-<button class="op-btn" id="btn-div" onclick="selectOperation('div')">÷</button>
-<button class="op-btn" id="btn-pow" onclick="selectOperation('pow')">aⁿ</button>
-</div>
-<button id="toggle-pad-btn" onclick="toggleScratchpad()">📝 Показать черновик</button>
+<section class="mode-panel" aria-label="Выбор режима">
+<div class="field-group"><label for="mode-select">Режим</label><div class="select-wrap"><select id="mode-select" onchange="changeFractionMode()"><option value="calc">Вычисления</option><option value="fractions">Работа с дробями</option></select><span class="select-chevron" aria-hidden="true"></span></div></div>
+<div class="field-group"><label for="topic-select">Тип задания</label><div class="select-wrap"><select id="topic-select" onchange="changeFractionTopic()"><option value="addsub">Сложение и вычитание</option><option value="mixed">Смешанные числа</option><option value="brackets">Выражения со скобками</option></select><span class="select-chevron" aria-hidden="true"></span></div></div>
+</section>
+<button id="toggle-pad-btn" onclick="toggleScratchpad()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l11-11a2.1 2.1 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg><span>Открыть черновик</span></button>
 <div class="notebook-wrapper">
 <div class="notebook" id="notebook-box">
-<div id="math-matrix-container" class="math-matrix"></div>
+<div id="fraction-task" class="fraction-task"></div><div id="fraction-answer" class="fraction-answer"></div><div id="math-matrix-container" class="math-matrix" hidden></div>
 </div>
 </div>
 <div class="action-container">
-<button id="check-btn" onclick="checkAnswer()">✔️ Проверить пример</button>
-<button id="next-btn" onclick="goToNextTask()">Дальше ➡️</button>
+<button id="check-btn" onclick="checkAnswer()"><span class="button-icon">✓</span>Проверить ответ</button>
+<button id="next-btn" onclick="goToNextTask()"><span class="button-icon">→</span>Следующее задание</button>
 </div>
 <div id="result-msg"></div>
 <div class="modal" id="finish-modal">
-<h2>Сессия завершена! 🎉</h2>
+<h2>Сессия завершена</h2>
 <p id="final-score">Ваш результат: 0 из 10</p>
 <button onclick="restartSession()" style="background: #2ecc71; padding: 12px 25px; font-size: 1rem;">Пройти заново</button>
 </div>
@@ -170,9 +215,9 @@ touch-action: none;
 </div>
 <div class="scratchpad" id="pad">
 <div class="scratchpad-header" id="pad-header">
-<span>ЧЕРНОВИК (тяни)</span>
+<span>ЧЕРНОВИК</span>
 <div class="scratchpad-btns">
-<button type="button" class="btn-expand" id="btn-pad-size" title="Изменить размер">⤢</button>
+<button type="button" class="btn-expand" id="btn-pad-size" title="Изменить размер" aria-label="Изменить размер"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M3 3l7 7M16 21h5v-5m0 5-7-7"/></svg></button>
 <button type="button" class="btn-clear" id="btn-pad-clear">Стереть</button>
 </div>
 </div>
@@ -204,7 +249,7 @@ return true;
 function toggleSound() {
 soundEnabled = !soundEnabled;
 const btn = document.getElementById('sound-toggle');
-btn.textContent = soundEnabled ? '🔊' : '🔇';
+btn.innerHTML = soundEnabled ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M16 9a5 5 0 0 1 0 6"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="m17 9 5 6m0-6-5 6"/></svg>';
 if (soundEnabled) {
 ensureAudio();
 playTick();
@@ -281,10 +326,10 @@ const pad = document.getElementById('pad');
 const btn = document.getElementById('toggle-pad-btn');
 if (pad.style.display === 'flex') {
 pad.style.display = 'none';
-btn.textContent = '📝 Показать черновик';
+btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l11-11a2.1 2.1 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg><span>Открыть черновик</span>';
 } else {
 pad.style.display = 'flex';
-btn.textContent = '❌ Скрыть черновик';
+btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg><span>Скрыть черновик</span>';
 requestAnimationFrame(resizeCanvas);
 }
 }
@@ -667,7 +712,7 @@ allCorrect = false;
 });
 if (allCorrect) {
 correctCount++;
-msg.innerHTML = "Абсолютно верно! Присвоено 1 очко. 🌟";
+msg.innerHTML = "Верно. Задание выполнено.";
 msg.className = "correct-text";
 playSuccess();
 playVibrate([40, 30, 50]);
@@ -824,7 +869,76 @@ window.addEventListener('resize', () => {
         pad.style.top = `${newTop}px`;
     }
 });
-selectOperation('add');
+
+/* ===== Тренажёр дробей: два учебных режима ===== */
+let fractionMode='calc',fractionTopic='addsub',fractionTask=null,fractionExpected=[];
+function fractionGcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){const t=b;b=a%b;a=t;}return a||1;}
+function fractionLcm(a,b){return Math.abs(a*b)/fractionGcd(a,b);}
+function fractionMake(n,d){if(d<0){n=-n;d=-d;}const g=fractionGcd(n,d);return {n:n/g,d:d/g};}
+function fractionAdd(a,b){return fractionMake(a.n*b.d+b.n*a.d,a.d*b.d);}
+function fractionSub(a,b){return fractionMake(a.n*b.d-b.n*a.d,a.d*b.d);}
+function fractionRandom(){const d=Math.floor(Math.random()*9)+3;return fractionMake(Math.floor(Math.random()*(d-1))+1,d);}
+function fractionHtml(f){return '<span class="fraction"><span class="numerator">'+f.n+'</span><span class="denominator">'+f.d+'</span></span>';}
+function fractionText(f){return f.n+'/'+f.d;}
+function fractionEquivalent(a,b){return Number(a.n)*Number(b.d)===Number(b.n)*Number(a.d);}
+function fractionSetTopicOptions(){const s=document.getElementById('topic-select');const opts=fractionMode==='calc'?[['addsub','Сложение и вычитание'],['mixed','Смешанные числа'],['brackets','Выражения со скобками']]:[['reduce','Сокращение дробей'],['target','К заданному знаменателю'],['common','Общий знаменатель']];s.innerHTML=opts.map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('');fractionTopic=opts[0][0];}
+function changeFractionMode(){fractionMode=document.getElementById('mode-select').value;fractionSetTopicOptions();restartSession();}
+function changeFractionTopic(){fractionTopic=document.getElementById('topic-select').value;restartSession();}
+function selectOperation(){restartSession();}
+function generateExample(){
+ maxTasks=parseInt(document.getElementById('total-tasks-select').value,10)||10;
+ document.getElementById('result-msg').textContent='';document.getElementById('result-msg').className='';
+ document.getElementById('check-btn').style.display='flex';document.getElementById('next-btn').style.display='none';
+ document.getElementById('task-counter').textContent='Задание: '+currentTaskIndex+' из '+maxTasks;document.getElementById('correct-counter').textContent=correctCount;
+ fractionExpected=[];const a=fractionRandom(),b=fractionRandom(),c=fractionRandom();
+ if(fractionMode==='calc'&&fractionTopic==='addsub'){
+  const subtract=Math.random()<.5;const left=subtract&&a.n/a.d<b.n/b.d?b:a;const right=left===a?b:a;
+  fractionTask={html:fractionHtml(left)+' <span>'+(subtract?'−':'+')+'</span> '+fractionHtml(right),answer:[subtract?fractionSub(left,right):fractionAdd(left,right)],note:'Вычисли и запиши несократимую дробь'};
+ }else if(fractionMode==='calc'&&fractionTopic==='mixed'){
+  const whole=Math.floor(Math.random()*4)+2;fractionTask={html:whole+' + '+fractionHtml(a),answer:[fractionMake(whole*a.d+a.n,a.d)],note:'Преобразуй смешанное число и вычисли'};
+ }else if(fractionMode==='calc'){
+  fractionTask={html:fractionHtml(a)+' + ('+fractionHtml(b)+' − '+fractionHtml(c)+')',answer:[fractionAdd(a,fractionSub(b,c))],note:'Соблюдай порядок действий'};
+ }else if(fractionTopic==='reduce'){
+  const k=Math.floor(Math.random()*5)+2;fractionTask={html:'Сократи дробь: '+fractionHtml({n:a.n*k,d:a.d*k}),answer:[a],note:'Введи числитель и знаменатель несократимой дроби'};
+ }else if(fractionTopic==='target'){
+  const k=Math.floor(Math.random()*5)+2;fractionTask={html:'Приведи '+fractionHtml(a)+' к знаменателю <b>'+(a.d*k)+'</b>',answer:[fractionMake(a.n*k,a.d*k)],note:'Значение дроби должно остаться прежним'};
+ }else{
+  const den=fractionLcm(a.d,b.d);fractionTask={html:'Приведи к общему знаменателю:<br>'+fractionHtml(a)+' <span>и</span> '+fractionHtml(b),answer:[fractionMake(a.n*(den/a.d),den),fractionMake(b.n*(den/b.d),den)],note:'Заполни обе дроби. Знаменатели должны совпадать'};
+ }
+ currentCorrectAnswer=fractionTask.answer.length===1?fractionTask.answer[0]:fractionTask.answer;
+ document.getElementById('fraction-task').innerHTML='<div class="task-note">'+fractionTask.note+'</div>'+fractionTask.html;buildInteractiveGrid();
+}
+function buildInteractiveGrid(){
+ const area=document.getElementById('fraction-answer');area.innerHTML='';
+ fractionTask.answer.forEach((f,i)=>{
+  const group=document.createElement('div');group.className='answer-group';
+  if(fractionTask.answer.length>1){const label=document.createElement('span');label.className='answer-label';label.textContent=i===0?'Первая':'Вторая';group.appendChild(label);}
+  const box=document.createElement('div');box.className='answer-fraction';
+  const n=document.createElement('input');n.type='text';n.inputMode='numeric';n.pattern='[0-9]*';n.maxLength=5;n.autocomplete='off';n.setAttribute('aria-label','Числитель '+(i+1));
+  const bar=document.createElement('div');bar.className='answer-bar';
+  const d=document.createElement('input');d.type='text';d.inputMode='numeric';d.pattern='[0-9]*';d.maxLength=5;d.autocomplete='off';d.setAttribute('aria-label','Знаменатель '+(i+1));
+  box.append(n,bar,d);group.appendChild(box);area.appendChild(group);fractionExpected.push({n,d,expected:f});
+ });
+ if(fractionTask.answer.length===2){const hint=document.createElement('div');hint.className='answer-hint';hint.textContent='У обеих дробей должен получиться одинаковый знаменатель';area.appendChild(hint);}
+ const inputs=Array.from(area.querySelectorAll('input'));inputs.forEach((input,i)=>input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(inputs[i+1])inputs[i+1].focus();else checkAnswer();}}));if(inputs[0])inputs[0].focus();
+}
+function checkAnswer(){
+ const msg=document.getElementById('result-msg'),values=[];
+ for(const item of fractionExpected){const n=item.n.value.trim(),d=item.d.value.trim();if(!/^\d+$/.test(n)||!/^\d+$/.test(d)||Number(d)===0){msg.textContent='Заполни все поля числами. Знаменатель не может быть нулём.';msg.className='incorrect-text';playError();return;}values.push(fractionMake(Number(n),Number(d)));}
+ let correct=values.every((v,i)=>fractionEquivalent(v,fractionExpected[i].expected));
+ if(fractionMode==='fractions'&&fractionTopic==='reduce')correct=correct&&values[0].n===fractionExpected[0].expected.n&&values[0].d===fractionExpected[0].expected.d;
+ if(values.length===2)correct=correct&&values[0].d===values[1].d;
+ fractionExpected.forEach(x=>{x.n.disabled=true;x.d.disabled=true;});
+ if(correct){correctCount++;msg.textContent='Верно. Задание выполнено.';msg.className='correct-text';playSuccess();playVibrate([40,30,50]);}
+ else{msg.textContent='Пока неверно. Правильный ответ: '+fractionExpected.map(x=>fractionText(x.expected)).join(' и ')+'.';msg.className='incorrect-text';playError();playVibrate([80,40,80]);}
+ document.getElementById('check-btn').style.display='none';document.getElementById('next-btn').style.display='flex';document.getElementById('correct-counter').textContent=correctCount;
+}
+function restartSession(){currentTaskIndex=1;correctCount=0;document.getElementById('finish-modal').style.display='none';generateExample();}
+function goToNextTask(){playTick();if(currentTaskIndex<maxTasks){currentTaskIndex++;generateExample();}else showFinalModal();}
+function showFinalModal(){const title=(fractionMode==='calc'?'Вычисления':'Работа с дробями')+' · '+document.getElementById('topic-select').selectedOptions[0].textContent;document.getElementById('final-score').innerHTML='Тема: <b>'+title+'</b><br>Ваш результат:<br><b style="font-size:2rem;color:#b9e2cb">'+correctCount+'</b> из '+maxTasks;document.getElementById('finish-modal').style.display='flex';playFinish();}
+function initFractionTrainer(){fractionMode=document.getElementById('mode-select').value;fractionSetTopicOptions();restartSession();}
+
+initFractionTrainer();
 </script>
 </body>
 </html>
