@@ -170,6 +170,44 @@ button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{backgroun
 .scratchpad-canvas{background-color:#fff;background-image:linear-gradient(rgba(115,164,198,.18) 1px,transparent 1px),linear-gradient(90deg,rgba(115,164,198,.18) 1px,transparent 1px);background-size:24px 24px}
 @media(max-width:600px){body{padding:10px 8px}.app-container{padding:19px 13px 16px;border-radius:13px}.app-heading{padding-right:40px;gap:11px}.heading-mark{width:42px;height:42px;flex:0 0 42px}.app-heading h3{font-size:19px}.mode-panel{grid-template-columns:1fr;gap:10px;padding:12px}.notebook{padding:20px 12px;min-height:280px;background-size:24px 24px}.notebook::before{left:22px}.fraction-task{font-size:26px;gap:9px}.answer-fraction input{width:52px}.action-container{flex-direction:column}.action-container button{width:100%;flex:auto!important}.sound-toggle{top:18px;right:15px}}
 
+
+/* ===== Обновление черновика и справочника ===== */
+.scratchpad{width:390px;height:470px;min-width:290px;min-height:320px;max-width:calc(100vw - 20px);max-height:calc(100vh - 20px);resize:both}
+.scratchpad.expanded{width:540px;height:620px}
+.scratchpad-header{flex:0 0 auto}
+.pad-tabs{display:flex;gap:5px;padding:8px 10px 0;background:#f4f7fa;border-bottom:1px solid #dfe7ee;flex:0 0 auto}
+.pad-tab{background:transparent;color:#6b7d8e;border-radius:7px 7px 0 0;padding:9px 14px;font-size:12px;border:1px solid transparent;border-bottom:0}
+.pad-tab.active{background:#fff;color:#2d5e80;border-color:#d8e2eb;font-weight:750}
+.pad-canvas-pane{display:flex;flex:1;min-height:0;overflow:hidden}
+.scratchpad-canvas{min-height:0;flex:1}
+.pad-guide-pane{flex:1;min-height:0;overflow:auto;background:#fff;padding:18px 20px 14px;display:flex;flex-direction:column;gap:12px}
+.pad-guide-pane[hidden]{display:none}
+.guide-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;border-bottom:1px solid #e8edf2;padding-bottom:12px}
+.guide-kicker{font-size:9px;font-weight:800;letter-spacing:1.2px;color:#7790a4;margin-bottom:5px}
+.guide-top h2{font:650 20px/1.2 Inter,system-ui,sans-serif;color:#263e55}
+.guide-page-count{white-space:nowrap;background:#edf4f8;border:1px solid #dce7ef;color:#52738d;border-radius:7px;padding:6px 8px;font-size:11px;font-weight:700}
+.guide-content{font:14px/1.58 Inter,system-ui,sans-serif;color:#42566a;flex:1}
+.guide-content p{margin:0 0 10px}
+.guide-content h3{font:700 14px/1.3 Inter,system-ui,sans-serif;text-align:left;color:#294a65;margin:14px 0 7px}
+.guide-content ol,.guide-content ul{padding-left:21px;margin:6px 0 12px}
+.guide-content li{margin:0 0 5px}
+.guide-example{background:#f4f8fb;border:1px solid #dce8f0;border-left:3px solid #6b9abb;border-radius:8px;padding:10px 12px;margin:10px 0;color:#29465e}
+.guide-formula{font:600 16px/1.7 Georgia,serif;color:#233e56;letter-spacing:.1px}
+.guide-tip{background:#fff8e9;border:1px solid #f0e2c2;border-radius:8px;padding:9px 11px;margin:10px 0;color:#765c2e}
+.guide-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #e8edf2;padding-top:10px}
+.guide-controls button{background:#315f82;border-radius:7px;padding:8px 13px;font-size:12px}
+.guide-controls button:disabled{background:#dce4ea;color:#8a98a5;cursor:default}
+.guide-dots{display:flex;gap:4px;justify-content:center;flex:1;flex-wrap:wrap}
+.guide-dot{width:6px;height:6px;min-width:6px;padding:0;border-radius:50%;background:#cbd8e2}
+.guide-dot.active{background:#477da3;transform:scale(1.35)}
+.cancel-work{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;width:100%;margin-top:8px}
+.cancel-part{position:relative;cursor:pointer;border-radius:4px;padding:1px 5px;user-select:none}
+.cancel-part.crossed:after{content:"";position:absolute;left:-2px;right:-2px;top:50%;height:2px;background:#b64b4b;transform:rotate(-24deg);pointer-events:none}
+.cancel-part:focus{outline:2px solid #8bb2cf}
+.cancel-factor{display:flex;align-items:center;gap:8px;font:600 12px Inter,system-ui,sans-serif;color:#6b7f91}
+.cancel-factor input{width:58px;height:32px;border:1px solid #b9cad8;border-radius:6px;text-align:center;color:#245d86;font-weight:700}
+@media(max-width:600px){.scratchpad{right:5px;width:calc(100vw - 20px);height:65vh;min-width:260px;resize:both}.scratchpad.expanded{width:calc(100vw - 12px);height:78vh}.pad-guide-pane{padding:14px 13px}.guide-top h2{font-size:17px}}
+
 </style>
 </head>
 <body>
@@ -221,7 +259,16 @@ button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{backgroun
 <button type="button" class="btn-clear" id="btn-pad-clear">Стереть</button>
 </div>
 </div>
-<canvas class="scratchpad-canvas" id="canvas"></canvas>
+<div class="pad-tabs" role="tablist" aria-label="Инструменты">
+<button type="button" class="pad-tab active" id="pad-tab-draft" role="tab" aria-selected="true">Черновик</button>
+<button type="button" class="pad-tab" id="pad-tab-guide" role="tab" aria-selected="false">Справочник</button>
+</div>
+<div class="pad-canvas-pane" id="pad-canvas-pane"><canvas class="scratchpad-canvas" id="canvas"></canvas></div>
+<section class="pad-guide-pane" id="pad-guide-pane" hidden>
+<div class="guide-top"><div><div class="guide-kicker">СПРАВОЧНИК ПО МАТЕМАТИКЕ</div><h2 id="guide-title">Сокращение дробей</h2></div><div class="guide-page-count" id="guide-page-count">1 / 20</div></div>
+<div class="guide-content" id="guide-content"></div>
+<div class="guide-controls"><button type="button" id="guide-prev" disabled>Назад</button><div class="guide-dots" id="guide-dots"></div><button type="button" id="guide-next">Далее</button></div>
+</section>
 </div>
 <script>
 // ============ Звуковая система ============
@@ -939,6 +986,150 @@ function showFinalModal(){const title=(fractionMode==='calc'?'Вычислени
 function initFractionTrainer(){fractionMode=document.getElementById('mode-select').value;fractionSetTopicOptions();restartSession();}
 
 initFractionTrainer();
+
+/* ===== Более содержательные задания, сокращение с зачёркиванием и 20-страничный справочник ===== */
+function fractionRandom(){
+ const d=Math.floor(Math.random()*15)+6;
+ return fractionMake(Math.floor(Math.random()*(d-1))+1,d);
+}
+function gcdPositive(a,b){while(b){const t=b;b=a%b;a=t;}return Math.abs(a)||1;}
+function fractionDisplayMixed(w,f){return w+' <span class="fraction"><span class="numerator">'+f.n+'</span><span class="denominator">'+f.d+'</span></span>';}
+function generateExample(){
+ maxTasks=parseInt(document.getElementById('total-tasks-select').value,10)||10;
+ document.getElementById('result-msg').textContent='';document.getElementById('result-msg').className='';
+ document.getElementById('check-btn').style.display='flex';document.getElementById('next-btn').style.display='none';
+ document.getElementById('task-counter').textContent='Задание: '+currentTaskIndex+' из '+maxTasks;
+ document.getElementById('correct-counter').textContent=correctCount;
+ fractionExpected=[];let a=fractionRandom(),b=fractionRandom(),c=fractionRandom();
+ const op=Math.random()<.5?'+':'−';
+ if(fractionMode==='calc'&&fractionTopic==='addsub'){
+  let left=a,right=b;if(op==='−'&&left.n/left.d<right.n/right.d){left=b;right=a;}
+  const ans=op==='+'?fractionAdd(left,right):fractionSub(left,right);
+  fractionTask={html:fractionHtml(left)+' <span>'+op+'</span> '+fractionHtml(right),answer:[ans],note:'Вычисли. Найди общий знаменатель и сократи результат'};
+ }else if(fractionMode==='calc'&&fractionTopic==='mixed'){
+  const w1=Math.floor(Math.random()*5)+2,w2=Math.floor(Math.random()*4)+1;
+  const f1=fractionRandom(),f2=fractionRandom();
+  const left=fractionMake(w1*f1.d+f1.n,f1.d),right=fractionMake(w2*f2.d+f2.n,f2.d);
+  const subtract=Math.random()<.5;
+  let ans=subtract?fractionSub(left,right):fractionAdd(left,right);
+  if(ans.n<0){ans=fractionSub(right,left);}
+  fractionTask={html:fractionDisplayMixed(w1,f1)+' '+(subtract?'−':'+')+' '+fractionDisplayMixed(w2,f2),answer:[ans],note:'Преобразуй смешанные числа в неправильные дроби. Ответ сократи'};
+ }else if(fractionMode==='calc'){
+  let innerLeft=b,innerRight=c;if(innerLeft.n/innerLeft.d<innerRight.n/innerRight.d){innerLeft=c;innerRight=b;}
+  const inner=fractionSub(innerLeft,innerRight);
+  const addLeft=Math.random()<.5;
+  const ans=addLeft?fractionAdd(a,inner):fractionSub(a,inner);
+  const safeAns=ans.n<0?fractionAdd(a,inner):ans;
+  fractionTask={html:fractionHtml(a)+' + ('+fractionHtml(innerLeft)+' − '+fractionHtml(innerRight)+')',answer:[safeAns],note:'Сначала выполни действие в скобках, затем вычисли и сократи'};
+ }else if(fractionTopic==='reduce'){
+  const k=Math.floor(Math.random()*8)+2;
+  const original={n:a.n*k,d:a.d*k};
+  fractionTask={html:'Сократи дробь:<div class="cancel-work"><span class="fraction"><span class="numerator cancel-part" tabindex="0" role="button" aria-label="Зачеркнуть числитель">'+original.n+'</span><span class="denominator cancel-part" tabindex="0" role="button" aria-label="Зачеркнуть знаменатель">'+original.d+'</span></span><span style="font:14px Inter,sans-serif;color:#8292a1">Нажми на числитель и знаменатель, чтобы зачеркнуть</span></div>',answer:[a],note:'Найди общий делитель. Зачеркни оба числа и запиши результат'};
+ }else if(fractionTopic==='target'){
+  const k=Math.floor(Math.random()*7)+2;
+  fractionTask={html:'Приведи '+fractionHtml(a)+' к знаменателю <b>'+(a.d*k)+'</b>',answer:[fractionMake(a.n*k,a.d*k)],note:'На какое число нужно умножить числитель и знаменатель?'};
+ }else{
+  const den=fractionLcm(a.d,b.d);
+  fractionTask={html:'Приведи к наименьшему общему знаменателю:<br>'+fractionHtml(a)+' <span>и</span> '+fractionHtml(b),answer:[fractionMake(a.n*(den/a.d),den),fractionMake(b.n*(den/b.d),den)],note:'Найди НОЗ. Обе дроби должны получить одинаковый знаменатель'};
+ }
+ currentCorrectAnswer=fractionTask.answer.length===1?fractionTask.answer[0]:fractionTask.answer;
+ document.getElementById('fraction-task').innerHTML='<div class="task-note">'+fractionTask.note+'</div>'+fractionTask.html;
+ if(fractionMode==='fractions'&&fractionTopic==='reduce'){
+  document.querySelectorAll('.cancel-part').forEach(el=>{
+   const toggle=()=>el.classList.toggle('crossed');
+   el.addEventListener('click',toggle);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}});
+  });
+ }
+ buildInteractiveGrid();
+}
+let cancelFactorInput=null;
+const originalBuildInteractiveGrid=buildInteractiveGrid;
+function buildInteractiveGrid(){
+ originalBuildInteractiveGrid();
+ cancelFactorInput=null;
+ if(fractionMode==='fractions'&&fractionTopic==='reduce'){
+  const wrap=document.createElement('div');wrap.className='cancel-factor';
+  wrap.innerHTML='<label for="cancel-factor-input">Общий делитель:</label><input id="cancel-factor-input" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" aria-label="Общий делитель">';
+  document.getElementById('fraction-answer').prepend(wrap);
+  cancelFactorInput=wrap.querySelector('input');
+ }
+}
+const originalFractionCheck=checkAnswer;
+function checkAnswer(){
+ if(fractionMode==='fractions'&&fractionTopic==='reduce'){
+  const msg=document.getElementById('result-msg');
+  const crossed=document.querySelectorAll('.cancel-part.crossed').length===2;
+  const factor=Number(cancelFactorInput?.value||0);
+  const expectedFactor=gcdPositive(Number(document.querySelector('.cancel-part').textContent),Number(document.querySelectorAll('.cancel-part')[1].textContent));
+  if(!crossed||factor!==expectedFactor){
+   msg.textContent=!crossed?'Сначала зачеркни числитель и знаменатель.':'Укажи правильный общий делитель числителя и знаменателя.';
+   msg.className='incorrect-text';playError();return;
+  }
+ }
+ originalFractionCheck();
+}
+/* Справочник: 20 коротких, листаемых страниц с алгоритмами и примерами */
+const guidePages=[
+{title:'Как работать с дробями',body:'<p>Дробь показывает, сколько равных частей целого мы взяли. Верхнее число называется числителем, нижнее — знаменателем.</p><div class="guide-example guide-formula">3/8: взяли 3 части из 8 равных.</div><h3>Главное правило</h3><p>Знаменатель не может быть равен нулю. Числитель показывает количество взятых частей, знаменатель — на сколько частей разделили целое.</p>'},
+{title:'Числитель и знаменатель',body:'<p>В записи дроби числа стоят по разные стороны дробной черты.</p><ul><li><b>Числитель</b> — число сверху.</li><li><b>Знаменатель</b> — число снизу.</li><li><b>Дробная черта</b> означает деление.</li></ul><div class="guide-example guide-formula">5/7 = пять разделить на семь.</div>'},
+{title:'Правильные и неправильные дроби',body:'<p>Правильная дробь меньше единицы: числитель меньше знаменателя. Неправильная дробь не меньше единицы: числитель больше или равен знаменателю.</p><div class="guide-example guide-formula">4/9 — правильная; 9/7 — неправильная.</div><p>Неправильную дробь можно преобразовать в смешанное число.</p>'},
+{title:'Равные дроби',body:'<p>Равные дроби обозначают одну и ту же часть целого, даже если числа в них разные.</p><div class="guide-example guide-formula">1/2 = 2/4 = 3/6</div><p>Чтобы получить равную дробь, умножь или раздели числитель и знаменатель на одно и то же ненулевое число.</p>'},
+{title:'Основное свойство дроби',body:'<p>Если умножить или разделить числитель и знаменатель на одно и то же ненулевое число, значение дроби не изменится.</p><div class="guide-example guide-formula">3/5 = (3×4)/(5×4) = 12/20</div><div class="guide-tip">Нельзя менять только числитель или только знаменатель.</div>'},
+{title:'Сокращение дробей',body:'<p>Сократить дробь — значит разделить числитель и знаменатель на общий делитель больше единицы.</p><h3>Порядок действий</h3><ol><li>Найди общий делитель числителя и знаменателя.</li><li>Раздели на него верхнее число.</li><li>Раздели на него нижнее число.</li><li>Если можно, повтори. В конце дробь несократима.</li></ol><div class="guide-example guide-formula">18/24 = (18÷6)/(24÷6) = 3/4</div>'},
+{title:'Зачёркивание при сокращении',body:'<p>В тетради можно зачеркнуть исходные числа и рядом записать результат деления. Зачёркивание показывает, что старые числа заменены новыми.</p><div class="guide-example guide-formula">30/45 → (30÷15)/(45÷15) = 2/3</div><p>Оба числа обязательно делим на один и тот же делитель. Нельзя зачёркивать числа просто потому, что они похожи.</p>'},
+{title:'НОД: общий делитель',body:'<p>Общий делитель — число, на которое без остатка делятся оба числа. Наибольший общий делитель (НОД) позволяет сократить дробь за один шаг.</p><div class="guide-example">Для 24 и 36: общий наибольший делитель — 12. Поэтому 24/36 = 2/3.</div><p>Проверяй делимость умножением или делением.</p>'},
+{title:'Приведение к заданному знаменателю',body:'<p>Чтобы получить указанный знаменатель, узнай, во сколько раз он больше исходного.</p><ol><li>Раздели новый знаменатель на старый.</li><li>Умножь числитель на полученное число.</li><li>Знаменатель станет нужным автоматически.</li></ol><div class="guide-example guide-formula">5/7 к знаменателю 28: 28÷7=4; 5×4=20; ответ 20/28.</div>'},
+{title:'Общий знаменатель',body:'<p>Чтобы складывать, вычитать или сравнивать дроби с разными знаменателями, сначала приведи их к одному знаменателю.</p><p>Обычно выбирают наименьшее общее кратное знаменателей.</p><div class="guide-example guide-formula">1/4 и 1/6 → общий знаменатель 12 → 3/12 и 2/12.</div>'},
+{title:'НОК знаменателей',body:'<p>НОК — наименьшее число, которое делится на каждый из знаменателей без остатка.</p><div class="guide-example">Для 8 и 12: кратные 8 — 8, 16, 24…; кратные 12 — 12, 24… Значит, НОК = 24.</div><p>Если один знаменатель делится на другой, большим знаменателем уже можно пользоваться как общим.</p>'},
+{title:'Сложение дробей',body:'<p>С одинаковыми знаменателями сложи числители, а знаменатель оставь прежним.</p><div class="guide-example guide-formula">2/9 + 4/9 = 6/9 = 2/3</div><p>Если знаменатели разные, сначала приведи дроби к общему знаменателю, затем сложи числители и сократи результат.</p>'},
+{title:'Вычитание дробей',body:'<p>С одинаковыми знаменателями вычти числители, знаменатель оставь прежним.</p><div class="guide-example guide-formula">7/10 − 3/10 = 4/10 = 2/5</div><p>При разных знаменателях сначала найди общий знаменатель. Не вычитай знаменатели друг из друга.</p>'},
+{title:'Сложение трёх дробей',body:'<p>Если дробей три или больше, общий знаменатель нужен для всех сразу.</p><ol><li>Найди НОК всех знаменателей.</li><li>Преобразуй каждую дробь.</li><li>Сложи числители.</li><li>Сократи ответ.</li></ol><div class="guide-example guide-formula">1/2 + 1/3 + 1/6 = 3/6 + 2/6 + 1/6 = 1</div>'},
+{title:'Смешанные числа',body:'<p>Смешанное число состоит из целой части и правильной дроби.</p><div class="guide-example guide-formula">2 3/5 = 2 + 3/5</div><p>Чтобы сложить смешанные числа, можно отдельно сложить целые части и дробные части, а затем перенести целую часть, если дробь стала неправильной.</p>'},
+{title:'Неправильная дробь в смешанное число',body:'<p>Раздели числитель на знаменатель. Частное станет целой частью, остаток — новым числителем, знаменатель не изменится.</p><div class="guide-example guide-formula">17/5 = 3 остаток 2 = 3 2/5</div><p>Проверь: 3×5+2=17.</p>'},
+{title:'Смешанное число в неправильную дробь',body:'<p>Умножь целую часть на знаменатель, прибавь числитель. Знаменатель оставь прежним.</p><div class="guide-example guide-formula">3 2/7 = (3×7+2)/7 = 23/7</div><div class="guide-tip">Запомни: умножить, прибавить, знаменатель сохранить.</div>'},
+{title:'Сложение и вычитание смешанных чисел',body:'<p>Удобный способ — перевести смешанные числа в неправильные дроби, привести к общему знаменателю и выполнить действие.</p><div class="guide-example guide-formula">2 1/3 + 1 1/6 = 7/3 + 7/6 = 14/6 + 7/6 = 21/6 = 3 1/2</div><p>При вычитании, если дробной части не хватает, можно занять одну единицу из целой части.</p>'},
+{title:'Выражения со скобками',body:'<p>Сначала выполняй действия в скобках. Затем выполняй оставшиеся действия слева направо, если приоритет одинаковый.</p><div class="guide-example guide-formula">1/2 + (3/4 − 1/4) = 1/2 + 1/2 = 1</div><p>Не забывай приводить дроби к общему знаменателю внутри каждого действия.</p>'},
+{title:'Проверка ответа и частые ошибки',body:'<ul><li>Знаменатели при сложении и вычитании не складывают и не вычитают.</li><li>При приведении к общему знаменателю умножают и числитель, и знаменатель.</li><li>После вычислений проверяют, можно ли сократить дробь.</li><li>При сокращении используют один и тот же делитель.</li><li>Знаменатель никогда не равен нулю.</li></ul><div class="guide-tip">Хорошая проверка: умножь полученную дробь на использованный делитель и убедись, что вернулись исходные числа.</div>'}
+];
+let guideIndex=0;
+function renderGuide(){
+ const p=guidePages[guideIndex];document.getElementById('guide-title').textContent=p.title;
+ document.getElementById('guide-content').innerHTML=p.body;
+ document.getElementById('guide-page-count').textContent=(guideIndex+1)+' / '+guidePages.length;
+ document.getElementById('guide-prev').disabled=guideIndex===0;
+ document.getElementById('guide-next').disabled=guideIndex===guidePages.length-1;
+ document.getElementById('guide-dots').innerHTML=guidePages.map((_,i)=>'<button type="button" class="guide-dot '+(i===guideIndex?'active':'')+'" aria-label="Страница '+(i+1)+'" data-page="'+i+'"></button>').join('');
+ document.querySelectorAll('.guide-dot').forEach(b=>b.addEventListener('click',()=>{guideIndex=Number(b.dataset.page);renderGuide();}));
+}
+function setPadTab(which){
+ const draft=which==='draft';
+ document.getElementById('pad-canvas-pane').hidden=!draft;
+ document.getElementById('pad-guide-pane').hidden=draft;
+ document.getElementById('pad-tab-draft').classList.toggle('active',draft);
+ document.getElementById('pad-tab-guide').classList.toggle('active',!draft);
+ document.getElementById('pad-tab-draft').setAttribute('aria-selected',String(draft));
+ document.getElementById('pad-tab-guide').setAttribute('aria-selected',String(!draft));
+ if(draft)requestAnimationFrame(resizeCanvas);
+}
+document.getElementById('pad-tab-draft').addEventListener('click',()=>setPadTab('draft'));
+document.getElementById('pad-tab-guide').addEventListener('click',()=>setPadTab('guide'));
+document.getElementById('guide-prev').addEventListener('click',()=>{if(guideIndex>0){guideIndex--;renderGuide();}});
+document.getElementById('guide-next').addEventListener('click',()=>{if(guideIndex<guidePages.length-1){guideIndex++;renderGuide();}});
+renderGuide();
+const guideResizeObserver=new ResizeObserver(()=>{if(document.getElementById('pad').style.display==='flex'&&!document.getElementById('pad-canvas-pane').hidden)requestAnimationFrame(resizeCanvas);});
+guideResizeObserver.observe(document.getElementById('pad'));
+/* Подгоняем холст под реальный размер изменяемого окна */
+function resizeCanvas(){
+ if(pad.style.display!=='flex'||document.getElementById('pad-canvas-pane').hidden)return;
+ const pane=document.getElementById('pad-canvas-pane'),w=pane.clientWidth,h=pane.clientHeight;
+ if(w<=0||h<=0)return;
+ const tmp=document.createElement('canvas');tmp.width=canvas.width;tmp.height=canvas.height;
+ if(canvas.width&&canvas.height)tmp.getContext('2d').drawImage(canvas,0,0);
+ const oldW=canvas.width,oldH=canvas.height;canvas.width=w;canvas.height=h;
+ ctx.strokeStyle='#245f91';ctx.lineWidth=3;ctx.lineCap='round';ctx.lineJoin='round';
+ if(oldW&&oldH)ctx.drawImage(tmp,0,0,oldW,oldH,0,0,w,h);
+}
+
 </script>
 </body>
 </html>
