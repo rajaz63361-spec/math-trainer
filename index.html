@@ -152,8 +152,8 @@ body{background:#edf2f6;padding:22px 14px;color:var(--ink)}
 .fraction .numerator{padding:0 5px 3px;border-bottom:1.6px solid currentColor}.fraction .denominator{padding:3px 5px 0}
 .fraction-answer{display:flex;justify-content:center;align-items:center;gap:18px;flex-wrap:wrap;padding:16px 8px 20px;min-height:90px;width:100%;box-sizing:border-box}
 .fraction-answer .answer-fraction{min-width:84px;padding:8px 10px;border:1px solid #dce6ee;border-radius:10px;background:#f8fbfd}
-.fraction-answer .answer-fraction input{width:64px;height:40px;font-size:19px;touch-action:manipulation}
-.fraction-answer .answer-bar{width:64px;background:#526d83}
+.fraction-answer .answer-fraction input{width:64px;height:40px;font-size:19px;touch-action:manipulation};text-align:center;border-bottom:1px solid #9aabba;background:transparent
+.fraction-answer .answer-bar{width:64px;height:2px;min-height:2px;background:#526d83;align-self:center;flex:none}
 .answer-fraction .answer-caption{font:600 11px Inter,system-ui,sans-serif;color:#708195;margin-bottom:3px}
 #new-example-btn{background:#edf4f9;color:#315d7e;border:1px solid #d5e4ef;flex:1}
 @media(max-width:600px){.fraction-answer{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:10px;padding:14px 4px;min-height:110px}.fraction-answer .answer-fraction{width:100%;min-width:0;box-sizing:border-box}.fraction-answer .answer-fraction input{width:100%;max-width:76px;height:44px;font-size:20px}.fraction-task{min-height:100px;padding:18px 4px}.action-container{display:grid;grid-template-columns:1fr 1fr;gap:8px}.action-container button{min-height:48px;width:100%;font-size:13px!important}.action-container #new-example-btn{grid-column:1/-1}}
@@ -223,6 +223,7 @@ button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{backgroun
 @media(max-width:600px){.scratchpad{right:6px;width:calc(100vw - 12px);height:72vh;min-width:260px;resize:both}.pad-guide-pane{padding:14px 13px}.guide-top h2{font-size:17px}}
 
 .multiply-cancel{width:100%;display:flex;flex-direction:column;align-items:center;gap:12px}.multiply-expression{display:flex;align-items:center;justify-content:center;gap:24px;font:32px Georgia,serif}.cancel-factor-part{background:transparent!important;color:inherit!important;padding:2px 7px!important;font:inherit!important;min-width:30px}.cancel-factor-part.selected{outline:2px solid #6b9abb;background:#eaf3f9!important}.cancel-factor-part.crossed{text-decoration:line-through;text-decoration-color:#b54b4b;text-decoration-thickness:2px;color:#9b5555!important}.cancel-factor-part .quotient-note{display:block;font:600 10px Inter,system-ui,sans-serif;color:#327b5c}.cancel-instruction{font:12px/1.45 Inter,system-ui,sans-serif;color:#718096;max-width:440px}.cancel-entry{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font:12px Inter,system-ui,sans-serif;color:#53697d}.cancel-entry input{width:66px;height:34px;border:1px solid #b9cad8;border-radius:6px;text-align:center;font-weight:700;color:#245d86}.cancel-entry button{background:#315f82;border-radius:7px;padding:9px 12px;font-size:12px}.cancel-steps{font:12px/1.4 Inter,system-ui,sans-serif;color:#34785c;text-align:center}.multiply-expression .fraction{min-width:44px}.pad-open-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.pad-open-actions button{margin:0!important}#open-guide-btn{background:#fff;color:#315d7e;border:1px solid #d5e4ef}@media(max-width:600px){.multiply-expression{gap:14px;font-size:28px}.cancel-entry{flex-direction:column}}
+.multiply-work{width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;font:14px Inter,system-ui,sans-serif}.multiply-factors{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font:24px Georgia,serif}.cancel-factor-part{min-width:42px;min-height:42px;padding:6px 10px;background:#f4f8fb;color:#284c69;border:1px solid #cbdbe7;border-radius:8px;font:22px Georgia,serif}.cancel-factor-part.selected{outline:2px solid #3977a8;background:#e5f1f8}.cancel-factor-part.crossed{text-decoration:line-through;text-decoration-thickness:2px;background:#f1f5f8;color:#718096}.quotient-note{display:block;font:11px Inter,system-ui,sans-serif;color:#3977a8}.cancel-controls{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}.cancel-controls label{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:650}.cancel-controls input{width:70px;min-height:40px;border:1px solid #ccd9e3;border-radius:7px;padding:6px;font-size:18px}#apply-cancel{background:#315f80;padding:10px 12px}#cancel-steps{font-size:12px;color:#527087;text-align:center;min-height:18px}@media(max-width:600px){.multiply-factors{gap:5px}.cancel-factor-part{min-width:38px;min-height:42px}.cancel-controls{width:100%}.cancel-controls label{width:100%;justify-content:center}.cancel-controls input{width:90px}}
 </style>
 </head>
 <body>
@@ -938,73 +939,130 @@ function fractionRandom(){const d=Math.floor(Math.random()*9)+3;return fractionM
 function fractionHtml(f){return '<span class="fraction"><span class="numerator">'+f.n+'</span><span class="denominator">'+f.d+'</span></span>';}
 function fractionText(f){return f.n+'/'+f.d;}
 function fractionEquivalent(a,b){return Number(a.n)*Number(b.d)===Number(b.n)*Number(a.d);}
-function fractionSetTopicOptions(){const s=document.getElementById('topic-select');const opts=fractionMode==='calc'?[['addsub','Сложение и вычитание'],['mixed','Смешанные числа'],['brackets','Выражения со скобками']]:[['reduce','Сокращение дробей'],['multiply','Умножение с сокращением'],['target','К заданному знаменателю'],['common','Общий знаменатель']];s.innerHTML=opts.map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('');fractionTopic=opts[0][0];}
+function fractionSetTopicOptions(){const s=document.getElementById('topic-select');const opts=fractionMode==='calc'?[['addsub','Сложение и вычитание'],['mixed','Смешанные числа'],['brackets','Выражения со скобками'],['worksheet','Примеры из учебника']]:[['reduce','Сокращение дробей'],['multiply','Умножение с сокращением'],['target','К заданному знаменателю'],['common','Общий знаменатель'],['worksheet','Примеры из учебника']];s.innerHTML=opts.map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('');fractionTopic=opts[0][0];}
 function changeFractionMode(){fractionMode=document.getElementById('mode-select').value;fractionSetTopicOptions();restartSession();}
 function changeFractionTopic(){fractionTopic=document.getElementById('topic-select').value;restartSession();}
 function selectOperation(){restartSession();}
+const fractionWorksheetTasks=[{html:fractionHtml({n:1,d:3})+' + '+fractionHtml({n:5,d:6}),answer:[fractionMake(7,6)],note:'№ 5.411 а. Сложи дроби и сократи результат.'},
+{html:fractionHtml({n:5,d:6})+' − '+fractionHtml({n:1,d:2}),answer:[fractionMake(1,3)],note:'№ 5.411 б.'},
+{html:fractionHtml({n:9,d:10})+' − '+fractionHtml({n:4,d:5}),answer:[fractionMake(1,10)],note:'№ 5.411 в.'},
+{html:fractionHtml({n:5,d:6})+' − '+fractionHtml({n:5,d:12}),answer:[fractionMake(5,12)],note:'№ 5.411 г.'},
+{html:fractionHtml({n:11,d:18})+' + '+fractionHtml({n:1,d:6}),answer:[fractionMake(7,9)],note:'№ 5.411 д.'},
+{html:fractionHtml({n:5,d:12})+' + '+fractionHtml({n:3,d:4}),answer:[fractionMake(7,6)],note:'№ 5.411 е.'},
+{html:fractionHtml({n:4,d:5})+' − '+fractionHtml({n:7,d:15}),answer:[fractionMake(1,3)],note:'№ 5.411 ж.'},
+{html:fractionHtml({n:11,d:21})+' + '+fractionHtml({n:3,d:7}),answer:[fractionMake(20,21)],note:'№ 5.411 з.'},
+{html:fractionHtml({n:7,d:9})+' − '+fractionHtml({n:5,d:12}),answer:[fractionMake(13,36)],note:'№ 5.412 а.'},
+{html:fractionHtml({n:11,d:12})+' − '+fractionHtml({n:11,d:20}),answer:[fractionMake(11,30)],note:'№ 5.412 б.'},
+{html:fractionHtml({n:5,d:6})+' + '+fractionHtml({n:7,d:8}),answer:[fractionMake(41,24)],note:'№ 5.412 в.'},
+{html:fractionHtml({n:17,d:21})+' − '+fractionHtml({n:8,d:15}),answer:[fractionMake(13,105)],note:'№ 5.412 г.'},
+{html:'13 '+fractionHtml({n:21,d:22})+' − 11 '+fractionHtml({n:3,d:55}),answer:[fractionMake(657,110)],note:'№ 5.412 д. Смешанные числа.'},
+{html:'8 '+fractionHtml({n:5,d:40})+' + 7 '+fractionHtml({n:10,d:60}),answer:[fractionMake(31,4)],note:'№ 5.412 е.'},
+{html:fractionHtml({n:23,d:30})+' − ('+fractionHtml({n:1,d:6})+' + '+fractionHtml({n:2,d:5})+'),answer:[fractionMake(1,5)],note:'№ 5.414 а. Сначала скобки.'},
+{html:fractionHtml({n:11,d:42})+' + ('+fractionHtml({n:3,d:7})+' − '+fractionHtml({n:1,d:6})+'),answer:[fractionMake(5,7)],note:'№ 5.414 б.'},
+{html:fractionHtml({n:11,d:15})+' − ('+fractionHtml({n:2,d:3})+' − '+fractionHtml({n:3,d:5})+'),answer:[fractionMake(2,3)],note:'№ 5.414 в.'},
+{html:fractionHtml({n:1,d:2})+' + '+fractionHtml({n:3,d:4})+' + '+fractionHtml({n:5,d:8}),answer:[fractionMake(15,8)],note:'№ 5.415 а. Три дроби.'},
+{html:fractionHtml({n:5,d:8})+' + '+fractionHtml({n:1,d:3})+' + '+fractionHtml({n:7,d:12}),answer:[fractionMake(37,24)],note:'№ 5.415 в.'},
+{html:fractionHtml({n:23,d:24})+' − '+fractionHtml({n:5,d:6})+' − '+fractionHtml({n:1,d:4}),answer:[fractionMake(-1,24)],note:'№ 5.415 б.'},
+{html:'3 '+fractionHtml({n:5,d:7})+' + 4 '+fractionHtml({n:9,d:14})+' − 2 '+fractionHtml({n:5,d:21}),answer:[fractionMake(379,42)],note:'№ 5.415 д. Смешанные числа.'},
+{html:'Сократи '+fractionHtml({n:10,d:12}),answer:[fractionMake(5,6)],note:'№ 5.388 а.'},
+{html:'Сократи '+fractionHtml({n:39,d:45}),answer:[fractionMake(13,15)],note:'№ 5.388 б.'},
+{html:'Сократи '+fractionHtml({n:75,d:125}),answer:[fractionMake(3,5)],note:'№ 5.388 в.'},
+{html:'Сократи '+fractionHtml({n:21,d:70}),answer:[fractionMake(3,10)],note:'№ 5.388 г.'},
+{html:'Приведи '+fractionHtml({n:5,d:7})+' к знаменателю 28',answer:[fractionMake(20,28)],note:'№ 5.387 а.'},
+{html:'Приведи '+fractionHtml({n:11,d:15})+' к знаменателю 60',answer:[fractionMake(44,60)],note:'№ 5.387 б.'},
+{html:'Приведи '+fractionHtml({n:13,d:19})+' к знаменателю 76',answer:[fractionMake(52,76)],note:'№ 5.387 в.'},
+{html:'Приведи '+fractionHtml({n:11,d:15})+' к знаменателю 75',answer:[fractionMake(55,75)],note:'№ 5.387 г.'},{html:'Приведи к общему знаменателю: '+fractionHtml({n:5,d:9})+' и '+fractionHtml({n:1,d:4}),answer:[fractionMake(20,36),fractionMake(9,36)],note:'№ 5.389 а. Заполни обе дроби.'},
+{html:'Приведи к общему знаменателю: '+fractionHtml({n:7,d:10})+' и '+fractionHtml({n:4,d:15}),answer:[fractionMake(21,30),fractionMake(8,30)],note:'№ 5.389 б. Заполни обе дроби.'},
+{html:'Приведи к общему знаменателю: '+fractionHtml({n:3,d:20})+' и '+fractionHtml({n:5,d:24}),answer:[fractionMake(18,120),fractionMake(25,120)],note:'№ 5.389 в. Заполни обе дроби.'},
+{html:'Приведи к общему знаменателю: '+fractionHtml({n:8,d:11})+' и '+fractionHtml({n:35,d:44}),answer:[fractionMake(32,44),fractionMake(35,44)],note:'№ 5.389 г. Заполни обе дроби.'},
+{html:'Приведи к общему знаменателю: '+fractionHtml({n:6,d:17})+' и '+fractionHtml({n:2,d:11}),answer:[fractionMake(66,187),fractionMake(34,187)],note:'№ 5.389 д. Заполни обе дроби.'},
+{html:'Приведи к общему знаменателю: '+fractionHtml({n:17,d:24})+' и '+fractionHtml({n:5,d:8}),answer:[fractionMake(17,24),fractionMake(15,24)],note:'№ 5.389 е. Заполни обе дроби.'}];
 function generateExample(){
  maxTasks=parseInt(document.getElementById('total-tasks-select').value,10)||10;
- document.getElementById('result-msg').textContent='';document.getElementById('result-msg').className='';
+ const msg=document.getElementById('result-msg');msg.textContent='';msg.className='';
  document.getElementById('check-btn').style.display='flex';document.getElementById('next-btn').style.display='none';
  document.getElementById('task-counter').textContent='Задание: '+currentTaskIndex+' из '+maxTasks;document.getElementById('correct-counter').textContent=correctCount;
- fractionExpected=[];const a=fractionRandom(),b=fractionRandom(),c=fractionRandom();
- if(fractionMode==='calc'&&fractionTopic==='addsub'){
+ fractionExpected=[];fractionTask=null;
+ const a=fractionRandom(),b=fractionRandom(),c=fractionRandom();
+ if(fractionTopic==='worksheet'){
+  const item=fractionWorksheetTasks[Math.floor(Math.random()*fractionWorksheetTasks.length)];
+  fractionTask={...item,answer:item.answer.map(x=>fractionMake(x.n,x.d))};
+ }else if(fractionMode==='calc'&&fractionTopic==='addsub'){
   const subtract=Math.random()<.5;const left=subtract&&a.n/a.d<b.n/b.d?b:a;const right=left===a?b:a;
-  fractionTask={html:fractionHtml(left)+' <span>'+(subtract?'−':'+')+'</span> '+fractionHtml(right),answer:[subtract?fractionSub(left,right):fractionAdd(left,right)],note:'Вычисли и запиши несократимую дробь'};
+  const third=fractionRandom(),useThird=Math.random()<.35;
+  fractionTask={html:fractionHtml(left)+' '+(subtract?'−':'+')+' '+fractionHtml(right)+(useThird?' + '+fractionHtml(third):''),answer:[useThird?fractionAdd(fractionAdd(subtract?left:fractionMake(-left.n,left.d),subtract?fractionMake(-right.n,right.d):right),third):(subtract?fractionSub(left,right):fractionAdd(left,right))],note:useThird?'Вычисли три дроби и сократи ответ.':'Вычисли и запиши несократимую дробь'};
  }else if(fractionMode==='calc'&&fractionTopic==='mixed'){
   const whole=Math.floor(Math.random()*4)+2;fractionTask={html:whole+' + '+fractionHtml(a),answer:[fractionMake(whole*a.d+a.n,a.d)],note:'Преобразуй смешанное число и вычисли'};
- }else if(fractionMode==='calc'){
-  fractionTask={html:fractionHtml(a)+' + ('+fractionHtml(b)+' − '+fractionHtml(c)+')',answer:[fractionAdd(a,fractionSub(b,c))],note:'Соблюдай порядок действий'};
- }else if(fractionTopic==='reduce'){
+ }else if(fractionMode==='calc'&&fractionTopic==='brackets'){
+  fractionTask={html:fractionHtml(a)+' + ('+fractionHtml(b)+' − '+fractionHtml(c)+')',answer:[fractionAdd(a,fractionSub(b,c))],note:'Сначала выполни действия в скобках'};
+ }else if(fractionMode==='fractions'&&fractionTopic==='reduce'){
   const k=Math.floor(Math.random()*5)+2;fractionTask={html:'Сократи дробь: '+fractionHtml({n:a.n*k,d:a.d*k}),answer:[a],note:'Введи числитель и знаменатель несократимой дроби'};
- }else if(fractionTopic==='target'){
+ }else if(fractionMode==='fractions'&&fractionTopic==='multiply'){
+  let n1=a.n,n2=b.n,d1=a.d,d2=b.d;
+  if(fractionGcd(n1,d2)===1&&fractionGcd(n2,d1)===1){n1*=2;d2*=2;}
+  fractionTask={html:'<div class="multiply-work"><div class="multiply-factors"><button type="button" class="cancel-factor-part" data-side="0" data-kind="n">'+n1+'</button><span>/</span><button type="button" class="cancel-factor-part" data-side="0" data-kind="d">'+d1+'</button><span>×</span><button type="button" class="cancel-factor-part" data-side="1" data-kind="n">'+n2+'</button><span>/</span><button type="button" class="cancel-factor-part" data-side="1" data-kind="d">'+d2+'</button></div><p>Выбери числитель и знаменатель из разных дробей, затем укажи общий делитель.</p><div class="cancel-controls"><label>Делитель <input id="multiply-divisor" inputmode="numeric" pattern="[0-9]*" type="number" min="2"></label><button type="button" id="apply-cancel">Зачеркнуть и сократить</button></div><div id="cancel-steps"></div></div>',answer:[fractionMake(n1*n2,d1*d2)],multiplyData:{n1,n2,d1,d2},note:'Сократи крест-накрест, затем перемножь оставшиеся числа.'};
+ }else if(fractionMode==='fractions'&&fractionTopic==='target'){
   const k=Math.floor(Math.random()*5)+2;fractionTask={html:'Приведи '+fractionHtml(a)+' к знаменателю <b>'+(a.d*k)+'</b>',answer:[fractionMake(a.n*k,a.d*k)],note:'Значение дроби должно остаться прежним'};
  }else{
-  const den=fractionLcm(a.d,b.d);fractionTask={html:'Приведи к общему знаменателю:<br>'+fractionHtml(a)+' <span>и</span> '+fractionHtml(b),answer:[fractionMake(a.n*(den/a.d),den),fractionMake(b.n*(den/b.d),den)],note:'Заполни обе дроби. Знаменатели должны совпадать'};
+  const den=fractionLcm(a.d,b.d);fractionTask={html:'Приведи к общему знаменателю:<br>'+fractionHtml(a)+' и '+fractionHtml(b),answer:[fractionMake(a.n*(den/a.d),den),fractionMake(b.n*(den/b.d),den)],note:'Заполни обе дроби. Знаменатели должны совпадать'};
  }
  currentCorrectAnswer=fractionTask.answer.length===1?fractionTask.answer[0]:fractionTask.answer;
- document.getElementById('fraction-task').innerHTML='<div class="task-note">'+fractionTask.note+'</div>'+fractionTask.html;buildInteractiveGrid();
+ document.getElementById('fraction-task').innerHTML='<div class="task-note">'+fractionTask.note+'</div>'+fractionTask.html;
+ if(fractionTask.multiplyData)setupMultiplyCancellation();
+ buildInteractiveGrid();
 }
 function buildInteractiveGrid(){
-  cancelFactorInput=null;
-  const answer=document.getElementById('fraction-answer');
-  answer.innerHTML='';
-  solutionMatrix=[];inputFlow=[];
-  document.getElementById('math-matrix-container').hidden=true;
-  fractionTask.answer.forEach((f,index)=>{
-    const wrap=document.createElement('div');wrap.className='answer-fraction';
-    const caption=document.createElement('div');caption.className='answer-caption';caption.textContent=fractionTask.answer.length>1?'Дробь '+(index+1):'Твой ответ';wrap.appendChild(caption);
-    const makeInput=(value,label)=>{
-      const cell=document.createElement('div');cell.className='matrix-cell';
-      const input=document.createElement('input');input.type='text';input.inputMode='numeric';input.pattern='[0-9]*';input.maxLength=5;input.autocomplete='off';input.setAttribute('aria-label',label);input.dataset.expected=String(value);
-      cell.appendChild(input);solutionMatrix.push(input);inputFlow.push(input);return cell;
-    };
-    wrap.appendChild(makeInput(f.n,'Числитель дроби '+(index+1)));
-    const bar=document.createElement('div');bar.className='answer-bar';wrap.appendChild(bar);
-    wrap.appendChild(makeInput(f.d,'Знаменатель дроби '+(index+1)));
-    answer.appendChild(wrap);
-  });
-  bindFractionAnswerInputs();
+ const answer=document.getElementById('fraction-answer');answer.innerHTML='';
+ const matrix=document.getElementById('math-matrix-container');matrix.hidden=true;matrix.innerHTML='';
+ solutionMatrix=[];inputFlow=[];
+ fractionTask.answer.forEach((f,index)=>{
+  const wrap=document.createElement('div');wrap.className='answer-fraction';
+  const caption=document.createElement('div');caption.className='answer-caption';caption.textContent=fractionTask.answer.length>1?'Дробь '+(index+1):'Твой ответ';wrap.appendChild(caption);
+  const addNumber=(value,label)=>{
+   const cell=document.createElement('div');cell.className='matrix-cell';
+   const input=document.createElement('input');input.type='text';input.inputMode='numeric';input.pattern='[0-9-]*';input.maxLength=String(Math.abs(value)).length+(value<0?1:0);input.autocomplete='off';input.setAttribute('aria-label',label);input.dataset.expected=String(value);input.dataset.digits=String(Math.abs(value)).length;if(value<0)input.dataset.allowNegative='true';
+   cell.appendChild(input);wrap.appendChild(cell);solutionMatrix.push(input);inputFlow.push(input);
+  };
+  addNumber(f.n,'Числитель дроби '+(index+1));
+  const bar=document.createElement('div');bar.className='answer-bar';wrap.appendChild(bar);
+  addNumber(f.d,'Знаменатель дроби '+(index+1));
+  answer.appendChild(wrap);
+ });
+ bindFractionAnswerInputs();
 }
 function bindFractionAnswerInputs(){
-  solutionMatrix.forEach((input,index)=>{
-    input.addEventListener('input',()=>{input.value=input.value.replace(/[^0-9]/g,'');if(input.value.length>=input.maxLength){const next=solutionMatrix[index+1];if(next)next.focus();}});
-    input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(solutionMatrix.every(x=>x.value.trim()))checkAnswer();}});
+ solutionMatrix.forEach((input,index)=>{
+  input.addEventListener('input',()=>{
+   let value=input.value.replace(input.dataset.allowNegative==='true'?/[^0-9-]/g:/[^0-9]/g,'').replace(/(?!^)-/g,'');
+   input.value=value.slice(0,Number(input.maxLength)||5);
+   if(input.value.replace('-','').length>=(Number(input.dataset.digits)||1)){
+    const next=solutionMatrix[index+1];if(next){next.focus();playTick();}
+   }
   });
+  input.addEventListener('keydown',e=>{
+   if(e.key==='Enter'){e.preventDefault();const next=solutionMatrix[index+1];if(next)next.focus();else if(solutionMatrix.every(x=>x.value.trim()))checkAnswer();}
+   else if(e.key==='Backspace'&&!input.value&&index>0){e.preventDefault();solutionMatrix[index-1].focus();solutionMatrix[index-1].value='';}
+   else if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();if(solutionMatrix[index-1])solutionMatrix[index-1].focus();}
+   else if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();if(solutionMatrix[index+1])solutionMatrix[index+1].focus();}
+  });
+  input.addEventListener('focus',()=>{
+   const wrapper=document.querySelector('.notebook-wrapper'),rect=input.getBoundingClientRect(),outer=wrapper.getBoundingClientRect();
+   if(rect.bottom>outer.bottom)wrapper.scrollTop+=rect.bottom-outer.bottom+16;
+   if(rect.top<outer.top)wrapper.scrollTop-=outer.top-rect.top+16;
+  });
+ });
+ if(solutionMatrix[0])setTimeout(()=>solutionMatrix[0].focus(),80);
 }
 function generateAnotherExample(){generateExample();}
 const originalFractionCheck=checkAnswer;
 function checkAnswer(){
-  const msg=document.getElementById('result-msg');
-  const empty=solutionMatrix.find(input=>!input.value.trim());
-  if(empty){msg.textContent='Заполни числитель и знаменатель ответа.';msg.className='incorrect-text';empty.focus();return;}
-  let correct=true;
-  solutionMatrix.forEach(input=>{const ok=input.value.trim()===input.dataset.expected;input.classList.toggle('cell-correct',ok);input.classList.toggle('cell-incorrect',!ok);input.disabled=true;if(!ok)correct=false;});
-  if(correct){correctCount++;msg.textContent='Верно. Задание выполнено.';msg.className='correct-text';playSuccess();playVibrate([40,30,50]);}
-  else{msg.textContent='Пока неверно. Правильный ответ: '+fractionTask.answer.map(f=>fractionText(f)).join(' и ');msg.className='incorrect-text';playError();playVibrate([80,40,80]);}
-  document.getElementById('check-btn').style.display='none';
-  document.getElementById('next-btn').style.display='flex';
-  document.getElementById('correct-counter').textContent=correctCount;
+ const msg=document.getElementById('result-msg'),empty=solutionMatrix.find(input=>!input.value.trim());
+ if(empty){msg.textContent='Заполни все клетки ответа.';msg.className='incorrect-text';empty.focus();return;}
+ let correct=true;
+ solutionMatrix.forEach(input=>{const ok=input.value.trim()===input.dataset.expected;input.classList.toggle('cell-correct',ok);input.classList.toggle('cell-incorrect',!ok);input.disabled=true;if(!ok)correct=false;});
+ if(correct){correctCount++;msg.textContent='Верно. Задание выполнено.';msg.className='correct-text';playSuccess();playVibrate([40,30,50]);}
+ else{msg.textContent='Пока неверно. Правильный ответ: '+fractionTask.answer.map(f=>fractionText(f)).join(' и ');msg.className='incorrect-text';playError();playVibrate([80,40,80]);}
+ document.getElementById('check-btn').style.display='none';document.getElementById('next-btn').style.display='flex';document.getElementById('correct-counter').textContent=correctCount;
 }
 /* Справочник: 20 коротких, листаемых страниц с алгоритмами и примерами */
 const guidePages=[
