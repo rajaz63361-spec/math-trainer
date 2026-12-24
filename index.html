@@ -397,7 +397,7 @@ btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12
 requestAnimationFrame(resizeCanvas);
 }
 }
-function selectOperation(type) {
+function legacySelectOperation(type) {
 playTick();
 document.querySelectorAll('.op-btn').forEach(b => b.classList.remove('active'));
 const activeBtn = document.getElementById('btn-' + type);
@@ -415,7 +415,7 @@ else if (exp >= 6) maxBase = 3;
 const base = Math.floor(Math.random() * (maxBase - 2 + 1)) + 2;
 return { base: base, exp: exp, val: Math.pow(base, exp) };
 }
-function generateExample() {
+function legacyGenerateExample() {
 if (!currentOperation) return;
 maxTasks = parseInt(document.getElementById('total-tasks-select').value);
 document.getElementById('result-msg').innerHTML = '';
@@ -464,7 +464,7 @@ targetInput.focus();
 if (typeof targetInput.select === 'function') targetInput.select();
 }, 60);
 }
-function buildInteractiveGrid() {
+function legacyBuildInteractiveGrid() {
 const container = document.getElementById('math-matrix-container');
 container.innerHTML = '';
 solutionMatrix = [];
@@ -745,7 +745,7 @@ else if (cellRect.left < wrapperRect.left) wrapper.scrollLeft -= wrapperRect.lef
 });
 });
 }
-function checkAnswer() {
+function legacyCheckAnswer() {
 const msg = document.getElementById('result-msg');
 let allCorrect = true;
 let hasEmptyFields = false;
@@ -821,7 +821,7 @@ const pad = document.getElementById('pad');
 const padHeader = document.getElementById('pad-header');
 const btnPadClear = document.getElementById('btn-pad-clear');
 let activeDrawPointer = null;
-function resizeCanvas() {
+function legacyResizeCanvas() {
 if (pad.style.display !== 'flex') return;
 const w = pad.clientWidth;
 const h = pad.clientHeight - padHeader.offsetHeight;
