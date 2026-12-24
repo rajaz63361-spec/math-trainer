@@ -150,7 +150,13 @@ body{background:#edf2f6;padding:22px 14px;color:var(--ink)}
 .fraction-task .task-note{width:100%;font:600 12px/1.4 Inter,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#7c8fa1}
 .fraction{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.12;min-width:25px;font-family:Georgia,serif}
 .fraction .numerator{padding:0 5px 3px;border-bottom:1.6px solid currentColor}.fraction .denominator{padding:3px 5px 0}
-.fraction-answer{display:flex;justify-content:center;align-items:center;gap:20px;flex-wrap:wrap;padding:16px 8px 20px;min-height:90px}
+.fraction-answer{display:flex;justify-content:center;align-items:center;gap:18px;flex-wrap:wrap;padding:16px 8px 20px;min-height:90px;width:100%;box-sizing:border-box}
+.fraction-answer .answer-fraction{min-width:84px;padding:8px 10px;border:1px solid #dce6ee;border-radius:10px;background:#f8fbfd}
+.fraction-answer .answer-fraction input{width:64px;height:40px;font-size:19px;touch-action:manipulation}
+.fraction-answer .answer-bar{width:64px;background:#526d83}
+.answer-fraction .answer-caption{font:600 11px Inter,system-ui,sans-serif;color:#708195;margin-bottom:3px}
+#new-example-btn{background:#edf4f9;color:#315d7e;border:1px solid #d5e4ef;flex:1}
+@media(max-width:600px){.fraction-answer{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:10px;padding:14px 4px;min-height:110px}.fraction-answer .answer-fraction{width:100%;min-width:0;box-sizing:border-box}.fraction-answer .answer-fraction input{width:100%;max-width:76px;height:44px;font-size:20px}.fraction-task{min-height:100px;padding:18px 4px}.action-container{display:grid;grid-template-columns:1fr 1fr;gap:8px}.action-container button{min-height:48px;width:100%;font-size:13px!important}.action-container #new-example-btn{grid-column:1/-1}}
 .answer-group{display:flex;align-items:center;gap:9px}.answer-label{font:600 12px Inter,system-ui,sans-serif;color:#708195}
 .answer-fraction{display:flex;flex-direction:column;align-items:center;gap:4px}
 .answer-fraction input{width:58px;height:34px;border:1px solid #b9cad8;border-radius:6px;background:rgba(255,255,255,.92);text-align:center;color:#245d86;font-size:17px;font-weight:650;outline:none}
@@ -249,6 +255,7 @@ button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{backgroun
 <div class="action-container">
 <button id="check-btn" onclick="checkAnswer()"><span class="button-icon">✓</span>Проверить ответ</button>
 <button id="next-btn" onclick="goToNextTask()"><span class="button-icon">→</span>Следующее задание</button>
+<button id="new-example-btn" type="button" onclick="generateAnotherExample()"><span class="button-icon">↻</span>Другой пример</button>
 </div>
 <div id="result-msg"></div>
 <div class="modal" id="finish-modal">
@@ -959,22 +966,45 @@ function generateExample(){
  document.getElementById('fraction-task').innerHTML='<div class="task-note">'+fractionTask.note+'</div>'+fractionTask.html;buildInteractiveGrid();
 }
 function buildInteractiveGrid(){
- originalBuildInteractiveGrid();cancelFactorInput=null;
- if(fractionMode==='fractions'&&fractionTopic==='reduce'){
-  const wrap=document.createElement('div');wrap.className='cancel-factor';
-  wrap.innerHTML='<label for="cancel-factor-input">Общий делитель:</label><input id="cancel-factor-input" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" aria-label="Общий делитель">';
-  document.getElementById('fraction-answer').prepend(wrap);cancelFactorInput=wrap.querySelector('input');
- }
- if(fractionMode==='fractions'&&fractionTopic==='multiply')setupMultiplyCancellation();
+  cancelFactorInput=null;
+  const answer=document.getElementById('fraction-answer');
+  answer.innerHTML='';
+  solutionMatrix=[];inputFlow=[];
+  document.getElementById('math-matrix-container').hidden=true;
+  fractionTask.answer.forEach((f,index)=>{
+    const wrap=document.createElement('div');wrap.className='answer-fraction';
+    const caption=document.createElement('div');caption.className='answer-caption';caption.textContent=fractionTask.answer.length>1?'Дробь '+(index+1):'Твой ответ';wrap.appendChild(caption);
+    const makeInput=(value,label)=>{
+      const cell=document.createElement('div');cell.className='matrix-cell';
+      const input=document.createElement('input');input.type='text';input.inputMode='numeric';input.pattern='[0-9]*';input.maxLength=5;input.autocomplete='off';input.setAttribute('aria-label',label);input.dataset.expected=String(value);
+      cell.appendChild(input);solutionMatrix.push(input);inputFlow.push(input);return cell;
+    };
+    wrap.appendChild(makeInput(f.n,'Числитель дроби '+(index+1)));
+    const bar=document.createElement('div');bar.className='answer-bar';wrap.appendChild(bar);
+    wrap.appendChild(makeInput(f.d,'Знаменатель дроби '+(index+1)));
+    answer.appendChild(wrap);
+  });
+  bindFractionAnswerInputs();
 }
+function bindFractionAnswerInputs(){
+  solutionMatrix.forEach((input,index)=>{
+    input.addEventListener('input',()=>{input.value=input.value.replace(/[^0-9]/g,'');if(input.value.length>=input.maxLength){const next=solutionMatrix[index+1];if(next)next.focus();}});
+    input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(solutionMatrix.every(x=>x.value.trim()))checkAnswer();}});
+  });
+}
+function generateAnotherExample(){generateExample();}
 const originalFractionCheck=checkAnswer;
 function checkAnswer(){
- if(fractionMode==='fractions'&&fractionTopic==='multiply'&&!multiplyCancellationDone){const msg=document.getElementById('result-msg');msg.textContent='Сначала выполни сокращение крест-накрест и запиши общий делитель.';msg.className='incorrect-text';playError();return;}
- if(fractionMode==='fractions'&&fractionTopic==='reduce'){
-  const msg=document.getElementById('result-msg'),crossed=document.querySelectorAll('.cancel-part.crossed').length===2,factor=Number(cancelFactorInput?.value||0),expectedFactor=gcdPositive(Number(document.querySelector('.cancel-part').textContent),Number(document.querySelectorAll('.cancel-part')[1].textContent));
-  if(!crossed||factor!==expectedFactor){msg.textContent=!crossed?'Сначала зачеркни числитель и знаменатель.':'Укажи правильный общий делитель числителя и знаменателя.';msg.className='incorrect-text';playError();return;}
- }
- originalFractionCheck();
+  const msg=document.getElementById('result-msg');
+  const empty=solutionMatrix.find(input=>!input.value.trim());
+  if(empty){msg.textContent='Заполни числитель и знаменатель ответа.';msg.className='incorrect-text';empty.focus();return;}
+  let correct=true;
+  solutionMatrix.forEach(input=>{const ok=input.value.trim()===input.dataset.expected;input.classList.toggle('cell-correct',ok);input.classList.toggle('cell-incorrect',!ok);input.disabled=true;if(!ok)correct=false;});
+  if(correct){correctCount++;msg.textContent='Верно. Задание выполнено.';msg.className='correct-text';playSuccess();playVibrate([40,30,50]);}
+  else{msg.textContent='Пока неверно. Правильный ответ: '+fractionTask.answer.map(f=>fractionText(f)).join(' и ');msg.className='incorrect-text';playError();playVibrate([80,40,80]);}
+  document.getElementById('check-btn').style.display='none';
+  document.getElementById('next-btn').style.display='flex';
+  document.getElementById('correct-counter').textContent=correctCount;
 }
 /* Справочник: 20 коротких, листаемых страниц с алгоритмами и примерами */
 const guidePages=[
@@ -1051,6 +1081,7 @@ document.getElementById('open-guide-btn').addEventListener('click',()=>{pad.styl
 document.getElementById('guide-prev').addEventListener('click',()=>{if(guideIndex>0){guideIndex--;renderGuide();}});
 document.getElementById('guide-next').addEventListener('click',()=>{if(guideIndex<guidePages.length-1){guideIndex++;renderGuide();}});
 renderGuide();
+function initFractionTrainer(){fractionSetTopicOptions();generateExample();}
 const guideResizeObserver=new ResizeObserver(()=>{if(document.getElementById('pad').style.display==='flex'&&!document.getElementById('pad-canvas-pane').hidden)requestAnimationFrame(resizeCanvas);});
 guideResizeObserver.observe(document.getElementById('pad'));
 /* Подгоняем холст под реальный размер изменяемого окна */
