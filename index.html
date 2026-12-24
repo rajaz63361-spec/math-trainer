@@ -611,12 +611,16 @@ checkAnswer();
 const firstEmptyAns = solutionMatrix.slice().reverse().find(el => el.value.trim() === '');
 if (firstEmptyAns) firstEmptyAns.focus();
 }
-} else if (e.key === 'ArrowLeft') {
-let prevCell = this.parentElement.previousElementSibling;
-if (prevCell && prevCell.querySelector('input')) prevCell.querySelector('input').focus();
-} else if (e.key === 'ArrowRight') {
-let nextCell = this.parentElement.nextElementSibling;
-if (nextCell && nextCell.querySelector('input')) nextCell.querySelector('input').focus();
+} else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+e.preventDefault();
+const flowIndex = inputFlow.indexOf(this);
+const previousInput = inputFlow[flowIndex - 1];
+if (previousInput) previousInput.focus();
+} else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+e.preventDefault();
+const flowIndex = inputFlow.indexOf(this);
+const nextInput = inputFlow[flowIndex + 1];
+if (nextInput) nextInput.focus();
 }
 });
 inp.addEventListener('focus', function() {
