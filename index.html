@@ -985,8 +985,6 @@ function goToNextTask(){playTick();if(currentTaskIndex<maxTasks){currentTaskInde
 function showFinalModal(){const title=(fractionMode==='calc'?'Вычисления':'Работа с дробями')+' · '+document.getElementById('topic-select').selectedOptions[0].textContent;document.getElementById('final-score').innerHTML='Тема: <b>'+title+'</b><br>Ваш результат:<br><b style="font-size:2rem;color:#b9e2cb">'+correctCount+'</b> из '+maxTasks;document.getElementById('finish-modal').style.display='flex';playFinish();}
 function initFractionTrainer(){fractionMode=document.getElementById('mode-select').value;fractionSetTopicOptions();restartSession();}
 
-initFractionTrainer();
-
 /* ===== Более содержательные задания, сокращение с зачёркиванием и 20-страничный справочник ===== */
 function fractionRandom(){
  const d=Math.floor(Math.random()*15)+6;
@@ -1010,17 +1008,16 @@ function generateExample(){
   const w1=Math.floor(Math.random()*5)+2,w2=Math.floor(Math.random()*4)+1;
   const f1=fractionRandom(),f2=fractionRandom();
   const left=fractionMake(w1*f1.d+f1.n,f1.d),right=fractionMake(w2*f2.d+f2.n,f2.d);
-  const subtract=Math.random()<.5;
-  let ans=subtract?fractionSub(left,right):fractionAdd(left,right);
-  if(ans.n<0){ans=fractionSub(right,left);}
-  fractionTask={html:fractionDisplayMixed(w1,f1)+' '+(subtract?'−':'+')+' '+fractionDisplayMixed(w2,f2),answer:[ans],note:'Преобразуй смешанные числа в неправильные дроби. Ответ сократи'};
+  let subtract=Math.random()<.5;
+  let shownLeft=left,shownRight=right,shownW1=w1,shownW2=w2,shownF1=f1,shownF2=f2;
+  if(subtract&&left.n/left.d<right.n/right.d){shownLeft=right;shownRight=left;shownW1=w2;shownW2=w1;shownF1=f2;shownF2=f1;}
+  const ans=subtract?fractionSub(shownLeft,shownRight):fractionAdd(shownLeft,shownRight);
+  fractionTask={html:fractionDisplayMixed(shownW1,shownF1)+' '+(subtract?'−':'+')+' '+fractionDisplayMixed(shownW2,shownF2),answer:[ans],note:'Преобразуй смешанные числа в неправильные дроби. Ответ сократи'};
  }else if(fractionMode==='calc'){
   let innerLeft=b,innerRight=c;if(innerLeft.n/innerLeft.d<innerRight.n/innerRight.d){innerLeft=c;innerRight=b;}
   const inner=fractionSub(innerLeft,innerRight);
-  const addLeft=Math.random()<.5;
-  const ans=addLeft?fractionAdd(a,inner):fractionSub(a,inner);
-  const safeAns=ans.n<0?fractionAdd(a,inner):ans;
-  fractionTask={html:fractionHtml(a)+' + ('+fractionHtml(innerLeft)+' − '+fractionHtml(innerRight)+')',answer:[safeAns],note:'Сначала выполни действие в скобках, затем вычисли и сократи'};
+  const ans=fractionAdd(a,inner);
+  fractionTask={html:fractionHtml(a)+' + ('+fractionHtml(innerLeft)+' − '+fractionHtml(innerRight)+')',answer:[ans],note:'Сначала выполни действие в скобках, затем вычисли и сократи'};
  }else if(fractionTopic==='reduce'){
   const k=Math.floor(Math.random()*8)+2;
   const original={n:a.n*k,d:a.d*k};
@@ -1133,3 +1130,4 @@ function resizeCanvas(){
 </script>
 </body>
 </html>
+initFractionTrainer();
