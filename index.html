@@ -173,7 +173,10 @@ button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{backgroun
 
 /* ===== Обновление черновика и справочника ===== */
 .scratchpad{position:fixed;top:76px;right:24px;width:min(560px,calc(100vw - 32px));height:min(620px,calc(100vh - 100px));min-width:280px;min-height:260px;max-width:calc(100vw - 12px);max-height:calc(100vh - 12px);resize:both;overflow:hidden;box-sizing:border-box;touch-action:auto}
-.scratchpad.guide-active .btn-clear{display:none}
+.scratchpad.guide-active #btn-pad-clear{display:none!important}
+.pad-canvas-pane[hidden],.pad-guide-pane[hidden]{display:none!important}
+.pad-canvas-pane{flex:1;min-height:0;overflow:hidden}
+.pad-guide-pane{flex:1;min-height:0;overflow:auto}
 .scratchpad-header{cursor:grab}
 .scratchpad-header:active{cursor:grabbing}
 .scratchpad-btns{margin-left:auto}
