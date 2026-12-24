@@ -1033,6 +1033,7 @@ function renderGuide(){
 }
 function setPadTab(which){
  const draft=which==='draft';
+ pad.classList.toggle('guide-active',!draft);
  document.getElementById('pad-canvas-pane').hidden=!draft;
  document.getElementById('pad-guide-pane').hidden=draft;
  document.getElementById('pad-tab-draft').classList.toggle('active',draft);
