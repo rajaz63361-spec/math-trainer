@@ -172,8 +172,13 @@ button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{backgroun
 
 
 /* ===== Обновление черновика и справочника ===== */
-.scratchpad{width:390px;height:470px;min-width:290px;min-height:320px;max-width:calc(100vw - 20px);max-height:calc(100vh - 20px);resize:both}
-.scratchpad.expanded{width:540px;height:620px}
+.scratchpad{position:fixed;top:76px;right:24px;width:min(560px,calc(100vw - 32px));height:min(620px,calc(100vh - 100px));min-width:280px;min-height:260px;max-width:calc(100vw - 12px);max-height:calc(100vh - 12px);resize:both;overflow:hidden;box-sizing:border-box;touch-action:auto}
+.scratchpad.guide-active .btn-clear{display:none}
+.scratchpad-header{cursor:grab}
+.scratchpad-header:active{cursor:grabbing}
+.scratchpad-btns{margin-left:auto}
+.scratchpad-canvas{width:100%;height:100%;touch-action:none}
+@media(max-width:600px){.scratchpad{top:56px;right:6px;width:calc(100vw - 12px);height:72vh;min-width:260px;min-height:240px;max-width:calc(100vw - 12px);max-height:calc(100vh - 12px);resize:both}}
 .scratchpad-header{flex:0 0 auto}
 .pad-tabs{display:flex;gap:5px;padding:8px 10px 0;background:#f4f7fa;border-bottom:1px solid #dfe7ee;flex:0 0 auto}
 .pad-tab{background:transparent;color:#6b7d8e;border-radius:7px 7px 0 0;padding:9px 14px;font-size:12px;border:1px solid transparent;border-bottom:0}
@@ -206,7 +211,7 @@ button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{backgroun
 .cancel-part:focus{outline:2px solid #8bb2cf}
 .cancel-factor{display:flex;align-items:center;gap:8px;font:600 12px Inter,system-ui,sans-serif;color:#6b7f91}
 .cancel-factor input{width:58px;height:32px;border:1px solid #b9cad8;border-radius:6px;text-align:center;color:#245d86;font-weight:700}
-@media(max-width:600px){.scratchpad{right:5px;width:calc(100vw - 20px);height:65vh;min-width:260px;resize:both}.scratchpad.expanded{width:calc(100vw - 12px);height:78vh}.pad-guide-pane{padding:14px 13px}.guide-top h2{font-size:17px}}
+@media(max-width:600px){.scratchpad{right:6px;width:calc(100vw - 12px);height:72vh;min-width:260px;resize:both}.pad-guide-pane{padding:14px 13px}.guide-top h2{font-size:17px}}
 
 .multiply-cancel{width:100%;display:flex;flex-direction:column;align-items:center;gap:12px}.multiply-expression{display:flex;align-items:center;justify-content:center;gap:24px;font:32px Georgia,serif}.cancel-factor-part{background:transparent!important;color:inherit!important;padding:2px 7px!important;font:inherit!important;min-width:30px}.cancel-factor-part.selected{outline:2px solid #6b9abb;background:#eaf3f9!important}.cancel-factor-part.crossed{text-decoration:line-through;text-decoration-color:#b54b4b;text-decoration-thickness:2px;color:#9b5555!important}.cancel-factor-part .quotient-note{display:block;font:600 10px Inter,system-ui,sans-serif;color:#327b5c}.cancel-instruction{font:12px/1.45 Inter,system-ui,sans-serif;color:#718096;max-width:440px}.cancel-entry{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font:12px Inter,system-ui,sans-serif;color:#53697d}.cancel-entry input{width:66px;height:34px;border:1px solid #b9cad8;border-radius:6px;text-align:center;font-weight:700;color:#245d86}.cancel-entry button{background:#315f82;border-radius:7px;padding:9px 12px;font-size:12px}.cancel-steps{font:12px/1.4 Inter,system-ui,sans-serif;color:#34785c;text-align:center}.multiply-expression .fraction{min-width:44px}.pad-open-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.pad-open-actions button{margin:0!important}#open-guide-btn{background:#fff;color:#315d7e;border:1px solid #d5e4ef}@media(max-width:600px){.multiply-expression{gap:14px;font-size:28px}.cancel-entry{flex-direction:column}}
 </style>
@@ -256,7 +261,6 @@ button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{backgroun
 <div class="scratchpad-header" id="pad-header">
 <span>ЧЕРНОВИК</span>
 <div class="scratchpad-btns">
-<button type="button" class="btn-expand" id="btn-pad-size" title="Изменить размер" aria-label="Изменить размер"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M3 3l7 7M16 21h5v-5m0 5-7-7"/></svg></button>
 <button type="button" class="btn-clear" id="btn-pad-clear">Стереть</button>
 </div>
 </div>
@@ -377,6 +381,7 @@ pad.style.display = 'none';
 btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l11-11a2.1 2.1 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg><span>Открыть черновик</span>';
 } else {
 pad.style.display = 'flex';
+setPadTab('draft');
 btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg><span>Скрыть черновик</span>';
 requestAnimationFrame(resizeCanvas);
 }
@@ -803,7 +808,6 @@ const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
 const pad = document.getElementById('pad');
 const padHeader = document.getElementById('pad-header');
-const btnPadSize = document.getElementById('btn-pad-size');
 const btnPadClear = document.getElementById('btn-pad-clear');
 let activeDrawPointer = null;
 function resizeCanvas() {
@@ -828,11 +832,6 @@ if (tempCanvas.width > 0 && tempCanvas.height > 0) {
 ctx.drawImage(tempCanvas, 0, 0);
 }
 }
-btnPadSize.addEventListener('click', function(e) {
-e.stopPropagation();
-pad.classList.toggle('expanded');
-requestAnimationFrame(resizeCanvas);
-});
 btnPadClear.addEventListener('click', function(e) {
 e.stopPropagation();
 ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -1044,7 +1043,7 @@ function setPadTab(which){
 }
 document.getElementById('pad-tab-draft').addEventListener('click',()=>setPadTab('draft'));
 document.getElementById('pad-tab-guide').addEventListener('click',()=>setPadTab('guide'));
-document.getElementById('open-guide-btn').addEventListener('click',()=>{const pad=document.getElementById('pad');pad.style.display='flex';setPadTab('guide');document.getElementById('toggle-pad-btn').querySelector('span').textContent='Скрыть черновик';});
+document.getElementById('open-guide-btn').addEventListener('click',()=>{pad.style.display='flex';setPadTab('guide');document.getElementById('toggle-pad-btn').querySelector('span').textContent='Скрыть черновик';requestAnimationFrame(resizeCanvas);});
 document.getElementById('guide-prev').addEventListener('click',()=>{if(guideIndex>0){guideIndex--;renderGuide();}});
 document.getElementById('guide-next').addEventListener('click',()=>{if(guideIndex<guidePages.length-1){guideIndex++;renderGuide();}});
 renderGuide();
