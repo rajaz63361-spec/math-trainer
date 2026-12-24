@@ -63,9 +63,22 @@ background-size: 30px 30px;
 padding: 30px 20px;
 min-height: 350px;
 display: inline-block;
+width: max-content;
 min-width: 100%;
 position: relative;
 }
+.math-matrix { width: max-content; min-width: 100%; }
+.notebook-wrapper { max-width: 100%; overscroll-behavior-x: contain; }
+.matrix-cell.div-corner-drop::after {
+content: '';
+position: absolute;
+right: -2px;
+top: 100%;
+height: 9px;
+border-right: 2px solid #2c3e50;
+}
+.division-work-cell.progress-underline { border-bottom: 2px solid #2c3e50; }
+.division-work-row { min-height: 30px; }
 .notebook::before { content: ''; position: absolute; top: 0; left: 45px; width: 2px; height: 100%; background: #ff7675; pointer-events: none; }
 .math-matrix { display: flex; flex-direction: column; gap: 0; font-weight: bold; color: #2c3e50; }
 .matrix-row { display: flex; height: 30px; align-items: center; position: relative; }
@@ -693,7 +706,7 @@ if (i < s1.length) {
 cell = createCell('', true, ' ');
 leftRow2Inputs.push(cell.querySelector('input'));
 } else if (i === s1.length) {
-cell = createCell(''); cell.classList.add('div-corner-right');
+cell = createCell(''); cell.classList.add('div-corner-right', 'div-corner-drop');
 } else if (i >= startAnsCol && i < startAnsCol + ansStr.length) {
 let expectedChar = ansStr.charAt(i - startAnsCol);
 cell = createCell('', true, expectedChar);
@@ -712,15 +725,14 @@ inputFlow.push(...quotientInputs);
 inputFlow.push(...leftRow2Inputs);
 for (let r = 0; r < 8; r++) {
 let row = createRowElement();
+row.classList.add('division-work-row');
 let calcInputs = [];
 for (let c = 0; c < totalCols; c++) {
 let cell;
 if (c <= s1.length + 2) {
 cell = createCell('', true, ' ');
+cell.classList.add('division-work-cell');
 calcInputs.push(cell.querySelector('input'));
-if (r % 2 === 1 && c < s1.length + 1) {
-cell.style.borderBottom = "2px solid #2c3e50";
-}
 } else {
 cell = createCell('');
 }
@@ -1009,6 +1021,9 @@ inputFlow.forEach((inp, idx) => {
 inp.addEventListener('input', function() {
 this.value = this.value.replace(/[^0-9]/g, '');
 this.className = '';
+if (currentOperation === 'div' && this.closest('.division-work-row')) {
+this.parentElement.classList.toggle('progress-underline', this.value !== '');
+}
 const nextInp = inputFlow.at(idx + 1);
 if (this.value.length === 1 && nextInp) {
 nextInp.focus();
@@ -1045,6 +1060,14 @@ if (nextCell && nextCell.querySelector('input')) nextCell.querySelector('input')
 });
 inp.addEventListener('focus', function() {
 this.select();
+const wrapper = document.querySelector('.notebook-wrapper');
+const cell = this.parentElement;
+if (wrapper && cell) {
+const cellRect = cell.getBoundingClientRect();
+const wrapperRect = wrapper.getBoundingClientRect();
+if (cellRect.right > wrapperRect.right) wrapper.scrollLeft += cellRect.right - wrapperRect.right + 12;
+else if (cellRect.left < wrapperRect.left) wrapper.scrollLeft -= wrapperRect.left - cellRect.left + 12;
+}
 });
 });
 }
