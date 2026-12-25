@@ -36,25 +36,6 @@ white-space: nowrap;
 button#check-btn { background: #2ecc71; flex: 2; font-size: 1.1rem; padding: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; }
 button#next-btn { background: #34495e; flex: 1; font-size: 1.1rem; padding: 12px; display: none; align-items: center; justify-content: center; gap: 8px; }
 button#toggle-pad-btn { background: #9b59b6; width: 100%; margin-bottom: 12px; font-size: 0.9rem; padding: 8px; }
-.sound-toggle {
-position: absolute;
-top: 12px;
-right: 12px;
-background: #ecf0f1;
-border: none;
-border-radius: 50%;
-width: 36px;
-height: 36px;
-font-size: 1.1rem;
-display: flex;
-align-items: center;
-justify-content: center;
-cursor: pointer;
-z-index: 10;
-color: #2c3e50;
-transition: background 0.2s;
-}
-.sound-toggle:hover { background: #d5dbdb; }
 .notebook-wrapper { overflow-x: auto; margin-bottom: 12px; border: 2px solid #7f8c8d; border-radius: 4px; background: #fff; }
 .notebook {
 background-color: #fff;
@@ -117,10 +98,7 @@ touch-action: none;
 }
 .scratchpad.expanded { width: 320px; height: 380px; }
 .scratchpad-header { background: #34495e; color: white; padding: 6px 8px; font-size: 0.75rem; font-weight: bold; display: flex; justify-content: space-between; align-items: center; cursor: move; touch-action: none; user-select: none; }
-.scratchpad-btns { display: flex; gap: 6px; }
-.scratchpad-btns button { padding: 5px 10px; border-radius: 4px; font-size: 0.8rem; line-height: 1; }
 .btn-expand { background: #3498db; }
-.btn-clear { background: #e74c3c; }
 .scratchpad-canvas { flex: 1; width: 100%; height: 100%; display: block; background: #fffdf0; touch-action: none; cursor: crosshair; }
 
 /* ===== Чистый учебный интерфейс ===== */
@@ -141,8 +119,7 @@ body{background:#edf2f6;padding:22px 14px;color:var(--ink)}
 .select-chevron{position:absolute;right:13px;top:50%;width:8px;height:8px;border-right:1.7px solid #657b8e;border-bottom:1.7px solid #657b8e;transform:translateY(-70%) rotate(45deg);pointer-events:none}
 .score-board{background:#263e55;border-radius:10px;padding:12px 15px;margin:0 0 14px;color:#f7fbff;font-size:13px}.score-board span{color:#b9e2cb}
 #toggle-pad-btn{width:100%;margin:0 0 14px;padding:10px 14px;display:flex;justify-content:center;align-items:center;gap:9px;background:#edf4f9;color:#315d7e;border:1px solid #d5e4ef;border-radius:9px;font-size:13px;font-weight:650}
-#toggle-pad-btn svg,.sound-toggle svg,.btn-expand svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.sound-toggle{top:25px;right:25px;width:36px;height:36px;border:1px solid #e0e7ed;border-radius:10px;background:#f6f8fa;color:#61778a}
+#toggle-pad-btn svg,.btn-expand svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .notebook-wrapper{border:1px solid #d7e2eb;border-radius:12px;background:#fff;overflow:auto;max-width:100%;margin-bottom:14px;box-shadow:inset 0 1px 2px rgba(28,52,74,.025)}
 .notebook{display:block;width:100%;min-width:0;min-height:310px;padding:30px 28px;background-color:#fff;background-image:linear-gradient(to right,rgba(115,164,198,.17) 1px,transparent 1px),linear-gradient(to bottom,rgba(115,164,198,.17) 1px,transparent 1px);background-size:28px 28px}
 .notebook::before{content:"";display:block;position:absolute;left:46px;top:0;bottom:0;width:1px;background:rgba(207,111,111,.35)}
@@ -171,24 +148,30 @@ button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{backgroun
 .modal{background:rgba(32,53,73,.96);border-radius:16px}.modal button{background:#315f82!important;border-radius:9px}
 .scratchpad{border:1px solid #cbd9e4;border-radius:12px;background:#fff;box-shadow:0 14px 40px rgba(26,45,65,.2)}
 .scratchpad-header{background:#263e55;padding:9px 11px;font-size:11px;letter-spacing:.5px}
-.scratchpad-btns button{border-radius:6px}.btn-expand{background:#477da3}.btn-clear{background:#f0f3f6;color:#53697d}
-.btn-expand svg{width:16px;height:16px}
+.btn-expand{background:#477da3}.btn-expand svg{width:16px;height:16px}
 .scratchpad-canvas{background-color:#fff;background-image:linear-gradient(rgba(115,164,198,.18) 1px,transparent 1px),linear-gradient(90deg,rgba(115,164,198,.18) 1px,transparent 1px);background-size:24px 24px}
-@media(max-width:600px){body{padding:10px 8px}.app-container{padding:19px 13px 16px;border-radius:13px}.app-heading{padding-right:40px;gap:11px}.heading-mark{width:42px;height:42px;flex:0 0 42px}.app-heading h3{font-size:19px}.mode-panel{grid-template-columns:1fr;gap:10px;padding:12px}.notebook{padding:20px 12px;min-height:280px;background-size:24px 24px}.notebook::before{left:22px}.fraction-task{font-size:26px;gap:9px}.answer-fraction input{width:52px}.action-container{flex-direction:column}.action-container button{width:100%;flex:auto!important}.sound-toggle{top:18px;right:15px}}
+@media(max-width:600px){body{padding:10px 8px}.app-container{padding:19px 13px 16px;border-radius:13px}.app-heading{padding-right:40px;gap:11px}.heading-mark{width:42px;height:42px;flex:0 0 42px}.app-heading h3{font-size:19px}.mode-panel{grid-template-columns:1fr;gap:10px;padding:12px}.notebook{padding:20px 12px;min-height:280px;background-size:24px 24px}.notebook::before{left:22px}.fraction-task{font-size:26px;gap:9px}.answer-fraction input{width:52px}.action-container{flex-direction:column}.action-container button{width:100%;flex:auto!important}}
 
 
 /* ===== Обновление черновика и справочника ===== */
 .scratchpad{position:fixed;top:76px;right:24px;width:min(560px,calc(100vw - 32px));height:min(620px,calc(100vh - 100px));min-width:280px;min-height:260px;max-width:calc(100vw - 12px);max-height:calc(100vh - 12px);resize:both;overflow:hidden;box-sizing:border-box;touch-action:auto}
-.scratchpad.guide-active #btn-pad-clear{display:none!important}
+
 .pad-canvas-pane[hidden],.pad-guide-pane[hidden]{display:none!important}
 .pad-canvas-pane{flex:1;min-height:0;overflow:hidden}
 .pad-guide-pane{flex:1;min-height:0;overflow:auto}
 .scratchpad-header{cursor:grab}
 .scratchpad-header:active{cursor:grabbing}
-.scratchpad-btns{margin-left:auto}
 .scratchpad-canvas{width:100%;height:100%;touch-action:none}
 @media(max-width:600px){.scratchpad{top:56px;right:6px;width:calc(100vw - 12px);height:72vh;min-width:260px;min-height:240px;max-width:calc(100vw - 12px);max-height:calc(100vh - 12px);resize:both}}
 .scratchpad-header{flex:0 0 auto}
+.scratchpad-tools{display:flex;align-items:center;gap:5px;margin-left:auto}
+.pad-tool,.pad-close{width:30px;height:28px;padding:4px!important;display:grid;place-items:center;border:1px solid #d5e0e8!important;border-radius:6px!important;background:#f5f8fa!important;color:#405b72!important}
+.pad-tool svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pad-tool.active{background:#dcebf5!important;border-color:#83a9c5!important;color:#245f91!important}
+#pad-color{height:28px;max-width:92px;padding:3px 5px;border:1px solid #d5e0e8;border-radius:6px;background:#fff;color:#405b72;font-size:11px}
+.pad-close{font:22px/1 Arial,sans-serif!important;background:#f8eeee!important;border-color:#ead1d1!important;color:#a33d3d!important}
+.pad-close:hover{background:#e8caca!important}
+@media(max-width:380px){.scratchpad-tools{gap:3px}.pad-tool,.pad-close{width:27px}#pad-color{max-width:76px}}
 .pad-tabs{display:flex;gap:5px;padding:8px 10px 0;background:#f4f7fa;border-bottom:1px solid #dfe7ee;flex:0 0 auto}
 .pad-tab{background:transparent;color:#6b7d8e;border-radius:7px 7px 0 0;padding:9px 14px;font-size:12px;border:1px solid transparent;border-bottom:0}
 .pad-tab.active{background:#fff;color:#2d5e80;border-color:#d8e2eb;font-weight:750}
@@ -228,7 +211,6 @@ button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{backgroun
 </head>
 <body>
 <div class="app-container">
-<button class="sound-toggle" id="sound-toggle" onclick="toggleSound()" title="Звук" aria-label="Звук"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11"/></svg></button>
 <div class="app-heading"><div class="heading-mark" aria-hidden="true">∑</div><div><p class="eyebrow">МАТЕМАТИКА · 5 КЛАСС</p><h3>Тренажёр по дробям</h3><p class="heading-subtitle">Тренируйся, решай и проверяй себя</p></div></div>
 <div class="session-settings">
 <label for="total-tasks-select">Примеров в сессии:</label>
@@ -271,8 +253,11 @@ button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{backgroun
 <div class="scratchpad" id="pad">
 <div class="scratchpad-header" id="pad-header">
 <span>ЧЕРНОВИК</span>
-<div class="scratchpad-btns">
-<button type="button" class="btn-clear" id="btn-pad-clear">Стереть</button>
+<div class="scratchpad-tools" aria-label="Инструменты черновика">
+<button type="button" class="pad-tool active" id="pad-pen" title="Ручка" aria-label="Ручка"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 4.2-1 10.9-10.9a2.1 2.1 0 0 0-3-3L5.2 16 4 20Z"/><path d="m14.8 6.2 3 3"/></svg></button>
+<button type="button" class="pad-tool" id="pad-eraser" title="Ластик" aria-label="Ластик"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.8 14.2 9.9-9.9a2 2 0 0 1 2.8 0l3.2 3.2a2 2 0 0 1 0 2.8l-9.9 9.9H7l-3.2-3.2a2 2 0 0 1 0-2.8Z"/><path d="m8 20 7-7"/></svg></button>
+<select id="pad-color" aria-label="Цвет ручки" title="Цвет ручки"><option value="#245f91">Синий</option><option value="#202124">Чёрный</option><option value="#d04444">Красный</option><option value="#25865a">Зелёный</option><option value="#8b55a5">Фиолетовый</option><option value="#e08a28">Оранжевый</option></select>
+<button type="button" class="pad-close" id="pad-close" title="Закрыть" aria-label="Закрыть">×</button>
 </div>
 </div>
 <div class="pad-tabs" role="tablist" aria-label="Инструменты">
@@ -287,86 +272,6 @@ button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{backgroun
 </section>
 </div>
 <script>
-// ============ Звуковая система ============
-let audioCtx = null;
-let soundEnabled = true;
-let audioInitialized = false;
-function initAudio() {
-if (audioInitialized) return;
-try {
-audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-audioInitialized = true;
-} catch(e) {
-soundEnabled = false;
-}
-}
-function ensureAudio() {
-if (!soundEnabled) return false;
-if (!audioInitialized) initAudio();
-if (!audioCtx) return false;
-if (audioCtx.state === 'suspended') {
-audioCtx.resume();
-}
-return true;
-}
-function toggleSound() {
-soundEnabled = !soundEnabled;
-const btn = document.getElementById('sound-toggle');
-btn.innerHTML = soundEnabled ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M16 9a5 5 0 0 1 0 6"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="m17 9 5 6m0-6-5 6"/></svg>';
-if (soundEnabled) {
-ensureAudio();
-playTick();
-}
-}
-function playTone(freq, type, duration, volume = 0.15, delay = 0) {
-if (!ensureAudio()) return;
-const t = audioCtx.currentTime + delay;
-const osc = audioCtx.createOscillator();
-const gain = audioCtx.createGain();
-osc.type = type;
-osc.frequency.setValueAtTime(freq, t);
-gain.gain.setValueAtTime(volume, t);
-gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
-osc.connect(gain);
-gain.connect(audioCtx.destination);
-osc.start(t);
-osc.stop(t + duration);
-}
-function playTick() { if (soundEnabled) playTone(420, 'square', 0.035, 0.08); }
-function playClick() { if (soundEnabled) playTone(950, 'sine', 0.045, 0.12); }
-function playDraw() { if (soundEnabled) playTone(680, 'triangle', 0.065, 0.1); }
-function playClose() {
-if (!soundEnabled) return;
-playTone(523.25, 'sine', 0.12, 0.12, 0.0);
-playTone(659.25, 'sine', 0.14, 0.10, 0.07);
-}
-function playSuccess() {
-if (!soundEnabled) return;
-playTone(523.25, 'sine', 0.10, 0.12, 0.00);
-playTone(659.25, 'sine', 0.10, 0.11, 0.08);
-playTone(783.99, 'sine', 0.10, 0.10, 0.16);
-playTone(1046.50, 'sine', 0.22, 0.10, 0.24);
-}
-function playError() {
-if (!soundEnabled) return;
-playTone(280, 'sawtooth', 0.12, 0.08, 0.00);
-playTone(180, 'sawtooth', 0.22, 0.06, 0.10);
-}
-function playFinish() {
-if (!soundEnabled) return;
-playTone(523.25, 'sine', 0.15, 0.10, 0.00);
-playTone(659.25, 'sine', 0.15, 0.10, 0.12);
-playTone(783.99, 'sine', 0.15, 0.10, 0.24);
-playTone(987.77, 'sine', 0.15, 0.10, 0.36);
-playTone(1046.50, 'sine', 0.35, 0.12, 0.48);
-}
-function playVibrate(pattern) {
-if (navigator.vibrate) navigator.vibrate(pattern);
-}
-
-// Улучшение 2: Глобальная разблокировка звука при первом касании
-document.addEventListener('pointerdown', ensureAudio, { once: true });
-
 // ============ Основное приложение ============
 let currentOperation = '';
 let currentCorrectAnswer = 0;
@@ -386,19 +291,15 @@ pow: 'Степени (aⁿ)',
 };
 function toggleScratchpad() {
 const pad = document.getElementById('pad');
-const btn = document.getElementById('toggle-pad-btn');
-if (pad.style.display === 'flex') {
-pad.style.display = 'none';
-btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l11-11a2.1 2.1 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg><span>Открыть черновик</span>';
-} else {
-pad.style.display = 'flex';
-setPadTab('draft');
-btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg><span>Скрыть черновик</span>';
-requestAnimationFrame(resizeCanvas);
+if (pad.style.display === 'flex') closeScratchpad();
+else { pad.style.display = 'flex'; setPadTab('draft'); requestAnimationFrame(resizeCanvas); }
 }
+function closeScratchpad() {
+pad.style.display = 'none';
+document.getElementById('toggle-pad-btn').querySelector('span').textContent = 'Открыть черновик';
 }
 function legacySelectOperation(type) {
-playTick();
+
 document.querySelectorAll('.op-btn').forEach(b => b.classList.remove('active'));
 const activeBtn = document.getElementById('btn-' + type);
 if (activeBtn) activeBtn.classList.add('active');
@@ -697,7 +598,7 @@ this.parentElement.classList.toggle('progress-underline', this.value !== '');
 const nextInp = inputFlow.at(idx + 1);
 if (this.value.length === 1 && nextInp) {
 nextInp.focus();
-playTick();
+
 }
 });
 inp.addEventListener('keydown', function(e) {
@@ -708,7 +609,7 @@ const prevInp = inputFlow.at(idx - 1);
 if (prevInp) {
 prevInp.focus();
 prevInp.value = '';
-playTick();
+
 }
 }
 } else if (e.key === 'Enter') {
@@ -757,7 +658,7 @@ hasEmptyFields = true;
 if (hasEmptyFields) {
 msg.innerHTML = "Сначала заполни все клетки ответа!";
 msg.className = "incorrect-text";
-playError();
+
 playVibrate([60]);
 const emptyCell = solutionMatrix.slice().reverse().find(el => el.value.trim() === "");
 if (emptyCell) emptyCell.focus();
@@ -778,12 +679,12 @@ if (allCorrect) {
 correctCount++;
 msg.innerHTML = "Верно. Задание выполнено.";
 msg.className = "correct-text";
-playSuccess();
+
 playVibrate([40, 30, 50]);
 } else {
 msg.innerHTML = `Ошибка! Правильный ответ: ${currentCorrectAnswer}.`;
 msg.className = "incorrect-text";
-playError();
+
 playVibrate([80, 40, 80]);
 }
 document.getElementById('check-btn').style.display = 'none';
@@ -796,11 +697,11 @@ const dateStr = now.toLocaleDateString('ru-RU') + ' ' + now.toLocaleTimeString('
 const topicTitle = operationNames[currentOperation] || 'Математика';
 document.getElementById('final-score').innerHTML = `Тема: <b>${topicTitle}</b><br>Ваш итоговый результат:<br><b style="font-size: 2rem; color: #2ecc71;">${correctCount}</b> из ${maxTasks} правильных<span class="modal-meta">Выполнено: ${dateStr}</span>`;
 document.getElementById('finish-modal').style.display = 'flex';
-playFinish();
+
 playVibrate([50, 30, 50, 30, 80]);
 }
 function goToNextTask() {
-playTick();
+
 if (currentTaskIndex < maxTasks) {
 currentTaskIndex++;
 generateExample();
@@ -819,7 +720,7 @@ const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
 const pad = document.getElementById('pad');
 const padHeader = document.getElementById('pad-header');
-const btnPadClear = document.getElementById('btn-pad-clear');
+
 let activeDrawPointer = null;
 function legacyResizeCanvas() {
 if (pad.style.display !== 'flex') return;
@@ -843,35 +744,34 @@ if (tempCanvas.width > 0 && tempCanvas.height > 0) {
 ctx.drawImage(tempCanvas, 0, 0);
 }
 }
-btnPadClear.addEventListener('click', function(e) {
-e.stopPropagation();
-ctx.clearRect(0, 0, canvas.width, canvas.height);
-});
+let drawTool = 'pen';
+const penButton = document.getElementById('pad-pen');
+const eraserButton = document.getElementById('pad-eraser');
+const colorPicker = document.getElementById('pad-color');
+function setDrawTool(tool) {
+drawTool = tool;
+penButton.classList.toggle('active', tool === 'pen');
+eraserButton.classList.toggle('active', tool === 'eraser');
+canvas.style.cursor = tool === 'eraser' ? 'cell' : 'crosshair';
+}
+penButton.addEventListener('click', () => setDrawTool('pen'));
+eraserButton.addEventListener('click', () => setDrawTool('eraser'));
+document.getElementById('pad-close').addEventListener('click', closeScratchpad);
 canvas.addEventListener('pointerdown', function(e) {
 if (activeDrawPointer !== null) return;
-activeDrawPointer = e.pointerId;
-canvas.setPointerCapture(e.pointerId);
-const rect = canvas.getBoundingClientRect();
-const x = e.clientX - rect.left;
-const y = e.clientY - rect.top;
-ctx.beginPath();
-ctx.moveTo(x, y);
-ctx.lineTo(x + 0.1, y + 0.1);
-ctx.stroke();
+activeDrawPointer = e.pointerId; canvas.setPointerCapture(e.pointerId);
+const rect = canvas.getBoundingClientRect(), x = e.clientX - rect.left, y = e.clientY - rect.top;
+ctx.globalCompositeOperation = drawTool === 'eraser' ? 'destination-out' : 'source-over';
+ctx.strokeStyle = colorPicker.value; ctx.lineWidth = drawTool === 'eraser' ? 20 : 3;
+ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 0.1, y + 0.1); ctx.stroke();
 });
 canvas.addEventListener('pointermove', function(e) {
 if (e.pointerId !== activeDrawPointer) return;
 const rect = canvas.getBoundingClientRect();
-const x = e.clientX - rect.left;
-const y = e.clientY - rect.top;
-ctx.lineTo(x, y);
-ctx.stroke();
+ctx.lineTo(e.clientX - rect.left, e.clientY - rect.top); ctx.stroke();
 });
-function endDrawPointer(e) {
-if (e.pointerId === activeDrawPointer) {
-activeDrawPointer = null;
-}
-}
+function endDrawPointer(e) { if (e.pointerId === activeDrawPointer) { activeDrawPointer = null; ctx.beginPath(); } }
 canvas.addEventListener('pointerup', endDrawPointer);
 canvas.addEventListener('pointercancel', endDrawPointer);
 let activeDragPointer = null;
@@ -1036,7 +936,7 @@ function bindFractionAnswerInputs(){
    let value=input.value.replace(input.dataset.allowNegative==='true'?/[^0-9-]/g:/[^0-9]/g,'').replace(/(?!^)-/g,'');
    input.value=value.slice(0,Number(input.maxLength)||5);
    if(input.value.replace('-','').length>=(Number(input.dataset.digits)||1)){
-    const next=solutionMatrix[index+1];if(next){next.focus();playTick();}
+    const next=solutionMatrix[index+1];if(next){next.focus();}
    }
   });
   input.addEventListener('keydown',e=>{
@@ -1060,8 +960,8 @@ function checkAnswer(){
  if(empty){msg.textContent='Заполни все клетки ответа.';msg.className='incorrect-text';empty.focus();return;}
  let correct=true;
  solutionMatrix.forEach(input=>{const ok=input.value.trim()===input.dataset.expected;input.classList.toggle('cell-correct',ok);input.classList.toggle('cell-incorrect',!ok);input.disabled=true;if(!ok)correct=false;});
- if(correct){correctCount++;msg.textContent='Верно. Задание выполнено.';msg.className='correct-text';playSuccess();playVibrate([40,30,50]);}
- else{msg.textContent='Пока неверно. Правильный ответ: '+fractionTask.answer.map(f=>fractionText(f)).join(' и ');msg.className='incorrect-text';playError();playVibrate([80,40,80]);}
+ if(correct){correctCount++;msg.textContent='Верно. Задание выполнено.';msg.className='correct-text';playVibrate([40,30,50]);}
+ else{msg.textContent='Пока неверно. Правильный ответ: '+fractionTask.answer.map(f=>fractionText(f)).join(' и ');msg.className='incorrect-text';playVibrate([80,40,80]);}
  document.getElementById('check-btn').style.display='none';document.getElementById('next-btn').style.display='flex';document.getElementById('correct-counter').textContent=correctCount;
 }
 /* Справочник: 20 коротких, листаемых страниц с алгоритмами и примерами */
@@ -1135,7 +1035,7 @@ function setPadTab(which){
 }
 document.getElementById('pad-tab-draft').addEventListener('click',()=>setPadTab('draft'));
 document.getElementById('pad-tab-guide').addEventListener('click',()=>setPadTab('guide'));
-document.getElementById('open-guide-btn').addEventListener('click',()=>{pad.style.display='flex';setPadTab('guide');document.getElementById('toggle-pad-btn').querySelector('span').textContent='Скрыть черновик';requestAnimationFrame(resizeCanvas);});
+document.getElementById('open-guide-btn').addEventListener('click',()=>{pad.style.display='flex';setPadTab('guide');document.getElementById('toggle-pad-btn').querySelector('span').textContent='Открыть черновик';requestAnimationFrame(resizeCanvas);});
 document.getElementById('guide-prev').addEventListener('click',()=>{if(guideIndex>0){guideIndex--;renderGuide();}});
 document.getElementById('guide-next').addEventListener('click',()=>{if(guideIndex<guidePages.length-1){guideIndex++;renderGuide();}});
 renderGuide();
