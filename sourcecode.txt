@@ -36,25 +36,6 @@ white-space: nowrap;
 button#check-btn { background: #2ecc71; flex: 2; font-size: 1.1rem; padding: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; }
 button#next-btn { background: #34495e; flex: 1; font-size: 1.1rem; padding: 12px; display: none; align-items: center; justify-content: center; gap: 8px; }
 button#toggle-pad-btn { background: #9b59b6; width: 100%; margin-bottom: 12px; font-size: 0.9rem; padding: 8px; }
-.sound-toggle {
-position: absolute;
-top: 12px;
-right: 12px;
-background: #ecf0f1;
-border: none;
-border-radius: 50%;
-width: 36px;
-height: 36px;
-font-size: 1.1rem;
-display: flex;
-align-items: center;
-justify-content: center;
-cursor: pointer;
-z-index: 10;
-color: #2c3e50;
-transition: background 0.2s;
-}
-.sound-toggle:hover { background: #d5dbdb; }
 .notebook-wrapper { overflow-x: auto; margin-bottom: 12px; border: 2px solid #7f8c8d; border-radius: 4px; background: #fff; }
 .notebook {
 background-color: #fff;
@@ -63,10 +44,23 @@ background-size: 30px 30px;
 padding: 30px 20px;
 min-height: 350px;
 display: inline-block;
+width: max-content;
 min-width: 100%;
 position: relative;
 }
-.notebook::before { content: ''; position: absolute; top: 0; left: 45px; width: 2px; height: 100%; background: #ff7675; pointer-events: none; }
+.math-matrix { width: max-content; min-width: 100%; }
+.notebook-wrapper { max-width: 100%; overscroll-behavior-x: contain; }
+.matrix-cell.div-corner-drop::after {
+content: '';
+position: absolute;
+right: -2px;
+top: 100%;
+height: 32px;
+border-right: 2px solid #2c3e50;
+}
+.division-work-cell.progress-underline { border-bottom: 2px solid #2c3e50; }
+.division-work-row { min-height: 30px; }
+.notebook::before { content: none; display: none; }
 .math-matrix { display: flex; flex-direction: column; gap: 0; font-weight: bold; color: #2c3e50; }
 .matrix-row { display: flex; height: 30px; align-items: center; position: relative; }
 .matrix-row.solid-line::after { content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 2px; background-color: #2c3e50; }
@@ -78,32 +72,6 @@ position: relative;
 .matrix-cell input.cell-incorrect { background-color: #f8d7da !important; color: #721c24 !important; }
 .matrix-cell.div-corner-right { border-right: 2px solid #2c3e50; }
 .matrix-cell.div-corner-bottom { border-bottom: 2px solid #2c3e50; }
-/* ===== Геометрия: Тест (выбор названия) ===== */
-.geom-container { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px 10px 10px 35px; width: 100%; }
-.geom-prompt { font-size: 1rem; color: #2c3e50; margin-bottom: 10px; text-align: center; }
-.geom-svg-box { background: rgba(255, 255, 255, 0.9); border: 2px solid #bdc3c7; border-radius: 8px; padding: 10px; margin-bottom: 15px; display: flex; align-items: center; justify-content: center; }
-.geom-options { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 300px; }
-.geom-opt-btn { width: 100%; padding: 11px 14px; font-size: 1rem; font-weight: bold; background: #f8f9fa; color: #2c3e50; border: 2px solid #bdc3c7; border-radius: 8px; cursor: pointer; transition: all 0.15s; }
-.geom-opt-btn.selected { background: #d6eaf8; border-color: #2980b9; color: #1a5276; box-shadow: 0 0 0 2px rgba(41, 128, 185, 0.25); }
-.geom-opt-btn.cell-correct { background-color: #d4edda !important; color: #155724 !important; border-color: #28a745 !important; }
-.geom-opt-btn.cell-incorrect { background-color: #f8d7da !important; color: #721c24 !important; border-color: #dc3545 !important; }
-/* ===== Геометрия: Черчение ===== */
-.draw-container { display: flex; flex-direction: column; align-items: center; padding: 10px 10px 10px 35px; width: 100%; }
-.draw-prompt { font-size: 1.1rem; color: #2c3e50; margin-bottom: 10px; text-align: center; font-weight: bold; }
-.draw-mode-badge {
-display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 0.75rem;
-font-weight: bold; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;
-}
-.draw-mode-badge.test { background: #d5f5e3; color: #1e8449; }
-.draw-mode-badge.draw { background: #d6eaf8; color: #1a5276; }
-.draw-canvas-wrap { width: 100%; max-width: 420px; margin-bottom: 10px; }
-.draw-canvas-wrap svg { display: block; width: 100%; height: 260px; border: 2px solid #bdc3c7; border-radius: 8px; background: rgba(255,255,255,0.9); cursor: crosshair; touch-action: none; }
-.draw-controls { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; justify-content: center; }
-.draw-controls button { padding: 8px 14px; font-size: 0.88rem; border-radius: 6px; }
-.draw-hint { font-size: 0.85rem; color: #7f8c8d; text-align: center; max-width: 360px; line-height: 1.4; }
-.draw-etalon { display: none; margin-top: 10px; text-align: center; }
-.draw-etalon.show { display: block; }
-.draw-etalon-label { font-size: 0.85rem; color: #7f8c8d; margin-bottom: 4px; }
 #result-msg { text-align: center; font-weight: bold; font-size: 1.05rem; margin-top: 5px; min-height: 25px; }
 .correct-text { color: #2ecc71; }
 .incorrect-text { color: #e74c3c; }
@@ -130,17 +98,145 @@ touch-action: none;
 }
 .scratchpad.expanded { width: 320px; height: 380px; }
 .scratchpad-header { background: #34495e; color: white; padding: 6px 8px; font-size: 0.75rem; font-weight: bold; display: flex; justify-content: space-between; align-items: center; cursor: move; touch-action: none; user-select: none; }
-.scratchpad-btns { display: flex; gap: 6px; }
-.scratchpad-btns button { padding: 5px 10px; border-radius: 4px; font-size: 0.8rem; line-height: 1; }
 .btn-expand { background: #3498db; }
-.btn-clear { background: #e74c3c; }
 .scratchpad-canvas { flex: 1; width: 100%; height: 100%; display: block; background: #fffdf0; touch-action: none; cursor: crosshair; }
+
+/* ===== Чистый учебный интерфейс ===== */
+:root{color-scheme:light;--ink:#24364b;--muted:#718096;--blue:#3977a8;--line:#dce7ef;--border:#d7e0e8}
+*{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{background:#edf2f6;padding:22px 14px;color:var(--ink)}
+.app-container{max-width:900px;padding:26px 30px 22px;border:1px solid #dfe6ed;border-radius:16px;box-shadow:0 12px 36px rgba(34,54,76,.09)}
+.app-heading{display:flex;align-items:center;gap:15px;margin:0 0 22px;padding:2px 0 20px;border-bottom:1px solid #e8edf2}
+.heading-mark{width:48px;height:48px;display:grid;place-items:center;border:1px solid #c9dceb;border-radius:12px;background:#edf5fb;color:#326f9e;font:29px Georgia,serif}
+.eyebrow{font-size:10px;letter-spacing:1.35px;font-weight:750;color:#6b879e;margin:0 0 4px}
+.app-heading h3{text-align:left;margin:0;color:#23384e;font-size:23px}
+.heading-subtitle{margin-top:4px;color:#7a8998;font-size:13px}
+.session-settings{justify-content:flex-start;background:#f7f9fb;border:1px solid #e5ebf0;border-radius:10px;padding:10px 13px;color:#526579}
+.session-settings select,.mode-panel select{appearance:none;background:#fff;border:1px solid #d4dee7;border-radius:8px;color:#263b50;font-weight:600;padding:9px 36px 9px 11px;font-size:14px;min-height:40px}
+.mode-panel{display:grid;grid-template-columns:1fr 1.25fr;gap:14px;margin:0 0 14px;padding:16px;background:#f7f9fb;border:1px solid #e3eaf0;border-radius:12px}
+.field-group{display:flex;flex-direction:column;gap:7px;min-width:0}.field-group label{font-size:12px;font-weight:700;color:#66798c}
+.select-wrap{position:relative}.select-wrap select{width:100%;cursor:pointer}
+.select-chevron{position:absolute;right:13px;top:50%;width:8px;height:8px;border-right:1.7px solid #657b8e;border-bottom:1.7px solid #657b8e;transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.score-board{background:#263e55;border-radius:10px;padding:12px 15px;margin:0 0 14px;color:#f7fbff;font-size:13px}.score-board span{color:#b9e2cb}
+#toggle-pad-btn{width:100%;margin:0 0 14px;padding:10px 14px;display:flex;justify-content:center;align-items:center;gap:9px;background:#edf4f9;color:#315d7e;border:1px solid #d5e4ef;border-radius:9px;font-size:13px;font-weight:650}
+#toggle-pad-btn svg,.btn-expand svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.notebook-wrapper{border:1px solid #d7e2eb;border-radius:12px;background:#fff;overflow:auto;max-width:100%;margin-bottom:14px;box-shadow:inset 0 1px 2px rgba(28,52,74,.025)}
+.notebook{display:block;width:100%;min-width:0;min-height:310px;padding:30px 28px;background-color:#fff;background-image:linear-gradient(to right,rgba(115,164,198,.17) 1px,transparent 1px),linear-gradient(to bottom,rgba(115,164,198,.17) 1px,transparent 1px);background-size:28px 28px}
+.notebook::before{content:"";display:block;position:absolute;left:46px;top:0;bottom:0;width:1px;background:rgba(207,111,111,.35)}
+.fraction-task{min-height:110px;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;color:#23384e;font:500 clamp(23px,4vw,34px) Georgia,serif;text-align:center;padding:16px 6px}
+.fraction-task .task-note{width:100%;font:600 12px/1.4 Inter,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#7c8fa1}
+.fraction{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.12;min-width:25px;font-family:Georgia,serif}
+.fraction .numerator{padding:0 5px 3px;border-bottom:1.6px solid currentColor}.fraction .denominator{padding:3px 5px 0}
+.fraction-answer{display:flex;justify-content:center;align-items:center;gap:18px;flex-wrap:wrap;padding:16px 8px 20px;min-height:90px;width:100%;box-sizing:border-box}
+.fraction-answer .answer-fraction{min-width:84px;padding:8px 10px;border:1px solid #dce6ee;border-radius:10px;background:#f8fbfd}
+.fraction-answer .answer-fraction input{width:64px;height:40px;font-size:19px;touch-action:manipulation};text-align:center;border-bottom:1px solid #9aabba;background:transparent
+.fraction-answer .answer-bar{width:64px;height:2px;min-height:2px;background:#526d83;align-self:center;flex:none}
+.answer-fraction .answer-caption{font:600 11px Inter,system-ui,sans-serif;color:#708195;margin-bottom:3px}
+#new-example-btn{background:#edf4f9;color:#315d7e;border:1px solid #d5e4ef;flex:1}
+@media(max-width:600px){.fraction-answer{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:10px;padding:14px 4px;min-height:110px}.fraction-answer .answer-fraction{width:100%;min-width:0;box-sizing:border-box}.fraction-answer .answer-fraction input{width:100%;max-width:76px;height:44px;font-size:20px}.fraction-task{min-height:100px;padding:18px 4px}.action-container{display:grid;grid-template-columns:1fr 1fr;gap:8px}.action-container button{min-height:48px;width:100%;font-size:13px!important}.action-container #new-example-btn{grid-column:1/-1}}
+.answer-group{display:flex;align-items:center;gap:9px}.answer-label{font:600 12px Inter,system-ui,sans-serif;color:#708195}
+.answer-fraction{display:flex;flex-direction:column;align-items:center;gap:4px}
+.answer-fraction input{width:58px;height:34px;border:1px solid #b9cad8;border-radius:6px;background:rgba(255,255,255,.92);text-align:center;color:#245d86;font-size:17px;font-weight:650;outline:none}
+.answer-fraction input:focus{border-color:#4b91bf;box-shadow:0 0 0 3px rgba(75,145,191,.14);background:#fff}
+.answer-fraction .answer-bar{height:2px;width:48px;background:#526d83}
+.answer-hint{width:100%;text-align:center;font-size:12px;color:#8090a0}
+.action-container{gap:10px;margin:0}.action-container button{min-height:46px;border-radius:9px;font-size:14px;font-weight:650}
+button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{background:#eaf1f6;color:#31536f;border:1px solid #d4e0e9;flex:1}
+.button-icon{font-size:17px;margin-right:5px}#result-msg{font-size:14px;margin-top:12px;min-height:24px}
+.correct-text{color:#34785c}.incorrect-text{color:#b64b4b}
+.footer-contact{border-top:1px solid #e8edf2;color:#8a98a6;font-size:12px;margin-top:18px}.footer-contact a{color:#47799f}
+.modal{background:rgba(32,53,73,.96);border-radius:16px}.modal button{background:#315f82!important;border-radius:9px}
+.scratchpad{border:1px solid #cbd9e4;border-radius:12px;background:#fff;box-shadow:0 14px 40px rgba(26,45,65,.2)}
+.scratchpad-header{background:#263e55;padding:9px 11px;font-size:11px;letter-spacing:.5px}
+.btn-expand{background:#477da3}.btn-expand svg{width:16px;height:16px}
+.scratchpad-canvas{background-color:#fff;background-image:linear-gradient(rgba(115,164,198,.18) 1px,transparent 1px),linear-gradient(90deg,rgba(115,164,198,.18) 1px,transparent 1px);background-size:24px 24px}
+@media(max-width:600px){body{padding:10px 8px}.app-container{padding:19px 13px 16px;border-radius:13px}.app-heading{padding-right:40px;gap:11px}.heading-mark{width:42px;height:42px;flex:0 0 42px}.app-heading h3{font-size:19px}.mode-panel{grid-template-columns:1fr;gap:10px;padding:12px}.notebook{padding:20px 12px;min-height:280px;background-size:24px 24px}.notebook::before{left:22px}.fraction-task{font-size:26px;gap:9px}.answer-fraction input{width:52px}.action-container{flex-direction:column}.action-container button{width:100%;flex:auto!important}}
+
+
+/* ===== Обновление черновика и справочника ===== */
+.scratchpad{position:fixed;top:76px;right:24px;width:min(560px,calc(100vw - 32px));height:min(620px,calc(100vh - 100px));min-width:280px;min-height:260px;max-width:calc(100vw - 12px);max-height:calc(100vh - 12px);resize:both;overflow:hidden;box-sizing:border-box;touch-action:auto}
+
+.pad-canvas-pane[hidden],.pad-guide-pane[hidden]{display:none!important}
+.guide-window{top:105px;right:48px;width:min(560px,calc(100vw - 32px));height:min(620px,calc(100vh - 120px))}
+.guide-window .pad-guide-pane{display:flex;flex-direction:column}
+.pad-color-control{display:flex;align-items:center;gap:5px;padding:3px 6px;border:1px solid #d5e0e8;border-radius:6px;background:#fff;color:#405b72;font-size:11px;font-weight:650;cursor:pointer;white-space:nowrap}
+#pad-color{display:block;width:30px;min-width:30px;height:24px;max-width:none;padding:1px;border:0;background:transparent;cursor:pointer}
+#pad-color::-webkit-color-swatch{border:1px solid #9aabba;border-radius:4px}
+#pad-color::-moz-color-swatch{border:1px solid #9aabba;border-radius:4px}
+.pad-canvas-pane{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.pad-guide-pane{flex:1;min-height:0;overflow:auto}
+.scratchpad-header{cursor:grab}
+.scratchpad-header:active{cursor:grabbing}
+.scratchpad-canvas{width:100%;height:100%;touch-action:none}
+@media(max-width:600px){.scratchpad{top:56px;right:6px;width:calc(100vw - 12px);height:72vh;min-width:260px;min-height:240px;max-width:calc(100vw - 12px);max-height:calc(100vh - 12px);resize:both}.guide-window{top:64px;right:10px}}
+.scratchpad-header{flex:0 0 auto}
+.scratchpad-tools{display:flex;align-items:center;gap:5px;margin-left:auto}
+.pad-tool,.pad-close{width:30px;height:28px;padding:4px!important;display:grid;place-items:center;border:1px solid #d5e0e8!important;border-radius:6px!important;background:#f5f8fa!important;color:#405b72!important}
+.pad-tool svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pad-tool.active{background:#dcebf5!important;border-color:#83a9c5!important;color:#245f91!important}
+#pad-color{display:block;width:30px;min-width:30px;height:24px;max-width:none;padding:1px;border:0;background:transparent;cursor:pointer}
+.pad-close{font:22px/1 Arial,sans-serif!important;background:#f8eeee!important;border-color:#ead1d1!important;color:#a33d3d!important}
+.pad-close:hover{background:#e8caca!important}
+@media(max-width:380px){.scratchpad-tools{gap:3px}.pad-tool,.pad-close{width:27px}#pad-color{max-width:76px}}
+.materials-menu{position:relative;margin:0 0 14px;z-index:30}
+.materials-menu summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:11px 14px;background:#edf4f9;color:#315d7e;border:1px solid #d5e4ef;border-radius:9px;font-size:13px;font-weight:700;user-select:none}
+.materials-menu summary::-webkit-details-marker{display:none}
+.materials-menu summary:after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-top:-4px}
+.materials-menu[open] summary{border-radius:9px 9px 0 0}
+.materials-menu-list{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:9px;background:#fff;border:1px solid #d5e4ef;border-top:0;border-radius:0 0 9px 9px;box-shadow:0 8px 18px rgba(30,55,75,.08)}
+.materials-menu-list button{background:#f5f8fa;color:#315d7e;border:1px solid #dce6ee;border-radius:7px;padding:10px}
+.pad-drawing-options{display:flex;align-items:center;gap:10px;padding:9px 12px;background:#f5f8fa;border-bottom:1px solid #dfe7ee;flex:0 0 auto;font-size:11px;font-weight:650;color:#526b80}
+.pad-drawing-options label{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.pad-drawing-options output{font-variant-numeric:tabular-nums;color:#315f82}
+#pad-size{width:100%;min-width:60px;accent-color:#477da3}
+#pad-color{width:34px;min-width:34px;height:28px;padding:2px;border-radius:6px;cursor:pointer}
+#pad-color::-webkit-color-swatch-wrapper{padding:1px}
+#pad-color::-webkit-color-swatch{border:1px solid #b9c9d6;border-radius:4px}
+.pad-canvas-pane{flex-direction:column}
+
+.pad-tabs{display:flex;gap:5px;padding:8px 10px 0;background:#f4f7fa;border-bottom:1px solid #dfe7ee;flex:0 0 auto}
+.pad-tab{background:transparent;color:#6b7d8e;border-radius:7px 7px 0 0;padding:9px 14px;font-size:12px;border:1px solid transparent;border-bottom:0}
+.pad-tab.active{background:#fff;color:#2d5e80;border-color:#d8e2eb;font-weight:750}
+.pad-canvas-pane{display:flex;flex:1;min-height:0;overflow:hidden}
+.scratchpad-canvas{min-height:0;flex:1}
+.pad-canvas-wrap{position:relative;flex:1;min-height:0;overflow:hidden;cursor:none}
+.pad-canvas-wrap .scratchpad-canvas{position:absolute;inset:0}
+.eraser-cursor{display:none;position:absolute;z-index:5;pointer-events:none;border:1.5px solid #111;border-radius:50%;box-sizing:border-box;transform:translateZ(0)}
+.pad-guide-pane{flex:1;min-height:0;overflow:auto;background:#fff;padding:18px 20px 14px;display:flex;flex-direction:column;gap:12px}
+.pad-guide-pane[hidden]{display:none}
+.guide-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;border-bottom:1px solid #e8edf2;padding-bottom:12px}
+.guide-kicker{font-size:9px;font-weight:800;letter-spacing:1.2px;color:#7790a4;margin-bottom:5px}
+.guide-top h2{font:650 20px/1.2 Inter,system-ui,sans-serif;color:#263e55}
+.guide-page-count{white-space:nowrap;background:#edf4f8;border:1px solid #dce7ef;color:#52738d;border-radius:7px;padding:6px 8px;font-size:11px;font-weight:700}
+.guide-content{font:14px/1.58 Inter,system-ui,sans-serif;color:#42566a;flex:1}
+.guide-content p{margin:0 0 10px}
+.guide-content h3{font:700 14px/1.3 Inter,system-ui,sans-serif;text-align:left;color:#294a65;margin:14px 0 7px}
+.guide-content ol,.guide-content ul{padding-left:21px;margin:6px 0 12px}
+.guide-content li{margin:0 0 5px}
+.guide-example{background:#f4f8fb;border:1px solid #dce8f0;border-left:3px solid #6b9abb;border-radius:8px;padding:10px 12px;margin:10px 0;color:#29465e}
+.guide-formula{font:600 16px/1.7 Georgia,serif;color:#233e56;letter-spacing:.1px}
+.guide-tip{background:#fff8e9;border:1px solid #f0e2c2;border-radius:8px;padding:9px 11px;margin:10px 0;color:#765c2e}
+.guide-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #e8edf2;padding-top:10px}
+.guide-controls button{background:#315f82;border-radius:7px;padding:8px 13px;font-size:12px}
+.guide-controls button:disabled{background:#dce4ea;color:#8a98a5;cursor:default}
+.guide-dots{display:flex;gap:4px;justify-content:center;flex:1;flex-wrap:wrap}
+.guide-dot{width:6px;height:6px;min-width:6px;padding:0;border-radius:50%;background:#cbd8e2}
+.guide-dot.active{background:#477da3;transform:scale(1.35)}
+.cancel-work{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;width:100%;margin-top:8px}
+.cancel-part{position:relative;cursor:pointer;border-radius:4px;padding:1px 5px;user-select:none}
+.cancel-part.crossed:after{content:"";position:absolute;left:-2px;right:-2px;top:50%;height:2px;background:#b64b4b;transform:rotate(-24deg);pointer-events:none}
+.cancel-part:focus{outline:2px solid #8bb2cf}
+.cancel-factor{display:flex;align-items:center;gap:8px;font:600 12px Inter,system-ui,sans-serif;color:#6b7f91}
+.cancel-factor input{width:58px;height:32px;border:1px solid #b9cad8;border-radius:6px;text-align:center;color:#245d86;font-weight:700}
+@media(max-width:600px){.scratchpad{right:6px;width:calc(100vw - 12px);height:72vh;min-width:260px;resize:both}.pad-guide-pane{padding:14px 13px}.guide-top h2{font-size:17px}}
+
+.multiply-cancel{width:100%;display:flex;flex-direction:column;align-items:center;gap:12px}.multiply-expression{display:flex;align-items:center;justify-content:center;gap:24px;font:32px Georgia,serif}.cancel-factor-part{background:transparent!important;color:inherit!important;padding:2px 7px!important;font:inherit!important;min-width:30px}.cancel-factor-part.selected{outline:2px solid #6b9abb;background:#eaf3f9!important}.cancel-factor-part.crossed{text-decoration:line-through;text-decoration-color:#b54b4b;text-decoration-thickness:2px;color:#9b5555!important}.cancel-factor-part .quotient-note{display:block;font:600 10px Inter,system-ui,sans-serif;color:#327b5c}.cancel-instruction{font:12px/1.45 Inter,system-ui,sans-serif;color:#718096;max-width:440px}.cancel-entry{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font:12px Inter,system-ui,sans-serif;color:#53697d}.cancel-entry input{width:66px;height:34px;border:1px solid #b9cad8;border-radius:6px;text-align:center;font-weight:700;color:#245d86}.cancel-entry button{background:#315f82;border-radius:7px;padding:9px 12px;font-size:12px}.cancel-steps{font:12px/1.4 Inter,system-ui,sans-serif;color:#34785c;text-align:center}.multiply-expression .fraction{min-width:44px}.pad-open-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.pad-open-actions button{margin:0!important}#open-guide-btn{background:#fff;color:#315d7e;border:1px solid #d5e4ef}@media(max-width:600px){.multiply-expression{gap:14px;font-size:28px}.cancel-entry{flex-direction:column}}
+.multiply-work{width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;font:14px Inter,system-ui,sans-serif}.multiply-factors{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font:24px Georgia,serif}.cancel-factor-part{min-width:42px;min-height:42px;padding:6px 10px;background:#f4f8fb;color:#284c69;border:1px solid #cbdbe7;border-radius:8px;font:22px Georgia,serif}.cancel-factor-part.selected{outline:2px solid #3977a8;background:#e5f1f8}.cancel-factor-part.crossed{text-decoration:line-through;text-decoration-thickness:2px;background:#f1f5f8;color:#718096}.quotient-note{display:block;font:11px Inter,system-ui,sans-serif;color:#3977a8}.cancel-controls{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}.cancel-controls label{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:650}.cancel-controls input{width:70px;min-height:40px;border:1px solid #ccd9e3;border-radius:7px;padding:6px;font-size:18px}#apply-cancel{background:#315f80;padding:10px 12px}#cancel-steps{font-size:12px;color:#527087;text-align:center;min-height:18px}@media(max-width:600px){.multiply-factors{gap:5px}.cancel-factor-part{min-width:38px;min-height:42px}.cancel-controls{width:100%}.cancel-controls label{width:100%;justify-content:center}.cancel-controls input{width:90px}}
 </style>
 </head>
 <body>
 <div class="app-container">
-<button class="sound-toggle" id="sound-toggle" onclick="toggleSound()" title="Звук">🔊</button>
-<h3>Математический Контрольный Тренажёр</h3>
+<div class="app-heading"><div class="heading-mark" aria-hidden="true">∑</div><div><p class="eyebrow">МАТЕМАТИКА · 5 КЛАСС</p><h3>Тренажёр по дробям</h3><p class="heading-subtitle">Тренируйся, решай и проверяй себя</p></div></div>
 <div class="session-settings">
 <label for="total-tasks-select">Примеров в сессии:</label>
 <select id="total-tasks-select" onchange="restartSession()">
@@ -154,27 +250,24 @@ touch-action: none;
 <div id="task-counter">Пример: 1 из 10</div>
 <div>Верно: <span id="correct-counter">0</span></div>
 </div>
-<div class="controls">
-<button class="op-btn" id="btn-add" onclick="selectOperation('add')">+</button>
-<button class="op-btn" id="btn-sub" onclick="selectOperation('sub')">-</button>
-<button class="op-btn" id="btn-mul" onclick="selectOperation('mul')">×</button>
-<button class="op-btn" id="btn-div" onclick="selectOperation('div')">÷</button>
-<button class="op-btn" id="btn-pow" onclick="selectOperation('pow')">aⁿ</button>
-<button class="op-btn" id="btn-geom" onclick="selectOperation('geom')">📐</button>
-</div>
-<button id="toggle-pad-btn" onclick="toggleScratchpad()">📝 Показать черновик</button>
+<section class="mode-panel" aria-label="Выбор режима">
+<div class="field-group"><label for="mode-select">Режим</label><div class="select-wrap"><select id="mode-select" onchange="changeFractionMode()"><option value="calc">Вычисления</option><option value="fractions">Работа с дробями</option></select><span class="select-chevron" aria-hidden="true"></span></div></div>
+<div class="field-group"><label for="topic-select">Тип задания</label><div class="select-wrap"><select id="topic-select" onchange="changeFractionTopic()"><option value="addsub">Сложение и вычитание</option><option value="mixed">Смешанные числа</option><option value="brackets">Выражения со скобками</option></select><span class="select-chevron" aria-hidden="true"></span></div></div>
+</section>
+<details class="materials-menu"><summary>Доп. материалы</summary><div class="materials-menu-list"><button type="button" onclick="openMaterial('draft')">Черновик</button><button type="button" onclick="openMaterial('guide')">Справочник</button></div></details>
 <div class="notebook-wrapper">
 <div class="notebook" id="notebook-box">
-<div id="math-matrix-container" class="math-matrix"></div>
+<div id="fraction-task" class="fraction-task"></div><div id="fraction-answer" class="fraction-answer"></div><div id="math-matrix-container" class="math-matrix" hidden></div>
 </div>
 </div>
 <div class="action-container">
-<button id="check-btn" onclick="checkAnswer()">✔️ Проверить пример</button>
-<button id="next-btn" onclick="goToNextTask()">Дальше ➡️</button>
+<button id="check-btn" onclick="checkAnswer()"><span class="button-icon">✓</span>Проверить ответ</button>
+<button id="next-btn" onclick="goToNextTask()"><span class="button-icon">→</span>Следующее задание</button>
+<button id="new-example-btn" type="button" onclick="generateAnotherExample()"><span class="button-icon">↻</span>Другой пример</button>
 </div>
 <div id="result-msg"></div>
 <div class="modal" id="finish-modal">
-<h2>Сессия завершена! 🎉</h2>
+<h2>Сессия завершена</h2>
 <p id="final-score">Ваш результат: 0 из 10</p>
 <button onclick="restartSession()" style="background: #2ecc71; padding: 12px 25px; font-size: 1rem;">Пройти заново</button>
 </div>
@@ -183,239 +276,43 @@ touch-action: none;
 </div>
 </div>
 <div class="scratchpad" id="pad">
-<div class="scratchpad-header" id="pad-header">
-<span>ЧЕРНОВИК (тяни)</span>
-<div class="scratchpad-btns">
-<button type="button" class="btn-expand" id="btn-pad-size" title="Изменить размер">⤢</button>
-<button type="button" class="btn-clear" id="btn-pad-clear">Стереть</button>
-</div>
-</div>
-<canvas class="scratchpad-canvas" id="canvas"></canvas>
-</div>
+<div class="scratchpad-header" id="pad-header"><span>ЧЕРНОВИК</span><div class="scratchpad-tools" aria-label="Инструменты черновика">
+<button type="button" class="pad-tool active" id="pad-pen" title="Ручка" aria-label="Ручка"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 4.2-1 10.9-10.9a2.1 2.1 0 0 0-3-3L5.2 16 4 20Z"/><path d="m14.8 6.2 3 3"/></svg></button>
+<button type="button" class="pad-tool" id="pad-eraser" title="Ластик" aria-label="Ластик"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.8 14.2 9.9-9.9a2 2 0 0 1 2.8 0l3.2 3.2a2 2 0 0 1 0 2.8l-9.9 9.9H7l-3.2-3.2a2 2 0 0 1 0-2.8Z"/><path d="m8 20 7-7"/></svg></button>
+<label class="pad-color-control" for="pad-color" title="Нажми, чтобы выбрать цвет"><span>Цвет</span><input id="pad-color" type="color" value="#245f91" aria-label="Выбрать цвет и оттенок"></label>
+<button type="button" class="pad-close" id="pad-close" title="Закрыть черновик" aria-label="Закрыть черновик">×</button></div></div>
+<div class="pad-canvas-pane" id="pad-canvas-pane"><div class="pad-drawing-options"><label for="pad-size">Толщина <output id="pad-size-value">3 px</output></label><input id="pad-size" type="range" min="1" max="40" value="3" step="1"></div><div class="pad-canvas-wrap" id="pad-canvas-wrap"><canvas class="scratchpad-canvas" id="canvas"></canvas><div class="eraser-cursor" id="eraser-cursor" aria-hidden="true"></div></div></div></div>
+<div class="scratchpad guide-window" id="guide-window"><div class="scratchpad-header" id="guide-header"><span>СПРАВОЧНИК</span><button type="button" class="pad-close" id="guide-close" title="Закрыть справочник" aria-label="Закрыть справочник">×</button></div>
+<section class="pad-guide-pane" id="pad-guide-pane"><div class="guide-top"><div><div class="guide-kicker">СПРАВОЧНИК ПО МАТЕМАТИКЕ</div><h2 id="guide-title">Сокращение дробей</h2></div><div class="guide-page-count" id="guide-page-count">1 / 20</div></div><div class="guide-content" id="guide-content"></div><div class="guide-controls"><button type="button" id="guide-prev" disabled>Назад</button><div class="guide-dots" id="guide-dots"></div><button type="button" id="guide-next">Далее</button></div></section></div>
 <script>
-// ============ Звуковая система ============
-let audioCtx = null;
-let soundEnabled = true;
-let audioInitialized = false;
-function initAudio() {
-if (audioInitialized) return;
-try {
-audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-audioInitialized = true;
-} catch(e) {
-soundEnabled = false;
-}
-}
-function ensureAudio() {
-if (!soundEnabled) return false;
-if (!audioInitialized) initAudio();
-if (!audioCtx) return false;
-if (audioCtx.state === 'suspended') {
-audioCtx.resume();
-}
-return true;
-}
-function toggleSound() {
-soundEnabled = !soundEnabled;
-const btn = document.getElementById('sound-toggle');
-btn.textContent = soundEnabled ? '🔊' : '🔇';
-if (soundEnabled) {
-ensureAudio();
-playTick();
-}
-}
-function playTone(freq, type, duration, volume = 0.15, delay = 0) {
-if (!ensureAudio()) return;
-const t = audioCtx.currentTime + delay;
-const osc = audioCtx.createOscillator();
-const gain = audioCtx.createGain();
-osc.type = type;
-osc.frequency.setValueAtTime(freq, t);
-gain.gain.setValueAtTime(volume, t);
-gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
-osc.connect(gain);
-gain.connect(audioCtx.destination);
-osc.start(t);
-osc.stop(t + duration);
-}
-function playTick() { if (soundEnabled) playTone(420, 'square', 0.035, 0.08); }
-function playClick() { if (soundEnabled) playTone(950, 'sine', 0.045, 0.12); }
-function playDraw() { if (soundEnabled) playTone(680, 'triangle', 0.065, 0.1); }
-function playClose() {
-if (!soundEnabled) return;
-playTone(523.25, 'sine', 0.12, 0.12, 0.0);
-playTone(659.25, 'sine', 0.14, 0.10, 0.07);
-}
-function playSuccess() {
-if (!soundEnabled) return;
-playTone(523.25, 'sine', 0.10, 0.12, 0.00);
-playTone(659.25, 'sine', 0.10, 0.11, 0.08);
-playTone(783.99, 'sine', 0.10, 0.10, 0.16);
-playTone(1046.50, 'sine', 0.22, 0.10, 0.24);
-}
-function playError() {
-if (!soundEnabled) return;
-playTone(280, 'sawtooth', 0.12, 0.08, 0.00);
-playTone(180, 'sawtooth', 0.22, 0.06, 0.10);
-}
-function playFinish() {
-if (!soundEnabled) return;
-playTone(523.25, 'sine', 0.15, 0.10, 0.00);
-playTone(659.25, 'sine', 0.15, 0.10, 0.12);
-playTone(783.99, 'sine', 0.15, 0.10, 0.24);
-playTone(987.77, 'sine', 0.15, 0.10, 0.36);
-playTone(1046.50, 'sine', 0.35, 0.12, 0.48);
-}
-function playVibrate(pattern) {
-if (navigator.vibrate) navigator.vibrate(pattern);
-}
-
-// Улучшение 2: Глобальная разблокировка звука при первом касании
-document.addEventListener('pointerdown', ensureAudio, { once: true });
-
 // ============ Основное приложение ============
 let currentOperation = '';
 let currentCorrectAnswer = 0;
 let num1 = 0, num2 = 0;
 let powData = null;
-let currentGeomTask = null;
-let selectedGeomAnswer = '';
-let lastGeomIndex = -1;
 let currentTaskIndex = 1;
 let correctCount = 0;
 let maxTasks = 10;
 let solutionMatrix = [];
 let inputFlow = [];
-let currentGeomMode = 'test';
-let currentDrawTask = null;
-let lastDrawIndex = -1;
-let drawPoints = [];
-let drawLines = [];
-let isDrawingClosed = false;
 const operationNames = {
 add: 'Сложение (+)',
 sub: 'Вычитание (-)',
 mul: 'Умножение (×)',
 div: 'Деление (÷)',
 pow: 'Степени (aⁿ)',
-geom: 'Геометрия (📐)'
 };
-const geometryTasks = [
-{ name: 'Точка',
-svg: '<svg width="220" height="140" viewBox="0 0 220 140"><circle cx="110" cy="70" r="5" fill="#2c3e50"/><text x="118" y="64" font-size="18" font-weight="bold" fill="#e74c3c">A</text></svg>' },
-{ name: 'Отрезок',
-svg: '<svg width="220" height="140" viewBox="0 0 220 140"><line x1="40" y1="75" x2="180" y2="75" stroke="#2c3e50" stroke-width="3"/><circle cx="40" cy="75" r="4.5" fill="#e74c3c"/><circle cx="180" cy="75" r="4.5" fill="#e74c3c"/><text x="34" y="62" font-size="16" font-weight="bold" fill="#2c3e50">A</text><text x="175" y="62" font-size="16" font-weight="bold" fill="#2c3e50">B</text></svg>' },
-{ name: 'Луч',
-svg: '<svg width="220" height="140" viewBox="0 0 220 140"><line x1="45" y1="80" x2="195" y2="55" stroke="#2c3e50" stroke-width="3"/><polyline points="183,50 196,55 186,64" fill="none" stroke="#2c3e50" stroke-width="3"/><circle cx="45" cy="80" r="5" fill="#e74c3c"/><text x="38" y="68" font-size="16" font-weight="bold" fill="#2c3e50">O</text></svg>' },
-{ name: 'Прямая',
-svg: '<svg width="220" height="140" viewBox="0 0 220 140"><line x1="20" y1="95" x2="200" y2="45" stroke="#2c3e50" stroke-width="3"/><text x="105" y="60" font-size="18" font-style="italic" font-weight="bold" fill="#2980b9">a</text></svg>' },
-{ name: 'Острый угол',
-svg: '<svg width="220" height="140" viewBox="0 0 220 140"><polyline points="175,35 55,110 185,110" fill="none" stroke="#2c3e50" stroke-width="3"/><path d="M 95,110 A 40,40 0 0,0 88,89" fill="none" stroke="#e74c3c" stroke-width="2.5"/><circle cx="55" cy="110" r="4" fill="#2c3e50"/></svg>' },
-{ name: 'Прямой угол',
-svg: '<svg width="220" height="140" viewBox="0 0 220 140"><polyline points="70,25 70,115 170,115" fill="none" stroke="#2c3e50" stroke-width="3"/><polyline points="70,95 90,95 90,115" fill="none" stroke="#e74c3c" stroke-width="2.5"/><circle cx="70" cy="115" r="4" fill="#2c3e50"/></svg>' },
-{ name: 'Тупой угол',
-svg: '<svg width="220" height="140" viewBox="0 0 220 140"><polyline points="35,40 105,110 195,110" fill="none" stroke="#2c3e50" stroke-width="3"/><path d="M 140,110 A 35,35 0 0,0 80,85" fill="none" stroke="#e74c3c" stroke-width="2.5"/><circle cx="105" cy="110" r="4" fill="#2c3e50"/></svg>' },
-{ name: 'Развёрнутый угол',
-svg: '<svg width="220" height="140" viewBox="0 0 220 140"><line x1="25" y1="85" x2="195" y2="85" stroke="#2c3e50" stroke-width="3"/><path d="M 140,85 A 30,30 0 0,0 80,85" fill="none" stroke="#e74c3c" stroke-width="2.5"/><circle cx="110" cy="85" r="4.5" fill="#e74c3c"/><text x="104" y="106" font-size="16" font-weight="bold" fill="#2c3e50">O</text></svg>' },
-{ name: 'Треугольник',
-svg: '<svg width="220" height="140" viewBox="0 0 220 140"><polygon points="110,22 45,118 175,118" fill="rgba(52,152,219,0.1)" stroke="#2c3e50" stroke-width="3"/></svg>' },
-{ name: 'Квадрат',
-svg: '<svg width="220" height="140" viewBox="0 0 220 140"><rect x="65" y="25" width="90" height="90" fill="rgba(46,204,113,0.1)" stroke="#2c3e50" stroke-width="3"/><polyline points="65,40 80,40 80,25" fill="none" stroke="#e74c3c" stroke-width="2"/><line x1="110" y1="19" x2="110" y2="31" stroke="#2980b9" stroke-width="2"/><line x1="110" y1="109" x2="110" y2="121" stroke="#2980b9" stroke-width="2"/><line x1="59" y1="70" x2="71" y2="70" stroke="#2980b9" stroke-width="2"/><line x1="149" y1="70" x2="161" y2="70" stroke="#2980b9" stroke-width="2"/></svg>' },
-{ name: 'Прямоугольник',
-svg: '<svg width="220" height="140" viewBox="0 0 220 140"><rect x="40" y="35" width="140" height="75" fill="rgba(52,152,219,0.1)" stroke="#2c3e50" stroke-width="3"/><polyline points="40,50 55,50 55,35" fill="none" stroke="#e74c3c" stroke-width="2"/><polyline points="165,110 165,95 180,95" fill="none" stroke="#e74c3c" stroke-width="2"/></svg>' },
-{ name: 'Ромб',
-svg: '<svg width="220" height="140" viewBox="0 0 220 140"><polygon points="110,18 175,70 110,122 45,70" fill="rgba(155,89,182,0.1)" stroke="#2c3e50" stroke-width="3"/><line x1="74" y1="40" x2="82" y2="49" stroke="#e74c3c" stroke-width="2"/><line x1="146" y1="40" x2="138" y2="49" stroke="#e74c3c" stroke-width="2"/><line x1="74" y1="100" x2="82" y2="91" stroke="#e74c3c" stroke-width="2"/><line x1="146" y1="100" x2="138" y2="91" stroke="#e74c3c" stroke-width="2"/></svg>' },
-{ name: 'Окружность',
-svg: '<svg width="220" height="140" viewBox="0 0 220 140"><circle cx="110" cy="70" r="48" fill="none" stroke="#2c3e50" stroke-width="3"/><circle cx="110" cy="70" r="3.5" fill="#e74c3c"/><line x1="110" y1="70" x2="158" y2="70" stroke="#2980b9" stroke-width="2" stroke-dasharray="4"/><text x="98" y="65" font-size="15" font-weight="bold" fill="#2c3e50">O</text></svg>' },
-{ name: 'Дуга',
-svg: '<svg width="220" height="140" viewBox="0 0 220 140"><path d="M 60,100 A 50,50 0 0,1 160,100" fill="none" stroke="#2c3e50" stroke-width="3"/><circle cx="60" cy="100" r="4" fill="#e74c3c"/><circle cx="160" cy="100" r="4" fill="#e74c3c"/></svg>' },
-{ name: 'Сектор',
-svg: '<svg width="220" height="140" viewBox="0 0 220 140"><path d="M 110,90 L 60,40 A 50,50 0 0,1 160,40 Z" fill="rgba(52,152,219,0.2)" stroke="#2c3e50" stroke-width="3"/></svg>' },
-{ name: 'Хорда',
-svg: '<svg width="220" height="140" viewBox="0 0 220 140"><circle cx="110" cy="70" r="45" fill="none" stroke="#2c3e50" stroke-width="2"/><line x1="75" y1="95" x2="145" y2="45" stroke="#e74c3c" stroke-width="3"/><circle cx="75" cy="95" r="3.5" fill="#e74c3c"/><circle cx="145" cy="45" r="3.5" fill="#e74c3c"/></svg>' },
-{ name: 'Диаметр',
-svg: '<svg width="220" height="140" viewBox="0 0 220 140"><circle cx="110" cy="70" r="45" fill="none" stroke="#2c3e50" stroke-width="2"/><line x1="65" y1="70" x2="155" y2="70" stroke="#e74c3c" stroke-width="3"/><circle cx="65" cy="70" r="3.5" fill="#e74c3c"/><circle cx="155" cy="70" r="3.5" fill="#e74c3c"/><circle cx="110" cy="70" r="3" fill="#2c3e50"/></svg>' },
-{ name: 'Радиус',
-svg: '<svg width="220" height="140" viewBox="0 0 220 140"><circle cx="110" cy="70" r="45" fill="none" stroke="#2c3e50" stroke-width="2"/><line x1="110" y1="70" x2="155" y2="70" stroke="#e74c3c" stroke-width="3"/><circle cx="110" cy="70" r="3.5" fill="#2c3e50"/><circle cx="155" cy="70" r="3.5" fill="#e74c3c"/></svg>' },
-{ name: 'Касательная',
-svg: '<svg width="220" height="140" viewBox="0 0 220 140"><circle cx="110" cy="80" r="40" fill="none" stroke="#2c3e50" stroke-width="2"/><line x1="50" y1="40" x2="170" y2="40" stroke="#e74c3c" stroke-width="3"/><circle cx="110" cy="40" r="3.5" fill="#e74c3c"/></svg>' },
-{ name: 'Круг',
-svg: '<svg width="220" height="140" viewBox="0 0 220 140"><circle cx="110" cy="70" r="48" fill="rgba(52,152,219,0.2)" stroke="#2c3e50" stroke-width="3"/></svg>' },
-{ name: 'Вписанный угол',
-svg: '<svg width="220" height="140" viewBox="0 0 220 140"><circle cx="110" cy="70" r="45" fill="none" stroke="#2c3e50" stroke-width="2"/><polyline points="70,100 145,35 150,100" fill="none" stroke="#e74c3c" stroke-width="3"/><circle cx="145" cy="35" r="3.5" fill="#e74c3c"/><path d="M 115,70 A 20,20 0 0,0 130,85" fill="none" stroke="#2980b9" stroke-width="2"/></svg>' },
-{ name: 'Центральный угол',
-svg: '<svg width="220" height="140" viewBox="0 0 220 140"><circle cx="110" cy="70" r="45" fill="none" stroke="#2c3e50" stroke-width="2"/><polyline points="65,70 110,70 140,30" fill="none" stroke="#e74c3c" stroke-width="3"/><circle cx="110" cy="70" r="3.5" fill="#2c3e50"/><path d="M 125,70 A 15,15 0 0,0 118,58" fill="none" stroke="#2980b9" stroke-width="2"/></svg>' }
-];
-const drawTasks = [
-{ name: 'отрезок', minPoints: 2, maxPoints: 2, minLines: 1, maxLines: 1, needsClose: false,
-hint: 'Кликни дважды по полю: первая точка — начало, вторая — конец отрезка.' },
-{ name: 'треугольник', minPoints: 3, maxPoints: 3, minLines: 3, maxLines: 3, needsClose: true,
-hint: 'Поставь 3 точки и нажми «Замкнуть», чтобы получить треугольник.' },
-{ name: 'квадрат', minPoints: 4, maxPoints: 4, minLines: 4, maxLines: 4, needsClose: true,
-hint: 'Поставь 4 точки примерно на равном расстоянии и замкни фигуру.' },
-{ name: 'прямой угол', minPoints: 3, maxPoints: 3, minLines: 2, maxLines: 2, needsClose: false,
-hint: 'Поставь 3 точки так, чтобы середина была вершиной прямого угла.' },
-{ name: 'прямоугольник', minPoints: 4, maxPoints: 4, minLines: 4, maxLines: 4, needsClose: true,
-hint: 'Поставь 4 точки и замкни фигуру. Углы должны быть прямые.' },
-{ name: 'ромб', minPoints: 4, maxPoints: 4, minLines: 4, maxLines: 4, needsClose: true,
-hint: 'Поставь 4 точки на примерно равном расстоянии друг от друга и замкни фигуру.' }
-];
-/* ============ Блокировка геометрии ============ */
-const GEOM_UNLOCK_KEY = 'geomUnlockCount';
-const GEOM_UNLOCK_NEEDED = 5;
-function getGeomUnlockProgress() {
-return parseInt(sessionStorage.getItem(GEOM_UNLOCK_KEY) || '0', 10);
+function toggleScratchpad() { openMaterial('draft'); }
+function openMaterial(which) {
+ const target=which==='guide'?guideWindow:pad;
+ target.style.display='flex';
+ const menu=document.querySelector('.materials-menu');if(menu)menu.open=false;
+ if(which==='draft')requestAnimationFrame(resizeCanvas);
 }
-function incrementGeomUnlockProgress() {
-const current = getGeomUnlockProgress();
-sessionStorage.setItem(GEOM_UNLOCK_KEY, String(current + 1));
-updateGeomButtonState();
-}
-function isGeomUnlocked() {
-return getGeomUnlockProgress() >= GEOM_UNLOCK_NEEDED;
-}
-function updateGeomButtonState() {
-const btn = document.getElementById('btn-geom');
-const progress = getGeomUnlockProgress();
-if (isGeomUnlocked()) {
-btn.classList.remove('locked');
-btn.removeAttribute('data-lock-text');
-btn.textContent = '📐';
-} else {
-btn.classList.add('locked');
-const remaining = GEOM_UNLOCK_NEEDED - progress;
-btn.setAttribute('data-lock-text', `ещё ${remaining}`);
-btn.textContent = '🔒';
-}
-}
-function getExampleWordForm(n) {
-if (n === 1) return '';
-if (n >= 2 && n <= 4) return 'а';
-return 'ов';
-}
-function toggleScratchpad() {
-const pad = document.getElementById('pad');
-const btn = document.getElementById('toggle-pad-btn');
-if (pad.style.display === 'flex') {
-pad.style.display = 'none';
-btn.textContent = '📝 Показать черновик';
-} else {
-pad.style.display = 'flex';
-btn.textContent = '❌ Скрыть черновик';
-requestAnimationFrame(resizeCanvas);
-}
-}
-function selectOperation(type) {
-if (type === 'geom' && !isGeomUnlocked()) {
-const remaining = GEOM_UNLOCK_NEEDED - getGeomUnlockProgress();
-const msg = document.getElementById('result-msg');
-msg.innerHTML = `🔒 Геометрия заблокирована! Решите ещё ${remaining} пример${getExampleWordForm(remaining)} в других режимах.`;
-msg.className = 'incorrect-text';
-playError();
-playVibrate([60, 40, 60]);
-return;
-}
-playTick();
+function closeScratchpad(){pad.style.display='none';}
+function closeGuideWindow(){guideWindow.style.display='none';}
+function legacySelectOperation(type) {
+
 document.querySelectorAll('.op-btn').forEach(b => b.classList.remove('active'));
 const activeBtn = document.getElementById('btn-' + type);
 if (activeBtn) activeBtn.classList.add('active');
@@ -432,7 +329,7 @@ else if (exp >= 6) maxBase = 3;
 const base = Math.floor(Math.random() * (maxBase - 2 + 1)) + 2;
 return { base: base, exp: exp, val: Math.pow(base, exp) };
 }
-function generateExample() {
+function legacyGenerateExample() {
 if (!currentOperation) return;
 maxTasks = parseInt(document.getElementById('total-tasks-select').value);
 document.getElementById('result-msg').innerHTML = '';
@@ -472,22 +369,6 @@ powData = { isSum: false, p1: p1 };
 currentCorrectAnswer = p1.val;
 }
 }
-else if (currentOperation === 'geom') {
-currentGeomMode = Math.random() < 0.5 ? 'test' : 'draw';
-if (currentGeomMode === 'test') {
-let idx;
-do { idx = Math.floor(Math.random() * geometryTasks.length); }
-while (idx === lastGeomIndex && geometryTasks.length > 1);
-lastGeomIndex = idx;
-currentGeomTask = geometryTasks[idx];
-} else {
-let idx;
-do { idx = Math.floor(Math.random() * drawTasks.length); }
-while (idx === lastDrawIndex && drawTasks.length > 1);
-lastDrawIndex = idx;
-currentDrawTask = drawTasks[idx];
-}
-}
 buildInteractiveGrid();
 }
 function focusFirstInput(targetInput) {
@@ -497,57 +378,11 @@ targetInput.focus();
 if (typeof targetInput.select === 'function') targetInput.select();
 }, 60);
 }
-function buildInteractiveGrid() {
+function legacyBuildInteractiveGrid() {
 const container = document.getElementById('math-matrix-container');
 container.innerHTML = '';
 solutionMatrix = [];
 inputFlow = [];
-if (currentOperation === 'geom') {
-if (currentGeomMode === 'draw') {
-buildDrawGrid(container);
-return;
-}
-selectedGeomAnswer = '';
-const box = document.createElement('div');
-box.className = 'geom-container';
-const badge = document.createElement('div');
-badge.className = 'draw-mode-badge test';
-badge.textContent = 'Тест';
-box.appendChild(badge);
-const prompt = document.createElement('div');
-prompt.className = 'geom-prompt';
-prompt.textContent = 'Выбери правильное название фигуры:';
-box.appendChild(prompt);
-const svgBox = document.createElement('div');
-svgBox.className = 'geom-svg-box';
-svgBox.innerHTML = currentGeomTask.svg;
-box.appendChild(svgBox);
-const otherNames = geometryTasks
-.filter(t => t.name !== currentGeomTask.name)
-.map(t => t.name)
-.sort(() => Math.random() - 0.5)
-.slice(0, 2);
-const choices = [currentGeomTask.name, ...otherNames].sort(() => Math.random() - 0.5);
-const optsWrap = document.createElement('div');
-optsWrap.className = 'geom-options';
-choices.forEach(choiceName => {
-const btn = document.createElement('button');
-btn.type = 'button';
-btn.className = 'geom-opt-btn';
-btn.textContent = choiceName;
-btn.addEventListener('click', function() {
-if (btn.disabled) return;
-optsWrap.querySelectorAll('.geom-opt-btn').forEach(b => b.classList.remove('selected'));
-btn.classList.add('selected');
-selectedGeomAnswer = choiceName;
-playClick();
-});
-optsWrap.appendChild(btn);
-});
-box.appendChild(optsWrap);
-container.appendChild(box);
-return;
-}
 let ansStr = currentCorrectAnswer.toString();
 if (currentOperation === 'pow') {
 let tokens = [];
@@ -693,7 +528,7 @@ if (i < s1.length) {
 cell = createCell('', true, ' ');
 leftRow2Inputs.push(cell.querySelector('input'));
 } else if (i === s1.length) {
-cell = createCell(''); cell.classList.add('div-corner-right');
+cell = createCell(''); cell.classList.add('div-corner-right', 'div-corner-drop');
 } else if (i >= startAnsCol && i < startAnsCol + ansStr.length) {
 let expectedChar = ansStr.charAt(i - startAnsCol);
 cell = createCell('', true, expectedChar);
@@ -712,15 +547,14 @@ inputFlow.push(...quotientInputs);
 inputFlow.push(...leftRow2Inputs);
 for (let r = 0; r < 8; r++) {
 let row = createRowElement();
+row.classList.add('division-work-row');
 let calcInputs = [];
 for (let c = 0; c < totalCols; c++) {
 let cell;
 if (c <= s1.length + 2) {
 cell = createCell('', true, ' ');
+cell.classList.add('division-work-cell');
 calcInputs.push(cell.querySelector('input'));
-if (r % 2 === 1 && c < s1.length + 1) {
-cell.style.borderBottom = "2px solid #2c3e50";
-}
 } else {
 cell = createCell('');
 }
@@ -732,244 +566,6 @@ container.appendChild(row);
 bindFlowNavigation();
 focusFirstInput(quotientInputs.at(0));
 }
-}
-function buildDrawGrid(container) {
-const box = document.createElement('div');
-box.className = 'draw-container';
-const badge = document.createElement('div');
-badge.className = 'draw-mode-badge draw';
-badge.textContent = 'Черчение';
-box.appendChild(badge);
-const prompt = document.createElement('div');
-prompt.className = 'draw-prompt';
-prompt.innerHTML = `Нарисуй: <b>${currentDrawTask.name}</b>`;
-box.appendChild(prompt);
-const wrap = document.createElement('div');
-wrap.className = 'draw-canvas-wrap';
-const svgNS = 'http://www.w3.org/2000/svg';
-const svg = document.createElementNS(svgNS, 'svg');
-svg.setAttribute('id', 'draw-svg');
-svg.setAttribute('viewBox', '0 0 400 260');
-const defs = document.createElementNS(svgNS, 'defs');
-const pattern = document.createElementNS(svgNS, 'pattern');
-pattern.setAttribute('id', 'draw-grid');
-pattern.setAttribute('width', '20');
-pattern.setAttribute('height', '20');
-pattern.setAttribute('patternUnits', 'userSpaceOnUse');
-const gridPath = document.createElementNS(svgNS, 'path');
-gridPath.setAttribute('d', 'M 20 0 L 0 0 0 20');
-gridPath.setAttribute('fill', 'none');
-gridPath.setAttribute('stroke', '#e0e0e0');
-gridPath.setAttribute('stroke-width', '0.5');
-pattern.appendChild(gridPath);
-defs.appendChild(pattern);
-svg.appendChild(defs);
-const bg = document.createElementNS(svgNS, 'rect');
-bg.setAttribute('width', '100%');
-bg.setAttribute('height', '100%');
-bg.setAttribute('fill', 'url(#draw-grid)');
-svg.appendChild(bg);
-wrap.appendChild(svg);
-box.appendChild(wrap);
-const controls = document.createElement('div');
-controls.className = 'draw-controls';
-controls.innerHTML = `
-<button type="button" onclick="undoLastLine(); playTick();" style="background:#f39c12;">↩️ Отменить</button>
-<button type="button" onclick="closeShape(); playTick();" style="background:#3498db;">🔗 Замкнуть</button>
-<button type="button" onclick="clearDrawing(); playTick();" style="background:#e74c3c;">🗑️ Очистить</button>
-`;
-box.appendChild(controls);
-const hint = document.createElement('div');
-hint.className = 'draw-hint';
-hint.textContent = currentDrawTask.hint;
-box.appendChild(hint);
-const etalon = document.createElement('div');
-etalon.className = 'draw-etalon';
-etalon.id = 'draw-etalon';
-etalon.innerHTML = `
-<div class="draw-etalon-label">Эталон — ${currentDrawTask.name}</div>
-<div class="geom-svg-box" id="draw-etalon-svg"></div>
-`;
-box.appendChild(etalon);
-container.appendChild(box);
-drawPoints = [];
-drawLines = [];
-isDrawingClosed = false;
-svg.addEventListener('click', handleDrawClick);
-}
-function handleDrawClick(e) {
-const svg = document.getElementById('draw-svg');
-if (!svg || svg.style.pointerEvents === 'none') return;
-const rect = svg.getBoundingClientRect();
-const viewBox = svg.viewBox.baseVal;
-const scaleX = viewBox.width / rect.width;
-const scaleY = viewBox.height / rect.height;
-const x = (e.clientX - rect.left) * scaleX;
-const y = (e.clientY - rect.top) * scaleY;
-addDrawPoint(x, y);
-}
-function addDrawPoint(x, y) {
-const svg = document.getElementById('draw-svg');
-const svgNS = 'http://www.w3.org/2000/svg';
-const circle = document.createElementNS(svgNS, 'circle');
-circle.setAttribute('cx', x);
-circle.setAttribute('cy', y);
-circle.setAttribute('r', 4);
-circle.setAttribute('fill', '#e74c3c');
-circle.setAttribute('class', 'draw-point');
-svg.appendChild(circle);
-drawPoints.push({ x, y });
-playClick();
-if (drawPoints.length >= 2) {
-const prev = drawPoints[drawPoints.length - 2];
-const line = document.createElementNS(svgNS, 'line');
-line.setAttribute('x1', prev.x);
-line.setAttribute('y1', prev.y);
-line.setAttribute('x2', x);
-line.setAttribute('y2', y);
-line.setAttribute('stroke', '#2c3e50');
-line.setAttribute('stroke-width', '2.5');
-line.setAttribute('stroke-linecap', 'round');
-line.setAttribute('class', 'draw-line');
-svg.appendChild(line);
-drawLines.push({ x1: prev.x, y1: prev.y, x2: x, y2: y });
-playDraw();
-}
-}
-function undoLastLine() {
-const svg = document.getElementById('draw-svg');
-if (!svg) return;
-if (isDrawingClosed) {
-const lines = svg.querySelectorAll('.draw-line');
-if (lines.length > 0) {
-lines[lines.length - 1].remove();
-drawLines.pop();
-}
-isDrawingClosed = false;
-return;
-}
-if (drawPoints.length === 0) return;
-const points = svg.querySelectorAll('.draw-point');
-if (points.length > 0) points[points.length - 1].remove();
-drawPoints.pop();
-const lines = svg.querySelectorAll('.draw-line');
-if (lines.length > 0) {
-lines[lines.length - 1].remove();
-drawLines.pop();
-}
-}
-function closeShape() {
-if (drawPoints.length < 3 || isDrawingClosed) return;
-const first = drawPoints[0];
-const last = drawPoints[drawPoints.length - 1];
-const svg = document.getElementById('draw-svg');
-const svgNS = 'http://www.w3.org/2000/svg';
-const line = document.createElementNS(svgNS, 'line');
-line.setAttribute('x1', last.x);
-line.setAttribute('y1', last.y);
-line.setAttribute('x2', first.x);
-line.setAttribute('y2', first.y);
-line.setAttribute('stroke', '#2c3e50');
-line.setAttribute('stroke-width', '2.5');
-line.setAttribute('stroke-linecap', 'round');
-line.setAttribute('class', 'draw-line');
-svg.appendChild(line);
-drawLines.push({ x1: last.x, y1: last.y, x2: first.x, y2: first.y });
-isDrawingClosed = true;
-playClose();
-playVibrate([30, 20, 30]);
-}
-function clearDrawing() {
-const svg = document.getElementById('draw-svg');
-if (!svg) return;
-svg.querySelectorAll('.draw-point, .draw-line').forEach(el => el.remove());
-drawPoints = [];
-drawLines = [];
-isDrawingClosed = false;
-}
-function getLineLength(l) {
-return Math.sqrt((l.x2 - l.x1) ** 2 + (l.y2 - l.y1) ** 2);
-}
-function calcAngleAtPoint(vertexIdx) {
-if (drawPoints.length < 3) return 0;
-const p = drawPoints[vertexIdx];
-const neighbors = [];
-drawLines.forEach(ln => {
-const dx1 = Math.abs(ln.x1 - p.x);
-const dy1 = Math.abs(ln.y1 - p.y);
-const dx2 = Math.abs(ln.x2 - p.x);
-const dy2 = Math.abs(ln.y2 - p.y);
-if (dx1 < 1 && dy1 < 1) neighbors.push({ x: ln.x2, y: ln.y2 });
-else if (dx2 < 1 && dy2 < 1) neighbors.push({ x: ln.x1, y: ln.y1 });
-});
-if (neighbors.length < 2) return 0;
-const n0 = neighbors[0];
-const n1 = neighbors[1];
-const dx1 = n0.x - p.x, dy1 = n0.y - p.y;
-const dx2 = n1.x - p.x, dy2 = n1.y - p.y;
-const dot = dx1 * dx2 + dy1 * dy2;
-const len1 = Math.sqrt(dx1 * dx1 + dy1 * dy1);
-const len2 = Math.sqrt(dx2 * dx2 + dy2 * dy2);
-if (len1 === 0 || len2 === 0) return 0;
-const cos = Math.abs(dot / (len1 * len2));
-const clamped = Math.min(1, Math.max(0, cos));
-return Math.acos(clamped) * 180 / Math.PI;
-}
-function checkEqualSides(toleranceRatio) {
-if (drawLines.length < 2) return false;
-const lengths = drawLines.map(getLineLength);
-const avg = lengths.reduce((a, b) => a + b, 0) / lengths.length;
-return lengths.every(l => Math.abs(l - avg) <= avg * toleranceRatio);
-}
-function checkRightAngles() {
-if (drawPoints.length < 3) return false;
-for (let i = 0; i < drawPoints.length; i++) {
-const angle = calcAngleAtPoint(i);
-if (angle < 60 || angle > 120) return false;
-}
-return true;
-}
-function checkDrawAnswer() {
-const task = currentDrawTask;
-let passed = true;
-let feedback = '';
-if (drawLines.length < task.minLines) {
-passed = false;
-feedback = `Мало линий. Нужно минимум ${task.minLines}.`;
-} else if (drawLines.length > task.maxLines) {
-passed = false;
-feedback = `Слишком много линий. Достаточно ${task.maxLines}.`;
-} else if (task.needsClose && !isDrawingClosed) {
-passed = false;
-feedback = 'Фигура не замкнута. Нажми «Замкнуть».';
-} else if (task.name === 'прямой угол') {
-if (drawPoints.length !== 3) {
-passed = false;
-feedback = 'Для прямого угла нужно ровно 3 точки.';
-} else {
-const angle = calcAngleAtPoint(1);
-if (angle < 70 || angle > 110) {
-passed = false;
-feedback = 'Угол не похож на прямой. Попробуй нарисовать более прямой угол.';
-}
-}
-} else if (task.name === 'квадрат') {
-if (!checkEqualSides(0.45) || !checkRightAngles()) {
-passed = false;
-feedback = 'Фигура похожа не на квадрат. Проверь, чтобы стороны были примерно равны, а углы — прямые.';
-}
-} else if (task.name === 'прямоугольник') {
-if (!checkRightAngles()) {
-passed = false;
-feedback = 'Углы не похожи на прямые. В прямоугольнике все углы прямые.';
-}
-} else if (task.name === 'ромб') {
-if (!checkEqualSides(0.45)) {
-passed = false;
-feedback = 'Стороны не равны. В ромбе все стороны должны быть примерно одинаковыми.';
-}
-}
-return { passed, feedback };
 }
 function createRowElement() {
 let row = document.createElement('div');
@@ -1009,10 +605,13 @@ inputFlow.forEach((inp, idx) => {
 inp.addEventListener('input', function() {
 this.value = this.value.replace(/[^0-9]/g, '');
 this.className = '';
+if (currentOperation === 'div' && this.closest('.division-work-row')) {
+this.parentElement.classList.toggle('progress-underline', this.value !== '');
+}
 const nextInp = inputFlow.at(idx + 1);
 if (this.value.length === 1 && nextInp) {
 nextInp.focus();
-playTick();
+
 }
 });
 inp.addEventListener('keydown', function(e) {
@@ -1023,7 +622,7 @@ const prevInp = inputFlow.at(idx - 1);
 if (prevInp) {
 prevInp.focus();
 prevInp.value = '';
-playTick();
+
 }
 }
 } else if (e.key === 'Enter') {
@@ -1035,88 +634,33 @@ checkAnswer();
 const firstEmptyAns = solutionMatrix.slice().reverse().find(el => el.value.trim() === '');
 if (firstEmptyAns) firstEmptyAns.focus();
 }
-} else if (e.key === 'ArrowLeft') {
-let prevCell = this.parentElement.previousElementSibling;
-if (prevCell && prevCell.querySelector('input')) prevCell.querySelector('input').focus();
-} else if (e.key === 'ArrowRight') {
-let nextCell = this.parentElement.nextElementSibling;
-if (nextCell && nextCell.querySelector('input')) nextCell.querySelector('input').focus();
+} else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+e.preventDefault();
+const flowIndex = inputFlow.indexOf(this);
+const previousInput = inputFlow[flowIndex - 1];
+if (previousInput) previousInput.focus();
+} else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+e.preventDefault();
+const flowIndex = inputFlow.indexOf(this);
+const nextInput = inputFlow[flowIndex + 1];
+if (nextInput) nextInput.focus();
 }
 });
 inp.addEventListener('focus', function() {
 this.select();
+const wrapper = document.querySelector('.notebook-wrapper');
+const cell = this.parentElement;
+if (wrapper && cell) {
+const cellRect = cell.getBoundingClientRect();
+const wrapperRect = wrapper.getBoundingClientRect();
+if (cellRect.right > wrapperRect.right) wrapper.scrollLeft += cellRect.right - wrapperRect.right + 12;
+else if (cellRect.left < wrapperRect.left) wrapper.scrollLeft -= wrapperRect.left - cellRect.left + 12;
+}
 });
 });
 }
-function checkAnswer() {
+function legacyCheckAnswer() {
 const msg = document.getElementById('result-msg');
-if (currentOperation === 'geom') {
-if (currentGeomMode === 'draw') {
-const result = checkDrawAnswer();
-const etalonBox = document.getElementById('draw-etalon');
-if (etalonBox) {
-const etalonSvg = document.getElementById('draw-etalon-svg');
-const match = geometryTasks.find(t => t.name.toLowerCase() === currentDrawTask.name.toLowerCase());
-if (match && etalonSvg) {
-etalonSvg.innerHTML = match.svg;
-} else if (etalonSvg) {
-etalonSvg.innerHTML = `<div style="padding:20px;font-weight:bold;color:#2c3e50;">${currentDrawTask.name}</div>`;
-}
-etalonBox.classList.add('show');
-}
-const svg = document.getElementById('draw-svg');
-if (svg) svg.style.pointerEvents = 'none';
-if (result.passed) {
-correctCount++;
-incrementGeomUnlockProgress();
-msg.innerHTML = `Отлично! ${currentDrawTask.name} нарисован правильно. 🌟`;
-msg.className = "correct-text";
-playSuccess();
-playVibrate([40, 30, 50]);
-} else {
-msg.innerHTML = `Почти! ${result.feedback}`;
-msg.className = "incorrect-text";
-playError();
-playVibrate([80, 40, 80]);
-}
-document.getElementById('check-btn').style.display = 'none';
-document.getElementById('next-btn').style.display = 'flex';
-document.getElementById('correct-counter').textContent = correctCount;
-return;
-}
-if (!selectedGeomAnswer) {
-msg.innerHTML = "Сначала нажми на один из трёх вариантов!";
-msg.className = "incorrect-text";
-playError();
-playVibrate([60]);
-return;
-}
-const buttons = document.querySelectorAll('.geom-opt-btn');
-buttons.forEach(btn => {
-btn.disabled = true;
-if (btn.textContent === currentGeomTask.name) {
-btn.classList.add('cell-correct');
-} else if (btn.textContent === selectedGeomAnswer && selectedGeomAnswer !== currentGeomTask.name) {
-btn.classList.add('cell-incorrect');
-}
-});
-if (selectedGeomAnswer === currentGeomTask.name) {
-correctCount++;
-msg.innerHTML = `Верно! Это ${currentGeomTask.name.toLowerCase()}. 🌟`;
-msg.className = "correct-text";
-playSuccess();
-playVibrate([40, 30, 50]);
-} else {
-msg.innerHTML = `Ошибка! Правильный ответ: ${currentGeomTask.name}.`;
-msg.className = "incorrect-text";
-playError();
-playVibrate([80, 40, 80]);
-}
-document.getElementById('check-btn').style.display = 'none';
-document.getElementById('next-btn').style.display = 'flex';
-document.getElementById('correct-counter').textContent = correctCount;
-return;
-}
 let allCorrect = true;
 let hasEmptyFields = false;
 solutionMatrix.forEach(input => {
@@ -1127,7 +671,7 @@ hasEmptyFields = true;
 if (hasEmptyFields) {
 msg.innerHTML = "Сначала заполни все клетки ответа!";
 msg.className = "incorrect-text";
-playError();
+
 playVibrate([60]);
 const emptyCell = solutionMatrix.slice().reverse().find(el => el.value.trim() === "");
 if (emptyCell) emptyCell.focus();
@@ -1146,15 +690,14 @@ allCorrect = false;
 });
 if (allCorrect) {
 correctCount++;
-incrementGeomUnlockProgress();
-msg.innerHTML = "Абсолютно верно! Присвоено 1 очко. 🌟";
+msg.innerHTML = "Верно. Задание выполнено.";
 msg.className = "correct-text";
-playSuccess();
+
 playVibrate([40, 30, 50]);
 } else {
 msg.innerHTML = `Ошибка! Правильный ответ: ${currentCorrectAnswer}.`;
 msg.className = "incorrect-text";
-playError();
+
 playVibrate([80, 40, 80]);
 }
 document.getElementById('check-btn').style.display = 'none';
@@ -1167,11 +710,11 @@ const dateStr = now.toLocaleDateString('ru-RU') + ' ' + now.toLocaleTimeString('
 const topicTitle = operationNames[currentOperation] || 'Математика';
 document.getElementById('final-score').innerHTML = `Тема: <b>${topicTitle}</b><br>Ваш итоговый результат:<br><b style="font-size: 2rem; color: #2ecc71;">${correctCount}</b> из ${maxTasks} правильных<span class="modal-meta">Выполнено: ${dateStr}</span>`;
 document.getElementById('finish-modal').style.display = 'flex';
-playFinish();
+
 playVibrate([50, 30, 50, 30, 80]);
 }
 function goToNextTask() {
-playTick();
+
 if (currentTaskIndex < maxTasks) {
 currentTaskIndex++;
 generateExample();
@@ -1190,10 +733,11 @@ const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
 const pad = document.getElementById('pad');
 const padHeader = document.getElementById('pad-header');
-const btnPadSize = document.getElementById('btn-pad-size');
-const btnPadClear = document.getElementById('btn-pad-clear');
+const guideWindow = document.getElementById('guide-window');
+const guideHeader = document.getElementById('guide-header');
+
 let activeDrawPointer = null;
-function resizeCanvas() {
+function legacyResizeCanvas() {
 if (pad.style.display !== 'flex') return;
 const w = pad.clientWidth;
 const h = pad.clientHeight - padHeader.offsetHeight;
@@ -1215,98 +759,294 @@ if (tempCanvas.width > 0 && tempCanvas.height > 0) {
 ctx.drawImage(tempCanvas, 0, 0);
 }
 }
-btnPadSize.addEventListener('click', function(e) {
-e.stopPropagation();
-pad.classList.toggle('expanded');
-requestAnimationFrame(resizeCanvas);
-});
-btnPadClear.addEventListener('click', function(e) {
-e.stopPropagation();
-ctx.clearRect(0, 0, canvas.width, canvas.height);
-});
+let drawTool = 'pen';
+let penWidth = 3, eraserWidth = 20;
+const penButton = document.getElementById('pad-pen');
+const eraserButton = document.getElementById('pad-eraser');
+const colorPicker = document.getElementById('pad-color');
+const sizeSlider = document.getElementById('pad-size');
+const sizeValue = document.getElementById('pad-size-value');
+function updateDrawSize(){const value=drawTool==='eraser'?eraserWidth:penWidth;sizeSlider.value=String(value);sizeValue.textContent=value+' px';}
+function setDrawTool(tool) {
+ drawTool = tool;
+ penButton.classList.toggle('active', tool === 'pen');
+ eraserButton.classList.toggle('active', tool === 'eraser');
+ canvas.style.cursor = 'none';
+ eraserCursor.style.display='none';
+ updateDrawSize();
+}
+sizeSlider.addEventListener('input',()=>{const value=Number(sizeSlider.value);if(drawTool==='eraser')eraserWidth=value;else penWidth=value;updateDrawSize();});
+penButton.addEventListener('click', () => setDrawTool('pen'));
+eraserButton.addEventListener('click', () => setDrawTool('eraser'));
+document.getElementById('pad-close').addEventListener('click', closeScratchpad);
+document.getElementById('guide-close').addEventListener('click', closeGuideWindow);
 canvas.addEventListener('pointerdown', function(e) {
-if (activeDrawPointer !== null) return;
-activeDrawPointer = e.pointerId;
-canvas.setPointerCapture(e.pointerId);
-const rect = canvas.getBoundingClientRect();
-const x = e.clientX - rect.left;
-const y = e.clientY - rect.top;
-ctx.beginPath();
-ctx.moveTo(x, y);
-ctx.lineTo(x + 0.1, y + 0.1);
-ctx.stroke();
+ if (activeDrawPointer !== null) return;
+ activeDrawPointer = e.pointerId; canvas.setPointerCapture(e.pointerId);
+ const rect = canvas.getBoundingClientRect(), x = e.clientX - rect.left, y = e.clientY - rect.top;
+ ctx.globalCompositeOperation = drawTool === 'eraser' ? 'destination-out' : 'source-over';
+ ctx.strokeStyle = colorPicker.value; ctx.lineWidth = drawTool === 'eraser' ? eraserWidth : penWidth;
+ ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+ ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 0.1, y + 0.1); ctx.stroke();
 });
+const eraserCursor = document.getElementById('eraser-cursor');
+const canvasWrap = document.getElementById('pad-canvas-wrap');
+function updateEraserCursor(e) {
+ if (drawTool !== 'eraser') { eraserCursor.style.display='none'; return; }
+ const wrapRect=canvasWrap.getBoundingClientRect(), diameter=eraserWidth;
+ eraserCursor.style.width=diameter+'px'; eraserCursor.style.height=diameter+'px';
+ eraserCursor.style.left=(e.clientX-wrapRect.left-diameter/2)+'px';
+ eraserCursor.style.top=(e.clientY-wrapRect.top-diameter/2)+'px';
+ eraserCursor.style.display='block';
+}
 canvas.addEventListener('pointermove', function(e) {
-if (e.pointerId !== activeDrawPointer) return;
-const rect = canvas.getBoundingClientRect();
-const x = e.clientX - rect.left;
-const y = e.clientY - rect.top;
-ctx.lineTo(x, y);
-ctx.stroke();
+ updateEraserCursor(e);
+ if (e.pointerId !== activeDrawPointer) return;
+ const rect = canvas.getBoundingClientRect();
+ ctx.lineTo(e.clientX - rect.left, e.clientY - rect.top); ctx.stroke();
 });
-function endDrawPointer(e) {
-if (e.pointerId === activeDrawPointer) {
-activeDrawPointer = null;
-}
-}
+canvas.addEventListener('pointerleave',()=>{eraserCursor.style.display='none';});
+function endDrawPointer(e) { if (e.pointerId === activeDrawPointer) { activeDrawPointer = null; ctx.beginPath(); } }
 canvas.addEventListener('pointerup', endDrawPointer);
 canvas.addEventListener('pointercancel', endDrawPointer);
-let activeDragPointer = null;
-let dragOffsetX = 0;
-let dragOffsetY = 0;
-padHeader.addEventListener('pointerdown', function(e) {
-if (e.target.tagName === 'BUTTON') return;
-activeDragPointer = e.pointerId;
-padHeader.setPointerCapture(e.pointerId);
-const rect = pad.getBoundingClientRect();
-dragOffsetX = e.clientX - rect.left;
-dragOffsetY = e.clientY - rect.top;
-pad.style.bottom = 'auto';
-pad.style.right = 'auto';
-pad.style.left = rect.left + 'px';
-pad.style.top = rect.top + 'px';
-});
-padHeader.addEventListener('pointermove', function(e) {
-if (e.pointerId !== activeDragPointer) return;
-const newLeft = Math.max(0, Math.min(window.innerWidth - pad.offsetWidth, e.clientX - dragOffsetX));
-const newTop = Math.max(0, Math.min(window.innerHeight - pad.offsetHeight, e.clientY - dragOffsetY));
-pad.style.left = newLeft + 'px';
-pad.style.top = newTop + 'px';
-});
-function endDragPointer(e) {
-if (e.pointerId === activeDragPointer) {
-activeDragPointer = null;
+let activeDragPointer=null,dragOffsetX=0,dragOffsetY=0,activeDragWindow=null;
+function attachWindowDrag(win,header){
+ header.addEventListener('pointerdown',e=>{
+  if(e.target.closest('button,input,label,select'))return;
+  activeDragPointer=e.pointerId;activeDragWindow=win;header.setPointerCapture(e.pointerId);
+  const r=win.getBoundingClientRect();dragOffsetX=e.clientX-r.left;dragOffsetY=e.clientY-r.top;
+  win.style.bottom='auto';win.style.right='auto';win.style.left=r.left+'px';win.style.top=r.top+'px';
+ });
+ header.addEventListener('pointermove',e=>{
+  if(e.pointerId!==activeDragPointer||activeDragWindow!==win)return;
+  win.style.left=Math.max(0,Math.min(innerWidth-win.offsetWidth,e.clientX-dragOffsetX))+'px';
+  win.style.top=Math.max(0,Math.min(innerHeight-win.offsetHeight,e.clientY-dragOffsetY))+'px';
+ });
+ const end=e=>{if(e.pointerId===activeDragPointer){activeDragPointer=null;activeDragWindow=null;}};
+ header.addEventListener('pointerup',end);header.addEventListener('pointercancel',end);
 }
+attachWindowDrag(pad,padHeader);attachWindowDrag(guideWindow,guideHeader);
+window.addEventListener('resize',()=>[pad,guideWindow].forEach(win=>{
+ if(win.style.display!=='flex')return;const r=win.getBoundingClientRect();
+ win.style.left=Math.max(0,Math.min(innerWidth-win.offsetWidth,r.left))+'px';
+ win.style.top=Math.max(0,Math.min(innerHeight-win.offsetHeight,r.top))+'px';
+}));
+
+/* ===== Тренажёр дробей: два учебных режима ===== */
+let fractionMode='calc',fractionTopic='addsub',fractionTask=null,fractionExpected=[];
+function fractionGcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){const t=b;b=a%b;a=t;}return a||1;}
+function fractionLcm(a,b){return Math.abs(a*b)/fractionGcd(a,b);}
+function fractionMake(n,d){if(d<0){n=-n;d=-d;}const g=fractionGcd(n,d);return {n:n/g,d:d/g};}
+function fractionAdd(a,b){return fractionMake(a.n*b.d+b.n*a.d,a.d*b.d);}
+function fractionSub(a,b){return fractionMake(a.n*b.d-b.n*a.d,a.d*b.d);}
+function fractionRandom(){const d=Math.floor(Math.random()*9)+3;return fractionMake(Math.floor(Math.random()*(d-1))+1,d);}
+function fractionHtml(f){return '<span class="fraction"><span class="numerator">'+f.n+'</span><span class="denominator">'+f.d+'</span></span>';}
+function fractionText(f){return f.n+'/'+f.d;}
+function fractionEquivalent(a,b){return Number(a.n)*Number(b.d)===Number(b.n)*Number(a.d);}
+function fractionSetTopicOptions(){const s=document.getElementById('topic-select');const opts=fractionMode==='calc'?[['addsub','Сложение и вычитание'],['mixed','Смешанные числа'],['brackets','Выражения со скобками'],['worksheet','Примеры из учебника']]:[['reduce','Сокращение дробей'],['multiply','Умножение с сокращением'],['target','К заданному знаменателю'],['common','Общий знаменатель'],['worksheet','Примеры из учебника']];s.innerHTML=opts.map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('');fractionTopic=opts[0][0];}
+function changeFractionMode(){fractionMode=document.getElementById('mode-select').value;fractionSetTopicOptions();restartSession();}
+function changeFractionTopic(){fractionTopic=document.getElementById('topic-select').value;restartSession();}
+function selectOperation(){restartSession();}
+const fractionWorksheetTasks=[{html:fractionHtml({n:1,d:3})+' + '+fractionHtml({n:5,d:6}),answer:[fractionMake(7,6)],note:'№ 5.411 а. Сложи дроби и сократи результат.'},
+{html:fractionHtml({n:5,d:6})+' − '+fractionHtml({n:1,d:2}),answer:[fractionMake(1,3)],note:'№ 5.411 б.'},
+{html:fractionHtml({n:9,d:10})+' − '+fractionHtml({n:4,d:5}),answer:[fractionMake(1,10)],note:'№ 5.411 в.'},
+{html:fractionHtml({n:5,d:6})+' − '+fractionHtml({n:5,d:12}),answer:[fractionMake(5,12)],note:'№ 5.411 г.'},
+{html:fractionHtml({n:11,d:18})+' + '+fractionHtml({n:1,d:6}),answer:[fractionMake(7,9)],note:'№ 5.411 д.'},
+{html:fractionHtml({n:5,d:12})+' + '+fractionHtml({n:3,d:4}),answer:[fractionMake(7,6)],note:'№ 5.411 е.'},
+{html:fractionHtml({n:4,d:5})+' − '+fractionHtml({n:7,d:15}),answer:[fractionMake(1,3)],note:'№ 5.411 ж.'},
+{html:fractionHtml({n:11,d:21})+' + '+fractionHtml({n:3,d:7}),answer:[fractionMake(20,21)],note:'№ 5.411 з.'},
+{html:fractionHtml({n:7,d:9})+' − '+fractionHtml({n:5,d:12}),answer:[fractionMake(13,36)],note:'№ 5.412 а.'},
+{html:fractionHtml({n:11,d:12})+' − '+fractionHtml({n:11,d:20}),answer:[fractionMake(11,30)],note:'№ 5.412 б.'},
+{html:fractionHtml({n:5,d:6})+' + '+fractionHtml({n:7,d:8}),answer:[fractionMake(41,24)],note:'№ 5.412 в.'},
+{html:fractionHtml({n:17,d:21})+' − '+fractionHtml({n:8,d:15}),answer:[fractionMake(29,105)],note:'№ 5.412 г.'},
+{html:'13 '+fractionHtml({n:21,d:22})+' − 11 '+fractionHtml({n:3,d:55}),answer:[fractionMake(29,10)],note:'№ 5.412 д. Смешанные числа.'},
+{html:'8 '+fractionHtml({n:5,d:40})+' + 7 '+fractionHtml({n:10,d:60}),answer:[fractionMake(367,24)],note:'№ 5.412 е.'},
+{html:fractionHtml({n:23,d:30})+' − ('+fractionHtml({n:1,d:6})+' + '+fractionHtml({n:2,d:5})+')',answer:[fractionMake(1,5)],note:'№ 5.414 а. Сначала скобки.'},
+{html:fractionHtml({n:11,d:42})+' + ('+fractionHtml({n:3,d:7})+' − '+fractionHtml({n:1,d:6})+')',answer:[fractionMake(11,21)],note:'№ 5.414 б.'},
+{html:fractionHtml({n:11,d:15})+' − ('+fractionHtml({n:2,d:3})+' − '+fractionHtml({n:3,d:5})+')',answer:[fractionMake(2,3)],note:'№ 5.414 в.'},
+{html:fractionHtml({n:1,d:2})+' + '+fractionHtml({n:3,d:4})+' + '+fractionHtml({n:5,d:8}),answer:[fractionMake(15,8)],note:'№ 5.415 а. Три дроби.'},
+{html:fractionHtml({n:5,d:8})+' + '+fractionHtml({n:1,d:3})+' + '+fractionHtml({n:7,d:12}),answer:[fractionMake(37,24)],note:'№ 5.415 в.'},
+{html:fractionHtml({n:23,d:24})+' − '+fractionHtml({n:5,d:6})+' − '+fractionHtml({n:1,d:4}),answer:[fractionMake(-1,8)],note:'№ 5.415 б.'},
+{html:'3 '+fractionHtml({n:5,d:7})+' + 4 '+fractionHtml({n:9,d:14})+' − 2 '+fractionHtml({n:5,d:21}),answer:[fractionMake(116,21)],note:'№ 5.415 д. Смешанные числа.'},
+{html:'(25 × 18 − 25 × 6) / (25 × 18 + 25 × 6)',answer:[fractionMake(1,2)],note:'№ 5.384 1. Вынеси общий множитель 25 за скобки.'},{html:'(91 × 18 − 15 × 91) / (91 × 18 + 91 × 4)',answer:[fractionMake(3,22)],note:'№ 5.384 2. Вынеси общий множитель 91 за скобки.'},{html:'Сократи '+fractionHtml({n:10,d:12}),answer:[fractionMake(5,6)],note:'№ 5.388 а.'},
+{html:'Сократи '+fractionHtml({n:39,d:45}),answer:[fractionMake(13,15)],note:'№ 5.388 б.'},
+{html:'Сократи '+fractionHtml({n:75,d:125}),answer:[fractionMake(3,5)],note:'№ 5.388 в.'},
+{html:'Сократи '+fractionHtml({n:21,d:70}),answer:[fractionMake(3,10)],note:'№ 5.388 г.'},
+{html:'Приведи '+fractionHtml({n:5,d:7})+' к знаменателю 28',answer:[{n:20,d:28}],note:'№ 5.387 а.'},
+{html:'Приведи '+fractionHtml({n:11,d:15})+' к знаменателю 60',answer:[{n:44,d:60}],note:'№ 5.387 б.'},
+{html:'Приведи '+fractionHtml({n:13,d:19})+' к знаменателю 76',answer:[{n:52,d:76}],note:'№ 5.387 в.'},
+{html:'Приведи '+fractionHtml({n:11,d:15})+' к знаменателю 75',answer:[{n:55,d:75}],note:'№ 5.387 г.'},{html:'Приведи к общему знаменателю: '+fractionHtml({n:5,d:9})+' и '+fractionHtml({n:1,d:4}),answer:[{n:20,d:36},{n:9,d:36}],note:'№ 5.389 а. Заполни обе дроби.'},
+{html:'Приведи к общему знаменателю: '+fractionHtml({n:7,d:10})+' и '+fractionHtml({n:4,d:15}),answer:[{n:21,d:30},{n:8,d:30}],note:'№ 5.389 б. Заполни обе дроби.'},
+{html:'Приведи к общему знаменателю: '+fractionHtml({n:3,d:20})+' и '+fractionHtml({n:5,d:24}),answer:[{n:18,d:120},{n:25,d:120}],note:'№ 5.389 в. Заполни обе дроби.'},
+{html:'Приведи к общему знаменателю: '+fractionHtml({n:8,d:11})+' и '+fractionHtml({n:35,d:44}),answer:[{n:32,d:44},{n:35,d:44}],note:'№ 5.389 г. Заполни обе дроби.'},
+{html:'Приведи к общему знаменателю: '+fractionHtml({n:6,d:17})+' и '+fractionHtml({n:2,d:11}),answer:[{n:66,d:187},{n:34,d:187}],note:'№ 5.389 д. Заполни обе дроби.'},
+{html:'Приведи к общему знаменателю: '+fractionHtml({n:17,d:24})+' и '+fractionHtml({n:5,d:8}),answer:[{n:17,d:24},{n:15,d:24}],note:'№ 5.389 е. Заполни обе дроби.'}];
+function generateExample(){
+ maxTasks=parseInt(document.getElementById('total-tasks-select').value,10)||10;
+ const msg=document.getElementById('result-msg');msg.textContent='';msg.className='';
+ document.getElementById('check-btn').style.display='flex';document.getElementById('next-btn').style.display='none';
+ document.getElementById('task-counter').textContent='Задание: '+currentTaskIndex+' из '+maxTasks;document.getElementById('correct-counter').textContent=correctCount;
+ fractionExpected=[];fractionTask=null;
+ const a=fractionRandom(),b=fractionRandom(),c=fractionRandom();
+ if(fractionTopic==='worksheet'){
+  const item=fractionWorksheetTasks[Math.floor(Math.random()*fractionWorksheetTasks.length)];
+  fractionTask={...item,answer:item.answer.map(x=>({n:x.n,d:x.d}))};
+ }else if(fractionMode==='calc'&&fractionTopic==='addsub'){
+  const subtract=Math.random()<.5;const left=subtract&&a.n/a.d<b.n/b.d?b:a;const right=left===a?b:a;
+  const third=fractionRandom(),useThird=Math.random()<.35;
+  fractionTask={html:fractionHtml(left)+' '+(subtract?'−':'+')+' '+fractionHtml(right)+(useThird?' + '+fractionHtml(third):''),answer:[useThird?fractionAdd(fractionAdd(subtract?left:fractionMake(-left.n,left.d),subtract?fractionMake(-right.n,right.d):right),third):(subtract?fractionSub(left,right):fractionAdd(left,right))],note:useThird?'Вычисли три дроби и сократи ответ.':'Вычисли и запиши несократимую дробь'};
+ }else if(fractionMode==='calc'&&fractionTopic==='mixed'){
+  const whole=Math.floor(Math.random()*4)+2;fractionTask={html:whole+' + '+fractionHtml(a),answer:[fractionMake(whole*a.d+a.n,a.d)],note:'Преобразуй смешанное число и вычисли'};
+ }else if(fractionMode==='calc'&&fractionTopic==='brackets'){
+  fractionTask={html:fractionHtml(a)+' + ('+fractionHtml(b)+' − '+fractionHtml(c)+')',answer:[fractionAdd(a,fractionSub(b,c))],note:'Сначала выполни действия в скобках'};
+ }else if(fractionMode==='fractions'&&fractionTopic==='reduce'){
+  const k=Math.floor(Math.random()*5)+2;fractionTask={html:'Сократи дробь: '+fractionHtml({n:a.n*k,d:a.d*k}),answer:[a],note:'Введи числитель и знаменатель несократимой дроби'};
+ }else if(fractionMode==='fractions'&&fractionTopic==='multiply'){
+  let n1=a.n,n2=b.n,d1=a.d,d2=b.d;
+  if(fractionGcd(n1,d2)===1&&fractionGcd(n2,d1)===1){n1*=2;d2*=2;}
+  fractionTask={html:'<div class="multiply-work"><div class="multiply-factors"><button type="button" class="cancel-factor-part" data-side="0" data-kind="n">'+n1+'</button><span>/</span><button type="button" class="cancel-factor-part" data-side="0" data-kind="d">'+d1+'</button><span>×</span><button type="button" class="cancel-factor-part" data-side="1" data-kind="n">'+n2+'</button><span>/</span><button type="button" class="cancel-factor-part" data-side="1" data-kind="d">'+d2+'</button></div><p>Выбери числитель и знаменатель из разных дробей, затем укажи общий делитель.</p><div class="cancel-controls"><label>Делитель <input id="multiply-divisor" inputmode="numeric" pattern="[0-9]*" type="number" min="2"></label><button type="button" id="apply-cancel">Зачеркнуть и сократить</button></div><div id="cancel-steps"></div></div>',answer:[fractionMake(n1*n2,d1*d2)],multiplyData:{n1,n2,d1,d2},note:'Сократи крест-накрест, затем перемножь оставшиеся числа.'};
+ }else if(fractionMode==='fractions'&&fractionTopic==='target'){
+  const k=Math.floor(Math.random()*5)+2;fractionTask={html:'Приведи '+fractionHtml(a)+' к знаменателю <b>'+(a.d*k)+'</b>',answer:[fractionMake(a.n*k,a.d*k)],note:'Значение дроби должно остаться прежним'};
+ }else{
+  const den=fractionLcm(a.d,b.d);fractionTask={html:'Приведи к общему знаменателю:<br>'+fractionHtml(a)+' и '+fractionHtml(b),answer:[fractionMake(a.n*(den/a.d),den),fractionMake(b.n*(den/b.d),den)],note:'Заполни обе дроби. Знаменатели должны совпадать'};
+ }
+ currentCorrectAnswer=fractionTask.answer.length===1?fractionTask.answer[0]:fractionTask.answer;
+ document.getElementById('fraction-task').innerHTML='<div class="task-note">'+fractionTask.note+'</div>'+fractionTask.html;
+ if(fractionTask.multiplyData)setupMultiplyCancellation();
+ buildInteractiveGrid();
 }
-padHeader.addEventListener('pointerup', endDragPointer);
-padHeader.addEventListener('pointercancel', endDragPointer);
+function buildInteractiveGrid(){
+ const answer=document.getElementById('fraction-answer');answer.innerHTML='';
+ const matrix=document.getElementById('math-matrix-container');matrix.hidden=true;matrix.innerHTML='';
+ solutionMatrix=[];inputFlow=[];
+ fractionTask.answer.forEach((f,index)=>{
+  const wrap=document.createElement('div');wrap.className='answer-fraction';
+  const caption=document.createElement('div');caption.className='answer-caption';caption.textContent=fractionTask.answer.length>1?'Дробь '+(index+1):'Твой ответ';wrap.appendChild(caption);
+  const addNumber=(value,label)=>{
+   const cell=document.createElement('div');cell.className='matrix-cell';
+   const input=document.createElement('input');input.type='text';input.inputMode=value<0?'text':'numeric';input.pattern='[0-9-]*';input.maxLength=String(Math.abs(value)).length+(value<0?1:0);input.autocomplete='off';input.setAttribute('aria-label',label);input.dataset.expected=String(value);input.dataset.digits=String(Math.abs(value)).length;if(value<0)input.dataset.allowNegative='true';
+   cell.appendChild(input);wrap.appendChild(cell);solutionMatrix.push(input);inputFlow.push(input);
+  };
+  addNumber(f.n,'Числитель дроби '+(index+1));
+  const bar=document.createElement('div');bar.className='answer-bar';wrap.appendChild(bar);
+  addNumber(f.d,'Знаменатель дроби '+(index+1));
+  answer.appendChild(wrap);
+ });
+ bindFractionAnswerInputs();
+}
+function bindFractionAnswerInputs(){
+ solutionMatrix.forEach((input,index)=>{
+  input.addEventListener('input',()=>{
+   let value=input.value.replace(input.dataset.allowNegative==='true'?/[^0-9-]/g:/[^0-9]/g,'').replace(/(?!^)-/g,'');
+   input.value=value.slice(0,Number(input.maxLength)||5);
+   if(input.value.replace('-','').length>=(Number(input.dataset.digits)||1)){
+    const next=solutionMatrix[index+1];if(next){next.focus();}
+   }
+  });
+  input.addEventListener('keydown',e=>{
+   if(e.key==='Enter'){e.preventDefault();const next=solutionMatrix[index+1];if(next)next.focus();else if(solutionMatrix.every(x=>x.value.trim()))checkAnswer();}
+   else if(e.key==='Backspace'&&!input.value&&index>0){e.preventDefault();solutionMatrix[index-1].focus();solutionMatrix[index-1].value='';}
+   else if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();if(solutionMatrix[index-1])solutionMatrix[index-1].focus();}
+   else if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();if(solutionMatrix[index+1])solutionMatrix[index+1].focus();}
+  });
+  input.addEventListener('focus',()=>{
+   const wrapper=document.querySelector('.notebook-wrapper'),rect=input.getBoundingClientRect(),outer=wrapper.getBoundingClientRect();
+   if(rect.bottom>outer.bottom)wrapper.scrollTop+=rect.bottom-outer.bottom+16;
+   if(rect.top<outer.top)wrapper.scrollTop-=outer.top-rect.top+16;
+  });
+ });
+ if(solutionMatrix[0])setTimeout(()=>solutionMatrix[0].focus(),80);
+}
+function generateAnotherExample(){generateExample();}
+const originalFractionCheck=checkAnswer;
+function checkAnswer(){
+ const msg=document.getElementById('result-msg'),empty=solutionMatrix.find(input=>!input.value.trim());
+ if(empty){msg.textContent='Заполни все клетки ответа.';msg.className='incorrect-text';empty.focus();return;}
+ let correct=true;
+ solutionMatrix.forEach(input=>{const ok=input.value.trim()===input.dataset.expected;input.classList.toggle('cell-correct',ok);input.classList.toggle('cell-incorrect',!ok);input.disabled=true;if(!ok)correct=false;});
+ if(correct){correctCount++;msg.textContent='Верно. Задание выполнено.';msg.className='correct-text';playVibrate([40,30,50]);}
+ else{msg.textContent='Пока неверно. Правильный ответ: '+fractionTask.answer.map(f=>fractionText(f)).join(' и ');msg.className='incorrect-text';playVibrate([80,40,80]);}
+ document.getElementById('check-btn').style.display='none';document.getElementById('next-btn').style.display='flex';document.getElementById('correct-counter').textContent=correctCount;
+}
+/* Справочник: 20 коротких, листаемых страниц с алгоритмами и примерами */
+const guidePages=[
+{title:'Как работать с дробями',body:'<p>Дробь показывает, сколько равных частей целого мы взяли. Верхнее число называется числителем, нижнее — знаменателем.</p><div class="guide-example guide-formula">3/8: взяли 3 части из 8 равных.</div><h3>Главное правило</h3><p>Знаменатель не может быть равен нулю. Числитель показывает количество взятых частей, знаменатель — на сколько частей разделили целое.</p>'},
+{title:'Числитель и знаменатель',body:'<p>В записи дроби числа стоят по разные стороны дробной черты.</p><ul><li><b>Числитель</b> — число сверху.</li><li><b>Знаменатель</b> — число снизу.</li><li><b>Дробная черта</b> означает деление.</li></ul><div class="guide-example guide-formula">5/7 = пять разделить на семь.</div>'},
+{title:'Правильные и неправильные дроби',body:'<p>Правильная дробь меньше единицы: числитель меньше знаменателя. Неправильная дробь не меньше единицы: числитель больше или равен знаменателю.</p><div class="guide-example guide-formula">4/9 — правильная; 9/7 — неправильная.</div><p>Неправильную дробь можно преобразовать в смешанное число.</p>'},
+{title:'Равные дроби',body:'<p>Равные дроби обозначают одну и ту же часть целого, даже если числа в них разные.</p><div class="guide-example guide-formula">1/2 = 2/4 = 3/6</div><p>Чтобы получить равную дробь, умножь или раздели числитель и знаменатель на одно и то же ненулевое число.</p>'},
+{title:'Основное свойство дроби',body:'<p>Если умножить или разделить числитель и знаменатель на одно и то же ненулевое число, значение дроби не изменится.</p><div class="guide-example guide-formula">3/5 = (3×4)/(5×4) = 12/20</div><div class="guide-tip">Нельзя менять только числитель или только знаменатель.</div>'},
+{title:'Сокращение дробей',body:'<p>Сократить дробь — значит разделить числитель и знаменатель на общий делитель больше единицы.</p><h3>Порядок действий</h3><ol><li>Найди общий делитель числителя и знаменателя.</li><li>Раздели на него верхнее число.</li><li>Раздели на него нижнее число.</li><li>Если можно, повтори. В конце дробь несократима.</li></ol><div class="guide-example guide-formula">18/24 = (18÷6)/(24÷6) = 3/4</div>'},
+{title:'Зачёркивание при сокращении',body:'<p>В тетради можно зачеркнуть исходные числа и рядом записать результат деления. Зачёркивание показывает, что старые числа заменены новыми.</p><div class="guide-example guide-formula">30/45 → (30÷15)/(45÷15) = 2/3</div><p>Оба числа обязательно делим на один и тот же делитель. Нельзя зачёркивать числа просто потому, что они похожи.</p>'},
+{title:'НОД: общий делитель',body:'<p>Общий делитель — число, на которое без остатка делятся оба числа. Наибольший общий делитель (НОД) позволяет сократить дробь за один шаг.</p><div class="guide-example">Для 24 и 36: общий наибольший делитель — 12. Поэтому 24/36 = 2/3.</div><p>Проверяй делимость умножением или делением.</p>'},
+{title:'Приведение к заданному знаменателю',body:'<p>Чтобы получить указанный знаменатель, узнай, во сколько раз он больше исходного.</p><ol><li>Раздели новый знаменатель на старый.</li><li>Умножь числитель на полученное число.</li><li>Знаменатель станет нужным автоматически.</li></ol><div class="guide-example guide-formula">5/7 к знаменателю 28: 28÷7=4; 5×4=20; ответ 20/28.</div>'},
+{title:'Общий знаменатель',body:'<p>Чтобы складывать, вычитать или сравнивать дроби с разными знаменателями, сначала приведи их к одному знаменателю.</p><p>Обычно выбирают наименьшее общее кратное знаменателей.</p><div class="guide-example guide-formula">1/4 и 1/6 → общий знаменатель 12 → 3/12 и 2/12.</div>'},
+{title:'НОК знаменателей',body:'<p>НОК — наименьшее число, которое делится на каждый из знаменателей без остатка.</p><div class="guide-example">Для 8 и 12: кратные 8 — 8, 16, 24…; кратные 12 — 12, 24… Значит, НОК = 24.</div><p>Если один знаменатель делится на другой, большим знаменателем уже можно пользоваться как общим.</p>'},
+{title:'Сложение дробей',body:'<p>С одинаковыми знаменателями сложи числители, а знаменатель оставь прежним.</p><div class="guide-example guide-formula">2/9 + 4/9 = 6/9 = 2/3</div><p>Если знаменатели разные, сначала приведи дроби к общему знаменателю, затем сложи числители и сократи результат.</p>'},
+{title:'Вычитание дробей',body:'<p>С одинаковыми знаменателями вычти числители, знаменатель оставь прежним.</p><div class="guide-example guide-formula">7/10 − 3/10 = 4/10 = 2/5</div><p>При разных знаменателях сначала найди общий знаменатель. Не вычитай знаменатели друг из друга.</p>'},
+{title:'Сложение трёх дробей',body:'<p>Если дробей три или больше, общий знаменатель нужен для всех сразу.</p><ol><li>Найди НОК всех знаменателей.</li><li>Преобразуй каждую дробь.</li><li>Сложи числители.</li><li>Сократи ответ.</li></ol><div class="guide-example guide-formula">1/2 + 1/3 + 1/6 = 3/6 + 2/6 + 1/6 = 1</div>'},
+{title:'Смешанные числа',body:'<p>Смешанное число состоит из целой части и правильной дроби.</p><div class="guide-example guide-formula">2 3/5 = 2 + 3/5</div><p>Чтобы сложить смешанные числа, можно отдельно сложить целые части и дробные части, а затем перенести целую часть, если дробь стала неправильной.</p>'},
+{title:'Неправильная дробь в смешанное число',body:'<p>Раздели числитель на знаменатель. Частное станет целой частью, остаток — новым числителем, знаменатель не изменится.</p><div class="guide-example guide-formula">17/5 = 3 остаток 2 = 3 2/5</div><p>Проверь: 3×5+2=17.</p>'},
+{title:'Смешанное число в неправильную дробь',body:'<p>Умножь целую часть на знаменатель, прибавь числитель. Знаменатель оставь прежним.</p><div class="guide-example guide-formula">3 2/7 = (3×7+2)/7 = 23/7</div><div class="guide-tip">Запомни: умножить, прибавить, знаменатель сохранить.</div>'},
+{title:'Сложение и вычитание смешанных чисел',body:'<p>Удобный способ — перевести смешанные числа в неправильные дроби, привести к общему знаменателю и выполнить действие.</p><div class="guide-example guide-formula">2 1/3 + 1 1/6 = 7/3 + 7/6 = 14/6 + 7/6 = 21/6 = 3 1/2</div><p>При вычитании, если дробной части не хватает, можно занять одну единицу из целой части.</p>'},
+{title:'Выражения со скобками',body:'<p>Сначала выполняй действия в скобках. Затем выполняй оставшиеся действия слева направо, если приоритет одинаковый.</p><div class="guide-example guide-formula">1/2 + (3/4 − 1/4) = 1/2 + 1/2 = 1</div><p>Не забывай приводить дроби к общему знаменателю внутри каждого действия.</p>'},
+{title:'Проверка ответа и частые ошибки',body:'<ul><li>Знаменатели при сложении и вычитании не складывают и не вычитают.</li><li>При приведении к общему знаменателю умножают и числитель, и знаменатель.</li><li>После вычислений проверяют, можно ли сократить дробь.</li><li>При сокращении используют один и тот же делитель.</li><li>Знаменатель никогда не равен нулю.</li></ul><div class="guide-tip">Хорошая проверка: умножь полученную дробь на использованный делитель и убедись, что вернулись исходные числа.</div>'}
+];
+let guideIndex=0;
+let multiplyCancellationDone=false,multiplySelected=[],multiplyApplied=[];
+function setupMultiplyCancellation(){
+ multiplyCancellationDone=false;multiplySelected=[];multiplyApplied=[];
+ const root=document.getElementById('multiply-cancel');if(!root)return;
+ root.querySelectorAll('.cancel-factor-part').forEach(btn=>btn.addEventListener('click',()=>{
+  const item={side:Number(btn.dataset.side),kind:btn.dataset.kind,el:btn},idx=multiplySelected.findIndex(x=>x.side===item.side&&x.kind===item.kind);
+  if(idx>=0){multiplySelected.splice(idx,1);btn.classList.remove('selected');}
+  else if(multiplySelected.length<2){multiplySelected.push(item);btn.classList.add('selected');}
+  else{multiplySelected.forEach(x=>x.el.classList.remove('selected'));multiplySelected=[item];btn.classList.add('selected');}
+ }));
+ root.querySelector('#apply-cancel').addEventListener('click',()=>{
+  const msg=document.getElementById('result-msg');
+  if(multiplySelected.length!==2){msg.textContent='Выбери два элемента для сокращения.';msg.className='incorrect-text';return;}
+  const [a,b]=multiplySelected;
+  if(a.kind===b.kind||a.side===b.side){msg.textContent='Нужно выбрать числитель и знаменатель из разных дробей.';msg.className='incorrect-text';return;}
+  const v=fractionTask.multiplyData,get=x=>x.kind==='n'?(x.side===0?v.n1:v.n2):(x.side===0?v.d1:v.d2),av=get(a),bv=get(b),g=Number(root.querySelector('#multiply-divisor').value);
+  if(!g||g<=1||av%g!==0||bv%g!==0){msg.textContent='Укажи общий делитель выбранных чисел.';msg.className='incorrect-text';return;}
+  if(multiplyApplied.some(p=>p.keys.includes(a.side+':'+a.kind)||p.keys.includes(b.side+':'+b.kind))){msg.textContent='Один из этих элементов уже сокращён.';msg.className='incorrect-text';return;}
+  [a,b].forEach(x=>{x.el.classList.remove('selected');x.el.classList.add('crossed');const note=document.createElement('small');note.className='quotient-note';note.textContent='÷'+g+' = '+(get(x)/g);x.el.appendChild(note);});
+  multiplyApplied.push({keys:[a.side+':'+a.kind,b.side+':'+b.kind],divisor:g});multiplySelected=[];
+  root.querySelector('#cancel-steps').innerHTML=multiplyApplied.map(p=>'Оба выбранных числа разделены на '+p.divisor+'.').join('<br>');
+  root.querySelector('#multiply-divisor').value='';multiplyCancellationDone=true;msg.textContent='Сокращение записано. Теперь перемножь оставшиеся числа.';msg.className='correct-text';
+ });
+}
 
-// Улучшение 3: Коррекция позиции черновика при ресайзе окна
-window.addEventListener('resize', () => {
-    if (pad.style.display === 'flex') {
-        const rect = pad.getBoundingClientRect();
-        let newLeft = rect.left;
-        let newTop = rect.top;
-        
-        // Если черновик ушел за правый край
-        if (newLeft + pad.offsetWidth > window.innerWidth) {
-            newLeft = window.innerWidth - pad.offsetWidth - 10;
-        }
-        // Если черновик ушел за нижний край
-        if (newTop + pad.offsetHeight > window.innerHeight) {
-            newTop = window.innerHeight - pad.offsetHeight - 10;
-        }
-        // Не даем уйти за левый/верхний край
-        newLeft = Math.max(0, newLeft);
-        newTop = Math.max(0, newTop);
-        
-        pad.style.left = `${newLeft}px`;
-        pad.style.top = `${newTop}px`;
-    }
-});
+function renderGuide(){
+ const p=guidePages[guideIndex];document.getElementById('guide-title').textContent=p.title;
+ document.getElementById('guide-content').innerHTML=p.body;
+ document.getElementById('guide-page-count').textContent=(guideIndex+1)+' / '+guidePages.length;
+ document.getElementById('guide-prev').disabled=guideIndex===0;
+ document.getElementById('guide-next').disabled=guideIndex===guidePages.length-1;
+ document.getElementById('guide-dots').innerHTML=guidePages.map((_,i)=>'<button type="button" class="guide-dot '+(i===guideIndex?'active':'')+'" aria-label="Страница '+(i+1)+'" data-page="'+i+'"></button>').join('');
+ document.querySelectorAll('.guide-dot').forEach(b=>b.addEventListener('click',()=>{guideIndex=Number(b.dataset.page);renderGuide();}));
+}
 
-updateGeomButtonState();
-selectOperation('add');
+document.getElementById('guide-prev').addEventListener('click',()=>{if(guideIndex>0){guideIndex--;renderGuide();}});
+document.getElementById('guide-next').addEventListener('click',()=>{if(guideIndex<guidePages.length-1){guideIndex++;renderGuide();}});
+renderGuide();
+function initFractionTrainer(){fractionSetTopicOptions();generateExample();}
+const guideResizeObserver=new ResizeObserver(()=>{if(pad.style.display==='flex')requestAnimationFrame(resizeCanvas);});
+guideResizeObserver.observe(pad);
+/* Подгоняем холст под реальный размер изменяемого окна */
+function resizeCanvas(){
+ if(pad.style.display!=='flex'||document.getElementById('pad-canvas-pane').hidden)return;
+ const pane=document.getElementById('pad-canvas-pane'),w=pane.clientWidth,h=pane.clientHeight;
+ if(w<=0||h<=0)return;
+ const tmp=document.createElement('canvas');tmp.width=canvas.width;tmp.height=canvas.height;
+ if(canvas.width&&canvas.height)tmp.getContext('2d').drawImage(canvas,0,0);
+ const oldW=canvas.width,oldH=canvas.height;canvas.width=w;canvas.height=h;
+ ctx.strokeStyle='#245f91';ctx.lineWidth=3;ctx.lineCap='round';ctx.lineJoin='round';
+ if(oldW&&oldH)ctx.drawImage(tmp,0,0,oldW,oldH,0,0,w,h);
+}
+
+
+initFractionTrainer();
 </script>
 </body>
 </html>
