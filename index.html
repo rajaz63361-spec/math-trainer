@@ -193,6 +193,8 @@ button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{backgroun
 #pad-color::-webkit-color-swatch-wrapper{padding:1px}
 #pad-color::-webkit-color-swatch{border:1px solid #b9c9d6;border-radius:4px}
 .pad-canvas-pane{flex-direction:column}
+.task-transfer-btn{flex:0 0 auto;align-self:center;margin:8px auto 2px;padding:9px 13px;border:1px solid #c9dce9;border-radius:8px;background:#edf4f9;color:#315d7e;font:650 13px Inter,system-ui,sans-serif;cursor:pointer}.task-transfer-btn:hover{background:#e2eef6}.pad-transferred-wrap{display:flex;flex-direction:column;gap:5px;padding:9px 12px 7px;border-bottom:1px solid #dfe7ee;flex:0 0 auto}.pad-transferred-wrap label{font-size:11px;font-weight:700;color:#526b80}.pad-transferred-wrap textarea{width:100%;min-height:64px;max-height:150px;resize:vertical;padding:8px 10px;border:1px solid #cbd9e4;border-radius:7px;background:#fff;color:#263e55;font:14px/1.45 Inter,system-ui,sans-serif;outline:none}.pad-transferred-wrap textarea:focus{border-color:#6e9cbd;box-shadow:0 0 0 2px rgba(75,145,191,.12)}
+@media(max-width:600px){.task-transfer-btn{font-size:12px;padding:9px 10px}.pad-transferred-wrap textarea{min-height:58px}}
 
 .pad-tabs{display:flex;gap:5px;padding:8px 10px 0;background:#f4f7fa;border-bottom:1px solid #dfe7ee;flex:0 0 auto}
 .pad-tab{background:transparent;color:#6b7d8e;border-radius:7px 7px 0 0;padding:9px 14px;font-size:12px;border:1px solid transparent;border-bottom:0}
@@ -281,7 +283,7 @@ button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{backgroun
 <button type="button" class="pad-tool" id="pad-eraser" title="Ластик" aria-label="Ластик"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.8 14.2 9.9-9.9a2 2 0 0 1 2.8 0l3.2 3.2a2 2 0 0 1 0 2.8l-9.9 9.9H7l-3.2-3.2a2 2 0 0 1 0-2.8Z"/><path d="m8 20 7-7"/></svg></button>
 <label class="pad-color-control" for="pad-color" title="Нажми, чтобы выбрать цвет"><span>Цвет</span><input id="pad-color" type="color" value="#245f91" aria-label="Выбрать цвет и оттенок"></label>
 <button type="button" class="pad-close" id="pad-close" title="Закрыть черновик" aria-label="Закрыть черновик">×</button></div></div>
-<div class="pad-canvas-pane" id="pad-canvas-pane"><div class="pad-drawing-options"><label for="pad-size">Толщина <output id="pad-size-value">3 px</output></label><input id="pad-size" type="range" min="1" max="40" value="3" step="1"></div><div class="pad-canvas-wrap" id="pad-canvas-wrap"><canvas class="scratchpad-canvas" id="canvas"></canvas><div class="eraser-cursor" id="eraser-cursor" aria-hidden="true"></div></div></div></div>
+<div class="pad-canvas-pane" id="pad-canvas-pane"><div class="pad-transferred-wrap"><label for="pad-transferred-task">Перенесённый пример</label><textarea id="pad-transferred-task" placeholder="Нажми «Перенести на черновик» рядом с примером. Здесь можно редактировать запись и расписывать решение."></textarea></div><div class="pad-drawing-options"><label for="pad-size">Толщина <output id="pad-size-value">3 px</output></label><input id="pad-size" type="range" min="1" max="40" value="3" step="1"></div><div class="pad-canvas-wrap" id="pad-canvas-wrap"><canvas class="scratchpad-canvas" id="canvas"></canvas><div class="eraser-cursor" id="eraser-cursor" aria-hidden="true"></div></div></div></div>
 <div class="scratchpad guide-window" id="guide-window"><div class="scratchpad-header" id="guide-header"><span>СПРАВОЧНИК</span><button type="button" class="pad-close" id="guide-close" title="Закрыть справочник" aria-label="Закрыть справочник">×</button></div>
 <section class="pad-guide-pane" id="pad-guide-pane"><div class="guide-top"><div><div class="guide-kicker">СПРАВОЧНИК ПО МАТЕМАТИКЕ</div><h2 id="guide-title">Сокращение дробей</h2></div><div class="guide-page-count" id="guide-page-count">1 / 20</div></div><div class="guide-content" id="guide-content"></div><div class="guide-controls"><button type="button" id="guide-prev" disabled>Назад</button><div class="guide-dots" id="guide-dots"></div><button type="button" id="guide-next">Далее</button></div></section></div>
 <script>
@@ -311,6 +313,21 @@ function openMaterial(which) {
 }
 function closeScratchpad(){pad.style.display='none';}
 function closeGuideWindow(){guideWindow.style.display='none';}
+function transferTaskToDraft(){
+ if(!fractionTask)return;
+ const source=document.getElementById('fraction-task');
+ const clone=source.cloneNode(true);
+ clone.querySelector('.task-note')?.remove();
+ clone.querySelector('.task-transfer-btn')?.remove();
+ clone.querySelectorAll('.fraction').forEach(el=>{const n=el.querySelector('.numerator')?.textContent||'';const d=el.querySelector('.denominator')?.textContent||'';el.replaceWith(document.createTextNode(n+'/'+d));});
+ clone.querySelectorAll('.cancel-controls,#cancel-steps').forEach(el=>el.remove());
+ const expression=(clone.innerText||clone.textContent||'').replace(/\\s+/g,' ').trim();
+ const note=fractionTask.note||'Решение примера';
+ const field=document.getElementById('pad-transferred-task');
+ field.value=note+'\\n'+expression;
+ openMaterial('draft');
+ field.focus();field.setSelectionRange(field.value.length,field.value.length);
+}
 function legacySelectOperation(type) {
 
 document.querySelectorAll('.op-btn').forEach(b => b.classList.remove('active'));
@@ -911,7 +928,7 @@ function generateExample(){
   const den=fractionLcm(a.d,b.d);fractionTask={html:'Приведи к общему знаменателю:<br>'+fractionHtml(a)+' и '+fractionHtml(b),answer:[fractionMake(a.n*(den/a.d),den),fractionMake(b.n*(den/b.d),den)],note:'Заполни обе дроби. Знаменатели должны совпадать'};
  }
  currentCorrectAnswer=fractionTask.answer.length===1?fractionTask.answer[0]:fractionTask.answer;
- document.getElementById('fraction-task').innerHTML='<div class="task-note">'+fractionTask.note+'</div>'+fractionTask.html;
+ document.getElementById('fraction-task').innerHTML='<div class="task-note">'+fractionTask.note+'</div>'+fractionTask.html+'<button type="button" class="task-transfer-btn" onclick="transferTaskToDraft()">Перенести на черновик</button>';
  if(fractionTask.multiplyData)setupMultiplyCancellation();
  buildInteractiveGrid();
 }
