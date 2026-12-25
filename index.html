@@ -249,7 +249,7 @@ button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{backgroun
 /* Movable example object on the scratchpad */
 .draft-task-sprite{position:absolute;z-index:6;display:block;width:max-content;max-width:min(94%,680px);min-width:0;padding:0;background:transparent;border:0;border-radius:0;box-shadow:none;touch-action:none;user-select:none;pointer-events:none}
 .draft-task-sprite[hidden]{display:none}
-.draft-task-sprite.unlocked{cursor:move}
+.draft-task-sprite.unlocked{cursor:move;pointer-events:auto}
 .draft-sprite-lock{position:absolute;z-index:8;top:-25px;right:-25px;width:25px;height:23px;padding:3px;background:#edf4f9;color:#315d7e;border:1px solid #c5d6e3;border-radius:5px;display:grid;place-items:center;cursor:pointer;pointer-events:auto}
 .draft-sprite-lock svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .draft-sprite-content{display:flex;align-items:center;justify-content:flex-start;gap:14px;flex-wrap:wrap;color:#23384e;font:500 38px Georgia,serif;text-align:left;min-height:0;padding:0;pointer-events:none}
@@ -357,6 +357,27 @@ function setDraftSpriteLocked(locked){
 }
 draftSpriteLock.addEventListener('click',()=>setDraftSpriteLocked(!draftSpriteLocked));
 let spriteDrag=null;
+draftSprite.addEventListener('pointerdown',e=>{
+ if(draftSpriteLocked||e.target.closest('.draft-sprite-lock'))return;
+ e.preventDefault();e.stopPropagation();
+ const r=draftSprite.getBoundingClientRect(),wrap=canvasWrap.getBoundingClientRect();
+ spriteDrag={id:e.pointerId,x:e.clientX-r.left,y:e.clientY-r.top};
+ draftSprite.setPointerCapture(e.pointerId);
+ draftSprite.style.left=Math.round(r.left-wrap.left)+'px';
+ draftSprite.style.top=Math.round(r.top-wrap.top)+'px';
+ draftSprite.style.right='auto';
+});
+draftSprite.addEventListener('pointermove',e=>{
+ if(!spriteDrag||spriteDrag.id!==e.pointerId)return;
+ e.preventDefault();
+ const wrap=canvasWrap.getBoundingClientRect();
+ const maxX=Math.max(0,wrap.width-draftSprite.offsetWidth),maxY=Math.max(0,wrap.height-draftSprite.offsetHeight);
+ draftSprite.style.left=Math.round(Math.max(0,Math.min(maxX,e.clientX-wrap.left-spriteDrag.x)))+'px';
+ draftSprite.style.top=Math.round(Math.max(0,Math.min(maxY,e.clientY-wrap.top-spriteDrag.y)))+'px';
+});
+function finishSpriteDrag(e){if(spriteDrag&&spriteDrag.id===e.pointerId)spriteDrag=null;}
+draftSprite.addEventListener('pointerup',finishSpriteDrag);
+draftSprite.addEventListener('pointercancel',finishSpriteDrag);
 function transferTaskToDraft(){
  if(!fractionTask)return;
  const source=document.getElementById('fraction-task');
