@@ -336,7 +336,8 @@ function transferTaskToDraft(){
  const html=clone.innerHTML;
  openMaterial('draft');
  requestAnimationFrame(()=>{
-  const width=Math.max(120,Math.min(canvas.width-40,source.getBoundingClientRect().width));\n  const height=Math.max(90,Math.min(190,source.getBoundingClientRect().height-42));
+  const width=Math.max(120,Math.min(canvas.width-40,source.getBoundingClientRect().width));
+  const height=Math.max(90,Math.min(190,source.getBoundingClientRect().height-42));
   const style=`.fraction-task{width:100%;min-height:0;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;color:#23384e;font:500 30px Georgia,serif;text-align:center;padding:8px 4px;box-sizing:border-box}.fraction{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.12;min-width:25px;font-family:Georgia,serif}.fraction .numerator{padding:0 5px 3px;border-bottom:1.6px solid currentColor}.fraction .denominator{padding:3px 5px 0}.multiply-work,.multiply-factors{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}.multiply-factors{font-size:30px}.cancel-part,.cancel-factor-part{position:relative;padding:1px 5px}.cancel-part.crossed:after,.cancel-factor-part.crossed:after{content:'';position:absolute;left:-2px;right:-2px;top:50%;height:2px;background:#b64b4b;transform:rotate(-24deg)}`;
   const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml"><style>'+style+'</style><div class="fraction-task">'+html+'</div></div></foreignObject></svg>';
   const image=new Image();
