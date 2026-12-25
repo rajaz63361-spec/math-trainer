@@ -245,6 +245,21 @@ button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{backgroun
 .pad-resize-handle.ne{top:0;right:0;cursor:nesw-resize}
 .pad-resize-handle.sw{bottom:0;left:0;cursor:nesw-resize}
 .pad-resize-handle.se{bottom:0;right:0;cursor:nwse-resize}
+
+/* Movable example object on the scratchpad */
+.draft-task-sprite{position:absolute;z-index:4;display:block;width:max-content;max-width:min(90%,560px);min-width:120px;padding:24px 12px 10px;background:rgba(255,255,255,.92);border:1px solid #9aafc1;border-radius:7px;box-shadow:0 2px 7px rgba(30,55,75,.16);touch-action:none;user-select:none}
+.draft-task-sprite[hidden]{display:none}
+.draft-task-sprite.unlocked{border:1px dashed #477da3;cursor:move}
+.draft-sprite-lock{position:absolute;top:3px;right:4px;width:25px;height:23px;padding:3px;background:#edf4f9;color:#315d7e;border:1px solid #c5d6e3;border-radius:5px;display:grid;place-items:center;cursor:pointer}
+.draft-sprite-lock svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.draft-task-sprite .fraction-task{width:100%;min-height:0;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;color:#23384e;font:500 30px Georgia,serif;text-align:center;padding:5px 4px;box-sizing:border-box}
+.draft-task-sprite .fraction{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.12;min-width:25px;font-family:Georgia,serif}
+.draft-task-sprite .fraction .numerator{padding:0 5px 3px;border-bottom:1.6px solid currentColor}
+.draft-task-sprite .fraction .denominator{padding:3px 5px 0}
+.draft-task-sprite .multiply-work,.draft-task-sprite .multiply-factors{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.draft-task-sprite .multiply-factors{font-size:30px}
+.draft-task-sprite .cancel-part,.draft-task-sprite .cancel-factor-part{position:relative;padding:1px 5px}
+.draft-task-sprite .cancel-part.crossed:after,.draft-task-sprite .cancel-factor-part.crossed:after{content:'';position:absolute;left:-2px;right:-2px;top:50%;height:2px;background:#b64b4b;transform:rotate(-24deg)}
 </style>
 </head>
 <body>
@@ -294,7 +309,7 @@ button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{backgroun
 <button type="button" class="pad-tool" id="pad-eraser" title="Ластик" aria-label="Ластик"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.8 14.2 9.9-9.9a2 2 0 0 1 2.8 0l3.2 3.2a2 2 0 0 1 0 2.8l-9.9 9.9H7l-3.2-3.2a2 2 0 0 1 0-2.8Z"/><path d="m8 20 7-7"/></svg></button>
 <label class="pad-color-control" for="pad-color" title="Нажми, чтобы выбрать цвет"><span>Цвет</span><input id="pad-color" type="color" value="#245f91" aria-label="Выбрать цвет и оттенок"></label>
 <button type="button" class="pad-close" id="pad-close" title="Закрыть черновик" aria-label="Закрыть черновик">×</button></div></div>
-<i class="pad-resize-handle n" data-direction="n"></i><i class="pad-resize-handle s" data-direction="s"></i><i class="pad-resize-handle e" data-direction="e"></i><i class="pad-resize-handle w" data-direction="w"></i><i class="pad-resize-handle nw" data-direction="nw"></i><i class="pad-resize-handle ne" data-direction="ne"></i><i class="pad-resize-handle sw" data-direction="sw"></i><i class="pad-resize-handle se" data-direction="se"></i><div class="pad-canvas-pane" id="pad-canvas-pane"><div class="pad-drawing-options"><label for="pad-size">Толщина <output id="pad-size-value">3 px</output></label><input id="pad-size" type="range" min="1" max="40" value="3" step="1"></div><div class="pad-canvas-wrap" id="pad-canvas-wrap"><canvas class="scratchpad-canvas" id="canvas"></canvas><div class="eraser-cursor" id="eraser-cursor" aria-hidden="true"></div></div></div></div>
+<i class="pad-resize-handle n" data-direction="n"></i><i class="pad-resize-handle s" data-direction="s"></i><i class="pad-resize-handle e" data-direction="e"></i><i class="pad-resize-handle w" data-direction="w"></i><i class="pad-resize-handle nw" data-direction="nw"></i><i class="pad-resize-handle ne" data-direction="ne"></i><i class="pad-resize-handle sw" data-direction="sw"></i><i class="pad-resize-handle se" data-direction="se"></i><div class="pad-canvas-pane" id="pad-canvas-pane"><div class="pad-drawing-options"><label for="pad-size">Толщина <output id="pad-size-value">3 px</output></label><input id="pad-size" type="range" min="1" max="40" value="3" step="1"></div><div class="pad-canvas-wrap" id="pad-canvas-wrap"><canvas class="scratchpad-canvas" id="canvas"></canvas><div class="draft-task-sprite" id="draft-task-sprite" hidden><button type="button" class="draft-sprite-lock" id="draft-sprite-lock" aria-label="Закрепить пример" title="Закрепить пример"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg></button><div class="draft-sprite-content" id="draft-sprite-content"></div></div><div class="eraser-cursor" id="eraser-cursor" aria-hidden="true"></div></div></div></div>
 <div class="scratchpad guide-window" id="guide-window"><div class="scratchpad-header" id="guide-header"><span>СПРАВОЧНИК</span><button type="button" class="pad-close" id="guide-close" title="Закрыть справочник" aria-label="Закрыть справочник">×</button></div>
 <i class="pad-resize-handle n" data-direction="n"></i><i class="pad-resize-handle s" data-direction="s"></i><i class="pad-resize-handle e" data-direction="e"></i><i class="pad-resize-handle w" data-direction="w"></i><i class="pad-resize-handle nw" data-direction="nw"></i><i class="pad-resize-handle ne" data-direction="ne"></i><i class="pad-resize-handle sw" data-direction="sw"></i><i class="pad-resize-handle se" data-direction="se"></i><section class="pad-guide-pane" id="pad-guide-pane"><div class="guide-top"><div><div class="guide-kicker">СПРАВОЧНИК ПО МАТЕМАТИКЕ</div><h2 id="guide-title">Сокращение дробей</h2></div><div class="guide-page-count" id="guide-page-count">1 / 20</div></div><div class="guide-content" id="guide-content"></div><div class="guide-controls"><button type="button" id="guide-prev" disabled>Назад</button><div class="guide-dots" id="guide-dots"></div><button type="button" id="guide-next">Далее</button></div></section></div>
 <script>
@@ -325,6 +340,41 @@ function openMaterial(which) {
 function closeScratchpad(){pad.style.display='none';}
 function closeGuideWindow(){guideWindow.style.display='none';}
 let draftTextY=28;
+const draftSprite=document.getElementById('draft-task-sprite');
+const draftSpriteContent=document.getElementById('draft-sprite-content');
+const draftSpriteLock=document.getElementById('draft-sprite-lock');
+let draftSpriteLocked=true;
+function setDraftSpriteLocked(locked){
+ draftSpriteLocked=locked;
+ draftSprite.classList.toggle('locked',locked);
+ draftSprite.classList.toggle('unlocked',!locked);
+ draftSpriteLock.setAttribute('aria-label',locked?'Разблокировать пример':'Закрепить пример');
+ draftSpriteLock.title=locked?'Разблокировать пример':'Закрепить пример';
+ draftSpriteLock.innerHTML=locked
+  ?'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg>'
+  :'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 7-2"></path></svg>';
+}
+draftSpriteLock.addEventListener('click',()=>setDraftSpriteLocked(!draftSpriteLocked));
+let spriteDrag=null;
+draftSprite.addEventListener('pointerdown',e=>{
+ if(draftSpriteLocked||e.target.closest('.draft-sprite-lock'))return;
+ e.preventDefault();e.stopPropagation();
+ const r=draftSprite.getBoundingClientRect(),wrap=canvasWrap.getBoundingClientRect();
+ spriteDrag={id:e.pointerId,x:e.clientX-r.left,y:e.clientY-r.top};
+ draftSprite.setPointerCapture(e.pointerId);
+ draftSprite.style.left=(r.left-wrap.left)+'px';draftSprite.style.top=(r.top-wrap.top)+'px';
+ draftSprite.style.right='auto';
+});
+draftSprite.addEventListener('pointermove',e=>{
+ if(!spriteDrag||spriteDrag.id!==e.pointerId)return;
+ const wrap=canvasWrap.getBoundingClientRect();
+ const maxX=Math.max(0,wrap.width-draftSprite.offsetWidth),maxY=Math.max(0,wrap.height-draftSprite.offsetHeight);
+ draftSprite.style.left=Math.round(Math.max(0,Math.min(maxX,e.clientX-wrap.left-spriteDrag.x)))+'px';
+ draftSprite.style.top=Math.round(Math.max(0,Math.min(maxY,e.clientY-wrap.top-spriteDrag.y)))+'px';
+});
+const stopSpriteDrag=e=>{if(spriteDrag&&spriteDrag.id===e.pointerId)spriteDrag=null;};
+draftSprite.addEventListener('pointerup',stopSpriteDrag);
+draftSprite.addEventListener('pointercancel',stopSpriteDrag);
 function transferTaskToDraft(){
  if(!fractionTask)return;
  const source=document.getElementById('fraction-task');
@@ -333,23 +383,12 @@ function transferTaskToDraft(){
  clone.querySelector('.task-transfer-btn')?.remove();
  clone.querySelectorAll('button').forEach(el=>{const span=document.createElement('span');span.className=el.className;span.innerHTML=el.innerHTML;el.replaceWith(span);});
  clone.querySelectorAll('.cancel-controls,#cancel-steps').forEach(el=>el.remove());
- const html=clone.innerHTML;
+ draftSpriteContent.innerHTML=clone.innerHTML;
+ draftSprite.hidden=false;
+ draftSprite.style.left='16px';draftSprite.style.top=Math.max(12,Math.min(90,canvasWrap.clientHeight/4))+'px';draftSprite.style.right='auto';
+ setDraftSpriteLocked(true);
  openMaterial('draft');
- requestAnimationFrame(()=>{
-  const width=Math.max(120,Math.min(canvas.width-40,source.getBoundingClientRect().width));
-  const height=Math.max(90,Math.min(190,source.getBoundingClientRect().height-42));
-  const style=`.fraction-task{width:100%;min-height:0;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;color:#23384e;font:500 30px Georgia,serif;text-align:center;padding:8px 4px;box-sizing:border-box}.fraction{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.12;min-width:25px;font-family:Georgia,serif}.fraction .numerator{padding:0 5px 3px;border-bottom:1.6px solid currentColor}.fraction .denominator{padding:3px 5px 0}.multiply-work,.multiply-factors{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}.multiply-factors{font-size:30px}.cancel-part,.cancel-factor-part{position:relative;padding:1px 5px}.cancel-part.crossed:after,.cancel-factor-part.crossed:after{content:'';position:absolute;left:-2px;right:-2px;top:50%;height:2px;background:#b64b4b;transform:rotate(-24deg)}`;
-  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml"><style>'+style+'</style><div class="fraction-task">'+html+'</div></div></foreignObject></svg>';
-  const image=new Image();
-  image.onload=()=>{
-   const drawWidth=Math.min(width,canvas.width-32),drawHeight=Math.min(image.height,canvas.height-20);
-   if(draftTextY+drawHeight>canvas.height)draftTextY=20;
-   ctx.save();ctx.globalCompositeOperation='source-over';ctx.drawImage(image,16,draftTextY,drawWidth,drawHeight);ctx.restore();
-   draftTextY+=drawHeight+24;
-  };
-  image.onerror=()=>{const fallback=source.innerText.replace(/Перенести на черновик/g,'').trim();ctx.save();ctx.font='24px Georgia';ctx.fillStyle='#24364b';ctx.fillText(fallback,20,draftTextY);ctx.restore();draftTextY+=38;};
-  image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
- });
+ requestAnimationFrame(resizeCanvas);
 }
 function legacySelectOperation(type) {
 
