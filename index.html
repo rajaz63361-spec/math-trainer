@@ -778,7 +778,7 @@ let activeDragPointer = null;
 let dragOffsetX = 0;
 let dragOffsetY = 0;
 padHeader.addEventListener('pointerdown', function(e) {
-if (e.target.tagName === 'BUTTON') return;
+if (e.target.closest('button, select')) return;
 activeDragPointer = e.pointerId;
 padHeader.setPointerCapture(e.pointerId);
 const rect = pad.getBoundingClientRect();
