@@ -199,6 +199,9 @@ button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{backgroun
 .pad-tab.active{background:#fff;color:#2d5e80;border-color:#d8e2eb;font-weight:750}
 .pad-canvas-pane{display:flex;flex:1;min-height:0;overflow:hidden}
 .scratchpad-canvas{min-height:0;flex:1}
+.pad-canvas-wrap{position:relative;flex:1;min-height:0;overflow:hidden;cursor:none}
+.pad-canvas-wrap .scratchpad-canvas{position:absolute;inset:0}
+.eraser-cursor{display:none;position:absolute;z-index:5;pointer-events:none;border:1.5px solid #111;border-radius:50%;box-sizing:border-box;transform:translateZ(0)}
 .pad-guide-pane{flex:1;min-height:0;overflow:auto;background:#fff;padding:18px 20px 14px;display:flex;flex-direction:column;gap:12px}
 .pad-guide-pane[hidden]{display:none}
 .guide-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;border-bottom:1px solid #e8edf2;padding-bottom:12px}
@@ -278,7 +281,7 @@ button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{backgroun
 <button type="button" class="pad-tool" id="pad-eraser" title="Ластик" aria-label="Ластик"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.8 14.2 9.9-9.9a2 2 0 0 1 2.8 0l3.2 3.2a2 2 0 0 1 0 2.8l-9.9 9.9H7l-3.2-3.2a2 2 0 0 1 0-2.8Z"/><path d="m8 20 7-7"/></svg></button>
 <label class="pad-color-control" for="pad-color" title="Нажми, чтобы выбрать цвет"><span>Цвет</span><input id="pad-color" type="color" value="#245f91" aria-label="Выбрать цвет и оттенок"></label>
 <button type="button" class="pad-close" id="pad-close" title="Закрыть черновик" aria-label="Закрыть черновик">×</button></div></div>
-<div class="pad-canvas-pane" id="pad-canvas-pane"><div class="pad-drawing-options"><label for="pad-size">Толщина <output id="pad-size-value">3 px</output></label><input id="pad-size" type="range" min="1" max="40" value="3" step="1"></div><canvas class="scratchpad-canvas" id="canvas"></canvas></div></div>
+<div class="pad-canvas-pane" id="pad-canvas-pane"><div class="pad-drawing-options"><label for="pad-size">Толщина <output id="pad-size-value">3 px</output></label><input id="pad-size" type="range" min="1" max="40" value="3" step="1"></div><div class="pad-canvas-wrap" id="pad-canvas-wrap"><canvas class="scratchpad-canvas" id="canvas"></canvas><div class="eraser-cursor" id="eraser-cursor" aria-hidden="true"></div></div></div></div>
 <div class="scratchpad guide-window" id="guide-window"><div class="scratchpad-header" id="guide-header"><span>СПРАВОЧНИК</span><button type="button" class="pad-close" id="guide-close" title="Закрыть справочник" aria-label="Закрыть справочник">×</button></div>
 <section class="pad-guide-pane" id="pad-guide-pane"><div class="guide-top"><div><div class="guide-kicker">СПРАВОЧНИК ПО МАТЕМАТИКЕ</div><h2 id="guide-title">Сокращение дробей</h2></div><div class="guide-page-count" id="guide-page-count">1 / 20</div></div><div class="guide-content" id="guide-content"></div><div class="guide-controls"><button type="button" id="guide-prev" disabled>Назад</button><div class="guide-dots" id="guide-dots"></div><button type="button" id="guide-next">Далее</button></div></section></div>
 <script>
@@ -768,7 +771,8 @@ function setDrawTool(tool) {
  drawTool = tool;
  penButton.classList.toggle('active', tool === 'pen');
  eraserButton.classList.toggle('active', tool === 'eraser');
- canvas.style.cursor = tool === 'eraser' ? 'cell' : 'crosshair';
+ canvas.style.cursor = 'none';
+ eraserCursor.style.display='none';
  updateDrawSize();
 }
 sizeSlider.addEventListener('input',()=>{const value=Number(sizeSlider.value);if(drawTool==='eraser')eraserWidth=value;else penWidth=value;updateDrawSize();});
@@ -785,11 +789,23 @@ canvas.addEventListener('pointerdown', function(e) {
  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
  ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 0.1, y + 0.1); ctx.stroke();
 });
+const eraserCursor = document.getElementById('eraser-cursor');
+const canvasWrap = document.getElementById('pad-canvas-wrap');
+function updateEraserCursor(e) {
+ if (drawTool !== 'eraser') { eraserCursor.style.display='none'; return; }
+ const wrapRect=canvasWrap.getBoundingClientRect(), diameter=eraserWidth;
+ eraserCursor.style.width=diameter+'px'; eraserCursor.style.height=diameter+'px';
+ eraserCursor.style.left=(e.clientX-wrapRect.left-diameter/2)+'px';
+ eraserCursor.style.top=(e.clientY-wrapRect.top-diameter/2)+'px';
+ eraserCursor.style.display='block';
+}
 canvas.addEventListener('pointermove', function(e) {
-if (e.pointerId !== activeDrawPointer) return;
-const rect = canvas.getBoundingClientRect();
-ctx.lineTo(e.clientX - rect.left, e.clientY - rect.top); ctx.stroke();
+ updateEraserCursor(e);
+ if (e.pointerId !== activeDrawPointer) return;
+ const rect = canvas.getBoundingClientRect();
+ ctx.lineTo(e.clientX - rect.left, e.clientY - rect.top); ctx.stroke();
 });
+canvas.addEventListener('pointerleave',()=>{eraserCursor.style.display='none';});
 function endDrawPointer(e) { if (e.pointerId === activeDrawPointer) { activeDrawPointer = null; ctx.beginPath(); } }
 canvas.addEventListener('pointerup', endDrawPointer);
 canvas.addEventListener('pointercancel', endDrawPointer);
