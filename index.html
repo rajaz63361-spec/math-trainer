@@ -157,18 +157,24 @@ button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{backgroun
 .scratchpad{position:fixed;top:76px;right:24px;width:min(560px,calc(100vw - 32px));height:min(620px,calc(100vh - 100px));min-width:280px;min-height:260px;max-width:calc(100vw - 12px);max-height:calc(100vh - 12px);resize:both;overflow:hidden;box-sizing:border-box;touch-action:auto}
 
 .pad-canvas-pane[hidden],.pad-guide-pane[hidden]{display:none!important}
-.pad-canvas-pane{flex:1;min-height:0;overflow:hidden}
+.guide-window{top:105px;right:48px;width:min(560px,calc(100vw - 32px));height:min(620px,calc(100vh - 120px))}
+.guide-window .pad-guide-pane{display:flex;flex-direction:column}
+.pad-color-control{display:flex;align-items:center;gap:5px;padding:3px 6px;border:1px solid #d5e0e8;border-radius:6px;background:#fff;color:#405b72;font-size:11px;font-weight:650;cursor:pointer;white-space:nowrap}
+#pad-color{display:block;width:30px;min-width:30px;height:24px;max-width:none;padding:1px;border:0;background:transparent;cursor:pointer}
+#pad-color::-webkit-color-swatch{border:1px solid #9aabba;border-radius:4px}
+#pad-color::-moz-color-swatch{border:1px solid #9aabba;border-radius:4px}
+.pad-canvas-pane{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column}
 .pad-guide-pane{flex:1;min-height:0;overflow:auto}
 .scratchpad-header{cursor:grab}
 .scratchpad-header:active{cursor:grabbing}
 .scratchpad-canvas{width:100%;height:100%;touch-action:none}
-@media(max-width:600px){.scratchpad{top:56px;right:6px;width:calc(100vw - 12px);height:72vh;min-width:260px;min-height:240px;max-width:calc(100vw - 12px);max-height:calc(100vh - 12px);resize:both}}
+@media(max-width:600px){.scratchpad{top:56px;right:6px;width:calc(100vw - 12px);height:72vh;min-width:260px;min-height:240px;max-width:calc(100vw - 12px);max-height:calc(100vh - 12px);resize:both}.guide-window{top:64px;right:10px}}
 .scratchpad-header{flex:0 0 auto}
 .scratchpad-tools{display:flex;align-items:center;gap:5px;margin-left:auto}
 .pad-tool,.pad-close{width:30px;height:28px;padding:4px!important;display:grid;place-items:center;border:1px solid #d5e0e8!important;border-radius:6px!important;background:#f5f8fa!important;color:#405b72!important}
 .pad-tool svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .pad-tool.active{background:#dcebf5!important;border-color:#83a9c5!important;color:#245f91!important}
-#pad-color{height:28px;max-width:92px;padding:3px 5px;border:1px solid #d5e0e8;border-radius:6px;background:#fff;color:#405b72;font-size:11px}
+#pad-color{display:block;width:30px;min-width:30px;height:24px;max-width:none;padding:1px;border:0;background:transparent;cursor:pointer}
 .pad-close{font:22px/1 Arial,sans-serif!important;background:#f8eeee!important;border-color:#ead1d1!important;color:#a33d3d!important}
 .pad-close:hover{background:#e8caca!important}
 @media(max-width:380px){.scratchpad-tools{gap:3px}.pad-tool,.pad-close{width:27px}#pad-color{max-width:76px}}
@@ -267,26 +273,14 @@ button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{backgroun
 </div>
 </div>
 <div class="scratchpad" id="pad">
-<div class="scratchpad-header" id="pad-header">
-<span>ДОП. МАТЕРИАЛЫ</span>
-<div class="scratchpad-tools" aria-label="Инструменты черновика">
+<div class="scratchpad-header" id="pad-header"><span>ЧЕРНОВИК</span><div class="scratchpad-tools" aria-label="Инструменты черновика">
 <button type="button" class="pad-tool active" id="pad-pen" title="Ручка" aria-label="Ручка"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 4.2-1 10.9-10.9a2.1 2.1 0 0 0-3-3L5.2 16 4 20Z"/><path d="m14.8 6.2 3 3"/></svg></button>
 <button type="button" class="pad-tool" id="pad-eraser" title="Ластик" aria-label="Ластик"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.8 14.2 9.9-9.9a2 2 0 0 1 2.8 0l3.2 3.2a2 2 0 0 1 0 2.8l-9.9 9.9H7l-3.2-3.2a2 2 0 0 1 0-2.8Z"/><path d="m8 20 7-7"/></svg></button>
-<input id="pad-color" type="color" value="#245f91" aria-label="Цвет и оттенок ручки" title="Выбрать цвет и оттенок">
-<button type="button" class="pad-close" id="pad-close" title="Закрыть" aria-label="Закрыть">×</button>
-</div>
-</div>
-<div class="pad-tabs" role="tablist" aria-label="Инструменты">
-<button type="button" class="pad-tab active" id="pad-tab-draft" role="tab" aria-selected="true">Черновик</button>
-<button type="button" class="pad-tab" id="pad-tab-guide" role="tab" aria-selected="false">Справочник</button>
-</div>
-<div class="pad-canvas-pane" id="pad-canvas-pane"><div class="pad-drawing-options"><label for="pad-size">Толщина <output id="pad-size-value">3 px</output></label><input id="pad-size" type="range" min="1" max="40" value="3" step="1"></div><canvas class="scratchpad-canvas" id="canvas"></canvas></div>
-<section class="pad-guide-pane" id="pad-guide-pane" hidden>
-<div class="guide-top"><div><div class="guide-kicker">СПРАВОЧНИК ПО МАТЕМАТИКЕ</div><h2 id="guide-title">Сокращение дробей</h2></div><div class="guide-page-count" id="guide-page-count">1 / 20</div></div>
-<div class="guide-content" id="guide-content"></div>
-<div class="guide-controls"><button type="button" id="guide-prev" disabled>Назад</button><div class="guide-dots" id="guide-dots"></div><button type="button" id="guide-next">Далее</button></div>
-</section>
-</div>
+<label class="pad-color-control" for="pad-color" title="Нажми, чтобы выбрать цвет"><span>Цвет</span><input id="pad-color" type="color" value="#245f91" aria-label="Выбрать цвет и оттенок"></label>
+<button type="button" class="pad-close" id="pad-close" title="Закрыть черновик" aria-label="Закрыть черновик">×</button></div></div>
+<div class="pad-canvas-pane" id="pad-canvas-pane"><div class="pad-drawing-options"><label for="pad-size">Толщина <output id="pad-size-value">3 px</output></label><input id="pad-size" type="range" min="1" max="40" value="3" step="1"></div><canvas class="scratchpad-canvas" id="canvas"></canvas></div></div>
+<div class="scratchpad guide-window" id="guide-window"><div class="scratchpad-header" id="guide-header"><span>СПРАВОЧНИК</span><button type="button" class="pad-close" id="guide-close" title="Закрыть справочник" aria-label="Закрыть справочник">×</button></div>
+<section class="pad-guide-pane" id="pad-guide-pane"><div class="guide-top"><div><div class="guide-kicker">СПРАВОЧНИК ПО МАТЕМАТИКЕ</div><h2 id="guide-title">Сокращение дробей</h2></div><div class="guide-page-count" id="guide-page-count">1 / 20</div></div><div class="guide-content" id="guide-content"></div><div class="guide-controls"><button type="button" id="guide-prev" disabled>Назад</button><div class="guide-dots" id="guide-dots"></div><button type="button" id="guide-next">Далее</button></div></section></div>
 <script>
 // ============ Основное приложение ============
 let currentOperation = '';
@@ -307,15 +301,13 @@ pow: 'Степени (aⁿ)',
 };
 function toggleScratchpad() { openMaterial('draft'); }
 function openMaterial(which) {
- pad.style.display='flex';
- setPadTab(which);
+ const target=which==='guide'?guideWindow:pad;
+ target.style.display='flex';
  const menu=document.querySelector('.materials-menu');if(menu)menu.open=false;
- requestAnimationFrame(resizeCanvas);
+ if(which==='draft')requestAnimationFrame(resizeCanvas);
 }
-function closeScratchpad() {
-pad.style.display = 'none';
-const menu=document.querySelector('.materials-menu');if(menu)menu.open=false;
-}
+function closeScratchpad(){pad.style.display='none';}
+function closeGuideWindow(){guideWindow.style.display='none';}
 function legacySelectOperation(type) {
 
 document.querySelectorAll('.op-btn').forEach(b => b.classList.remove('active'));
@@ -738,6 +730,8 @@ const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
 const pad = document.getElementById('pad');
 const padHeader = document.getElementById('pad-header');
+const guideWindow = document.getElementById('guide-window');
+const guideHeader = document.getElementById('guide-header');
 
 let activeDrawPointer = null;
 function legacyResizeCanvas() {
@@ -781,6 +775,7 @@ sizeSlider.addEventListener('input',()=>{const value=Number(sizeSlider.value);if
 penButton.addEventListener('click', () => setDrawTool('pen'));
 eraserButton.addEventListener('click', () => setDrawTool('eraser'));
 document.getElementById('pad-close').addEventListener('click', closeScratchpad);
+document.getElementById('guide-close').addEventListener('click', closeGuideWindow);
 canvas.addEventListener('pointerdown', function(e) {
  if (activeDrawPointer !== null) return;
  activeDrawPointer = e.pointerId; canvas.setPointerCapture(e.pointerId);
@@ -798,59 +793,28 @@ ctx.lineTo(e.clientX - rect.left, e.clientY - rect.top); ctx.stroke();
 function endDrawPointer(e) { if (e.pointerId === activeDrawPointer) { activeDrawPointer = null; ctx.beginPath(); } }
 canvas.addEventListener('pointerup', endDrawPointer);
 canvas.addEventListener('pointercancel', endDrawPointer);
-let activeDragPointer = null;
-let dragOffsetX = 0;
-let dragOffsetY = 0;
-padHeader.addEventListener('pointerdown', function(e) {
-if (e.target.closest('button, select')) return;
-activeDragPointer = e.pointerId;
-padHeader.setPointerCapture(e.pointerId);
-const rect = pad.getBoundingClientRect();
-dragOffsetX = e.clientX - rect.left;
-dragOffsetY = e.clientY - rect.top;
-pad.style.bottom = 'auto';
-pad.style.right = 'auto';
-pad.style.left = rect.left + 'px';
-pad.style.top = rect.top + 'px';
-});
-padHeader.addEventListener('pointermove', function(e) {
-if (e.pointerId !== activeDragPointer) return;
-const newLeft = Math.max(0, Math.min(window.innerWidth - pad.offsetWidth, e.clientX - dragOffsetX));
-const newTop = Math.max(0, Math.min(window.innerHeight - pad.offsetHeight, e.clientY - dragOffsetY));
-pad.style.left = newLeft + 'px';
-pad.style.top = newTop + 'px';
-});
-function endDragPointer(e) {
-if (e.pointerId === activeDragPointer) {
-activeDragPointer = null;
+let activeDragPointer=null,dragOffsetX=0,dragOffsetY=0,activeDragWindow=null;
+function attachWindowDrag(win,header){
+ header.addEventListener('pointerdown',e=>{
+  if(e.target.closest('button,input,label,select'))return;
+  activeDragPointer=e.pointerId;activeDragWindow=win;header.setPointerCapture(e.pointerId);
+  const r=win.getBoundingClientRect();dragOffsetX=e.clientX-r.left;dragOffsetY=e.clientY-r.top;
+  win.style.bottom='auto';win.style.right='auto';win.style.left=r.left+'px';win.style.top=r.top+'px';
+ });
+ header.addEventListener('pointermove',e=>{
+  if(e.pointerId!==activeDragPointer||activeDragWindow!==win)return;
+  win.style.left=Math.max(0,Math.min(innerWidth-win.offsetWidth,e.clientX-dragOffsetX))+'px';
+  win.style.top=Math.max(0,Math.min(innerHeight-win.offsetHeight,e.clientY-dragOffsetY))+'px';
+ });
+ const end=e=>{if(e.pointerId===activeDragPointer){activeDragPointer=null;activeDragWindow=null;}};
+ header.addEventListener('pointerup',end);header.addEventListener('pointercancel',end);
 }
-}
-padHeader.addEventListener('pointerup', endDragPointer);
-padHeader.addEventListener('pointercancel', endDragPointer);
-
-// Улучшение 3: Коррекция позиции черновика при ресайзе окна
-window.addEventListener('resize', () => {
-    if (pad.style.display === 'flex') {
-        const rect = pad.getBoundingClientRect();
-        let newLeft = rect.left;
-        let newTop = rect.top;
-        
-        // Если черновик ушел за правый край
-        if (newLeft + pad.offsetWidth > window.innerWidth) {
-            newLeft = window.innerWidth - pad.offsetWidth - 10;
-        }
-        // Если черновик ушел за нижний край
-        if (newTop + pad.offsetHeight > window.innerHeight) {
-            newTop = window.innerHeight - pad.offsetHeight - 10;
-        }
-        // Не даем уйти за левый/верхний край
-        newLeft = Math.max(0, newLeft);
-        newTop = Math.max(0, newTop);
-        
-        pad.style.left = `${newLeft}px`;
-        pad.style.top = `${newTop}px`;
-    }
-});
+attachWindowDrag(pad,padHeader);attachWindowDrag(guideWindow,guideHeader);
+window.addEventListener('resize',()=>[pad,guideWindow].forEach(win=>{
+ if(win.style.display!=='flex')return;const r=win.getBoundingClientRect();
+ win.style.left=Math.max(0,Math.min(innerWidth-win.offsetWidth,r.left))+'px';
+ win.style.top=Math.max(0,Math.min(innerHeight-win.offsetHeight,r.top))+'px';
+}));
 
 /* ===== Тренажёр дробей: два учебных режима ===== */
 let fractionMode='calc',fractionTopic='addsub',fractionTask=null,fractionExpected=[];
@@ -1046,25 +1010,13 @@ function renderGuide(){
  document.getElementById('guide-dots').innerHTML=guidePages.map((_,i)=>'<button type="button" class="guide-dot '+(i===guideIndex?'active':'')+'" aria-label="Страница '+(i+1)+'" data-page="'+i+'"></button>').join('');
  document.querySelectorAll('.guide-dot').forEach(b=>b.addEventListener('click',()=>{guideIndex=Number(b.dataset.page);renderGuide();}));
 }
-function setPadTab(which){
- const draft=which==='draft';
- pad.classList.toggle('guide-active',!draft);
- document.getElementById('pad-canvas-pane').hidden=!draft;
- document.getElementById('pad-guide-pane').hidden=draft;
- document.getElementById('pad-tab-draft').classList.toggle('active',draft);
- document.getElementById('pad-tab-guide').classList.toggle('active',!draft);
- document.getElementById('pad-tab-draft').setAttribute('aria-selected',String(draft));
- document.getElementById('pad-tab-guide').setAttribute('aria-selected',String(!draft));
- if(draft)requestAnimationFrame(resizeCanvas);
-}
-document.getElementById('pad-tab-draft').addEventListener('click',()=>setPadTab('draft'));
-document.getElementById('pad-tab-guide').addEventListener('click',()=>setPadTab('guide'));
+
 document.getElementById('guide-prev').addEventListener('click',()=>{if(guideIndex>0){guideIndex--;renderGuide();}});
 document.getElementById('guide-next').addEventListener('click',()=>{if(guideIndex<guidePages.length-1){guideIndex++;renderGuide();}});
 renderGuide();
 function initFractionTrainer(){fractionSetTopicOptions();generateExample();}
-const guideResizeObserver=new ResizeObserver(()=>{if(document.getElementById('pad').style.display==='flex'&&!document.getElementById('pad-canvas-pane').hidden)requestAnimationFrame(resizeCanvas);});
-guideResizeObserver.observe(document.getElementById('pad'));
+const guideResizeObserver=new ResizeObserver(()=>{if(pad.style.display==='flex')requestAnimationFrame(resizeCanvas);});
+guideResizeObserver.observe(pad);
 /* Подгоняем холст под реальный размер изменяемого окна */
 function resizeCanvas(){
  if(pad.style.display!=='flex'||document.getElementById('pad-canvas-pane').hidden)return;
