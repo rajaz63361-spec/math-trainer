@@ -247,12 +247,12 @@ button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{backgroun
 .pad-resize-handle.se{bottom:0;right:0;cursor:nwse-resize}
 
 /* Movable example object on the scratchpad */
-.draft-task-sprite{position:absolute;z-index:4;display:block;width:max-content;max-width:min(90%,560px);min-width:120px;padding:24px 12px 10px;background:rgba(255,255,255,.92);border:1px solid #9aafc1;border-radius:7px;box-shadow:0 2px 7px rgba(30,55,75,.16);touch-action:none;user-select:none}
+.draft-task-sprite{position:absolute;z-index:4;display:block;width:max-content;max-width:min(94%,680px);min-width:0;padding:0;background:transparent;border:0;border-radius:0;box-shadow:none;touch-action:none;user-select:none;pointer-events:none}
 .draft-task-sprite[hidden]{display:none}
-.draft-task-sprite.unlocked{border:1px dashed #477da3;cursor:move}
-.draft-sprite-lock{position:absolute;top:3px;right:4px;width:25px;height:23px;padding:3px;background:#edf4f9;color:#315d7e;border:1px solid #c5d6e3;border-radius:5px;display:grid;place-items:center;cursor:pointer}
+.draft-task-sprite.unlocked{cursor:move}
+.draft-sprite-lock{position:absolute;z-index:8;top:-25px;right:-25px;width:25px;height:23px;padding:3px;background:#edf4f9;color:#315d7e;border:1px solid #c5d6e3;border-radius:5px;display:grid;place-items:center;cursor:pointer;pointer-events:auto}
 .draft-sprite-lock svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.draft-task-sprite .fraction-task{width:100%;min-height:0;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;color:#23384e;font:500 30px Georgia,serif;text-align:center;padding:5px 4px;box-sizing:border-box}
+.draft-task-sprite .fraction-task{width:100%;min-height:0;display:flex;align-items:center;justify-content:flex-start;gap:14px;flex-wrap:wrap;color:#23384e;font:500 38px Georgia,serif;text-align:left;padding:0;box-sizing:border-box;pointer-events:none}
 .draft-task-sprite .fraction{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.12;min-width:25px;font-family:Georgia,serif}
 .draft-task-sprite .fraction .numerator{padding:0 5px 3px;border-bottom:1.6px solid currentColor}
 .draft-task-sprite .fraction .denominator{padding:3px 5px 0}
@@ -356,25 +356,6 @@ function setDraftSpriteLocked(locked){
 }
 draftSpriteLock.addEventListener('click',()=>setDraftSpriteLocked(!draftSpriteLocked));
 let spriteDrag=null;
-draftSprite.addEventListener('pointerdown',e=>{
- if(draftSpriteLocked||e.target.closest('.draft-sprite-lock'))return;
- e.preventDefault();e.stopPropagation();
- const r=draftSprite.getBoundingClientRect(),wrap=canvasWrap.getBoundingClientRect();
- spriteDrag={id:e.pointerId,x:e.clientX-r.left,y:e.clientY-r.top};
- draftSprite.setPointerCapture(e.pointerId);
- draftSprite.style.left=(r.left-wrap.left)+'px';draftSprite.style.top=(r.top-wrap.top)+'px';
- draftSprite.style.right='auto';
-});
-draftSprite.addEventListener('pointermove',e=>{
- if(!spriteDrag||spriteDrag.id!==e.pointerId)return;
- const wrap=canvasWrap.getBoundingClientRect();
- const maxX=Math.max(0,wrap.width-draftSprite.offsetWidth),maxY=Math.max(0,wrap.height-draftSprite.offsetHeight);
- draftSprite.style.left=Math.round(Math.max(0,Math.min(maxX,e.clientX-wrap.left-spriteDrag.x)))+'px';
- draftSprite.style.top=Math.round(Math.max(0,Math.min(maxY,e.clientY-wrap.top-spriteDrag.y)))+'px';
-});
-const stopSpriteDrag=e=>{if(spriteDrag&&spriteDrag.id===e.pointerId)spriteDrag=null;};
-draftSprite.addEventListener('pointerup',stopSpriteDrag);
-draftSprite.addEventListener('pointercancel',stopSpriteDrag);
 function transferTaskToDraft(){
  if(!fractionTask)return;
  const source=document.getElementById('fraction-task');
@@ -861,6 +842,17 @@ document.getElementById('pad-close').addEventListener('click', closeScratchpad);
 document.getElementById('guide-close').addEventListener('click', closeGuideWindow);
 canvas.addEventListener('pointerdown', function(e) {
  if (activeDrawPointer !== null) return;
+ const spriteRect=draftSprite.getBoundingClientRect();
+ const onSprite=!draftSprite.hidden&&e.clientX>=spriteRect.left&&e.clientX<=spriteRect.right&&e.clientY>=spriteRect.top&&e.clientY<=spriteRect.bottom;
+ if(!draftSpriteLocked&&onSprite){
+  spriteDrag={id:e.pointerId,x:e.clientX-spriteRect.left,y:e.clientY-spriteRect.top};
+  canvas.setPointerCapture(e.pointerId);
+  const wrap=canvasWrap.getBoundingClientRect();
+  draftSprite.style.left=(spriteRect.left-wrap.left)+'px';
+  draftSprite.style.top=(spriteRect.top-wrap.top)+'px';
+  draftSprite.style.right='auto';
+  return;
+ }
  activeDrawPointer = e.pointerId; canvas.setPointerCapture(e.pointerId);
  const rect = canvas.getBoundingClientRect(), x = e.clientX - rect.left, y = e.clientY - rect.top;
  ctx.globalCompositeOperation = drawTool === 'eraser' ? 'destination-out' : 'source-over';
@@ -880,12 +872,22 @@ function updateEraserCursor(e) {
 }
 canvas.addEventListener('pointermove', function(e) {
  updateEraserCursor(e);
+ if(spriteDrag&&spriteDrag.id===e.pointerId){
+  const wrap=canvasWrap.getBoundingClientRect();
+  const maxX=Math.max(0,wrap.width-draftSprite.offsetWidth),maxY=Math.max(0,wrap.height-draftSprite.offsetHeight);
+  draftSprite.style.left=Math.round(Math.max(0,Math.min(maxX,e.clientX-wrap.left-spriteDrag.x)))+'px';
+  draftSprite.style.top=Math.round(Math.max(0,Math.min(maxY,e.clientY-wrap.top-spriteDrag.y)))+'px';
+  return;
+ }
  if (e.pointerId !== activeDrawPointer) return;
  const rect = canvas.getBoundingClientRect();
  ctx.lineTo(e.clientX - rect.left, e.clientY - rect.top); ctx.stroke();
 });
 canvas.addEventListener('pointerleave',()=>{eraserCursor.style.display='none';});
-function endDrawPointer(e) { if (e.pointerId === activeDrawPointer) { activeDrawPointer = null; ctx.beginPath(); } }
+function endDrawPointer(e) {
+ if(spriteDrag&&e.pointerId===spriteDrag.id){spriteDrag=null;return;}
+ if (e.pointerId === activeDrawPointer) { activeDrawPointer = null; ctx.beginPath(); }
+}
 canvas.addEventListener('pointerup', endDrawPointer);
 canvas.addEventListener('pointercancel', endDrawPointer);
 let activeDragPointer=null,dragOffsetX=0,dragOffsetY=0,activeDragWindow=null;
