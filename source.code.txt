@@ -193,7 +193,7 @@ button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{backgroun
 #pad-color::-webkit-color-swatch-wrapper{padding:1px}
 #pad-color::-webkit-color-swatch{border:1px solid #b9c9d6;border-radius:4px}
 .pad-canvas-pane{flex-direction:column}
-
+.task-transfer-btn{flex:0 0 auto;align-self:center;margin:8px auto 2px;padding:9px 13px;border:1px solid #c9dce9;border-radius:8px;background:#edf4f9;color:#315d7e;font:650 13px Inter,system-ui,sans-serif;cursor:pointer}.task-transfer-btn:hover{background:#e2eef6}
 .pad-tabs{display:flex;gap:5px;padding:8px 10px 0;background:#f4f7fa;border-bottom:1px solid #dfe7ee;flex:0 0 auto}
 .pad-tab{background:transparent;color:#6b7d8e;border-radius:7px 7px 0 0;padding:9px 14px;font-size:12px;border:1px solid transparent;border-bottom:0}
 .pad-tab.active{background:#fff;color:#2d5e80;border-color:#d8e2eb;font-weight:750}
@@ -201,7 +201,7 @@ button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{backgroun
 .scratchpad-canvas{min-height:0;flex:1}
 .pad-canvas-wrap{position:relative;flex:1;min-height:0;overflow:hidden;cursor:none}
 .pad-canvas-wrap .scratchpad-canvas{position:absolute;inset:0}
-.eraser-cursor{display:none;position:absolute;z-index:5;pointer-events:none;border:1.5px solid #111;border-radius:50%;box-sizing:border-box;transform:translateZ(0)}
+.eraser-cursor{display:none;position:absolute;z-index:5;pointer-events:none;border:2px solid #111;border-radius:50%;box-sizing:border-box;outline:1px solid rgba(255,255,255,.95);box-shadow:0 0 0 1px #111, inset 0 0 0 1px rgba(255,255,255,.75)}
 .pad-guide-pane{flex:1;min-height:0;overflow:auto;background:#fff;padding:18px 20px 14px;display:flex;flex-direction:column;gap:12px}
 .pad-guide-pane[hidden]{display:none}
 .guide-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;border-bottom:1px solid #e8edf2;padding-bottom:12px}
@@ -232,6 +232,34 @@ button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{backgroun
 
 .multiply-cancel{width:100%;display:flex;flex-direction:column;align-items:center;gap:12px}.multiply-expression{display:flex;align-items:center;justify-content:center;gap:24px;font:32px Georgia,serif}.cancel-factor-part{background:transparent!important;color:inherit!important;padding:2px 7px!important;font:inherit!important;min-width:30px}.cancel-factor-part.selected{outline:2px solid #6b9abb;background:#eaf3f9!important}.cancel-factor-part.crossed{text-decoration:line-through;text-decoration-color:#b54b4b;text-decoration-thickness:2px;color:#9b5555!important}.cancel-factor-part .quotient-note{display:block;font:600 10px Inter,system-ui,sans-serif;color:#327b5c}.cancel-instruction{font:12px/1.45 Inter,system-ui,sans-serif;color:#718096;max-width:440px}.cancel-entry{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font:12px Inter,system-ui,sans-serif;color:#53697d}.cancel-entry input{width:66px;height:34px;border:1px solid #b9cad8;border-radius:6px;text-align:center;font-weight:700;color:#245d86}.cancel-entry button{background:#315f82;border-radius:7px;padding:9px 12px;font-size:12px}.cancel-steps{font:12px/1.4 Inter,system-ui,sans-serif;color:#34785c;text-align:center}.multiply-expression .fraction{min-width:44px}.pad-open-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.pad-open-actions button{margin:0!important}#open-guide-btn{background:#fff;color:#315d7e;border:1px solid #d5e4ef}@media(max-width:600px){.multiply-expression{gap:14px;font-size:28px}.cancel-entry{flex-direction:column}}
 .multiply-work{width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;font:14px Inter,system-ui,sans-serif}.multiply-factors{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font:24px Georgia,serif}.cancel-factor-part{min-width:42px;min-height:42px;padding:6px 10px;background:#f4f8fb;color:#284c69;border:1px solid #cbdbe7;border-radius:8px;font:22px Georgia,serif}.cancel-factor-part.selected{outline:2px solid #3977a8;background:#e5f1f8}.cancel-factor-part.crossed{text-decoration:line-through;text-decoration-thickness:2px;background:#f1f5f8;color:#718096}.quotient-note{display:block;font:11px Inter,system-ui,sans-serif;color:#3977a8}.cancel-controls{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}.cancel-controls label{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:650}.cancel-controls input{width:70px;min-height:40px;border:1px solid #ccd9e3;border-radius:7px;padding:6px;font-size:18px}#apply-cancel{background:#315f80;padding:10px 12px}#cancel-steps{font-size:12px;color:#527087;text-align:center;min-height:18px}@media(max-width:600px){.multiply-factors{gap:5px}.cancel-factor-part{min-width:38px;min-height:42px}.cancel-controls{width:100%}.cancel-controls label{width:100%;justify-content:center}.cancel-controls input{width:90px}}
+
+/* Resize handles on every edge, like a desktop window */
+.scratchpad{resize:none;overflow:hidden}
+.pad-resize-handle{position:absolute;z-index:20;display:block;touch-action:none}
+.pad-resize-handle.n,.pad-resize-handle.s{left:10px;right:10px;height:7px;cursor:ns-resize}
+.pad-resize-handle.n{top:0}.pad-resize-handle.s{bottom:0}
+.pad-resize-handle.e,.pad-resize-handle.w{top:10px;bottom:10px;width:7px;cursor:ew-resize}
+.pad-resize-handle.e{right:0}.pad-resize-handle.w{left:0}
+.pad-resize-handle.nw,.pad-resize-handle.ne,.pad-resize-handle.sw,.pad-resize-handle.se{width:14px;height:14px}
+.pad-resize-handle.nw{top:0;left:0;cursor:nwse-resize}
+.pad-resize-handle.ne{top:0;right:0;cursor:nesw-resize}
+.pad-resize-handle.sw{bottom:0;left:0;cursor:nesw-resize}
+.pad-resize-handle.se{bottom:0;right:0;cursor:nwse-resize}
+
+/* Movable example object on the scratchpad */
+.draft-task-sprite{position:absolute;z-index:4;display:block;width:max-content;max-width:min(90%,560px);min-width:120px;padding:24px 12px 10px;background:rgba(255,255,255,.92);border:1px solid #9aafc1;border-radius:7px;box-shadow:0 2px 7px rgba(30,55,75,.16);touch-action:none;user-select:none}
+.draft-task-sprite[hidden]{display:none}
+.draft-task-sprite.unlocked{border:1px dashed #477da3;cursor:move}
+.draft-sprite-lock{position:absolute;top:3px;right:4px;width:25px;height:23px;padding:3px;background:#edf4f9;color:#315d7e;border:1px solid #c5d6e3;border-radius:5px;display:grid;place-items:center;cursor:pointer}
+.draft-sprite-lock svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.draft-task-sprite .fraction-task{width:100%;min-height:0;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;color:#23384e;font:500 30px Georgia,serif;text-align:center;padding:5px 4px;box-sizing:border-box}
+.draft-task-sprite .fraction{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.12;min-width:25px;font-family:Georgia,serif}
+.draft-task-sprite .fraction .numerator{padding:0 5px 3px;border-bottom:1.6px solid currentColor}
+.draft-task-sprite .fraction .denominator{padding:3px 5px 0}
+.draft-task-sprite .multiply-work,.draft-task-sprite .multiply-factors{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.draft-task-sprite .multiply-factors{font-size:30px}
+.draft-task-sprite .cancel-part,.draft-task-sprite .cancel-factor-part{position:relative;padding:1px 5px}
+.draft-task-sprite .cancel-part.crossed:after,.draft-task-sprite .cancel-factor-part.crossed:after{content:'';position:absolute;left:-2px;right:-2px;top:50%;height:2px;background:#b64b4b;transform:rotate(-24deg)}
 </style>
 </head>
 <body>
@@ -281,9 +309,9 @@ button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{backgroun
 <button type="button" class="pad-tool" id="pad-eraser" title="Ластик" aria-label="Ластик"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.8 14.2 9.9-9.9a2 2 0 0 1 2.8 0l3.2 3.2a2 2 0 0 1 0 2.8l-9.9 9.9H7l-3.2-3.2a2 2 0 0 1 0-2.8Z"/><path d="m8 20 7-7"/></svg></button>
 <label class="pad-color-control" for="pad-color" title="Нажми, чтобы выбрать цвет"><span>Цвет</span><input id="pad-color" type="color" value="#245f91" aria-label="Выбрать цвет и оттенок"></label>
 <button type="button" class="pad-close" id="pad-close" title="Закрыть черновик" aria-label="Закрыть черновик">×</button></div></div>
-<div class="pad-canvas-pane" id="pad-canvas-pane"><div class="pad-drawing-options"><label for="pad-size">Толщина <output id="pad-size-value">3 px</output></label><input id="pad-size" type="range" min="1" max="40" value="3" step="1"></div><div class="pad-canvas-wrap" id="pad-canvas-wrap"><canvas class="scratchpad-canvas" id="canvas"></canvas><div class="eraser-cursor" id="eraser-cursor" aria-hidden="true"></div></div></div></div>
+<i class="pad-resize-handle n" data-direction="n"></i><i class="pad-resize-handle s" data-direction="s"></i><i class="pad-resize-handle e" data-direction="e"></i><i class="pad-resize-handle w" data-direction="w"></i><i class="pad-resize-handle nw" data-direction="nw"></i><i class="pad-resize-handle ne" data-direction="ne"></i><i class="pad-resize-handle sw" data-direction="sw"></i><i class="pad-resize-handle se" data-direction="se"></i><div class="pad-canvas-pane" id="pad-canvas-pane"><div class="pad-drawing-options"><label for="pad-size">Толщина <output id="pad-size-value">3 px</output></label><input id="pad-size" type="range" min="1" max="40" value="3" step="1"></div><div class="pad-canvas-wrap" id="pad-canvas-wrap"><canvas class="scratchpad-canvas" id="canvas"></canvas><div class="draft-task-sprite" id="draft-task-sprite" hidden><button type="button" class="draft-sprite-lock" id="draft-sprite-lock" aria-label="Закрепить пример" title="Закрепить пример"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg></button><div class="draft-sprite-content" id="draft-sprite-content"></div></div><div class="eraser-cursor" id="eraser-cursor" aria-hidden="true"></div></div></div></div>
 <div class="scratchpad guide-window" id="guide-window"><div class="scratchpad-header" id="guide-header"><span>СПРАВОЧНИК</span><button type="button" class="pad-close" id="guide-close" title="Закрыть справочник" aria-label="Закрыть справочник">×</button></div>
-<section class="pad-guide-pane" id="pad-guide-pane"><div class="guide-top"><div><div class="guide-kicker">СПРАВОЧНИК ПО МАТЕМАТИКЕ</div><h2 id="guide-title">Сокращение дробей</h2></div><div class="guide-page-count" id="guide-page-count">1 / 20</div></div><div class="guide-content" id="guide-content"></div><div class="guide-controls"><button type="button" id="guide-prev" disabled>Назад</button><div class="guide-dots" id="guide-dots"></div><button type="button" id="guide-next">Далее</button></div></section></div>
+<i class="pad-resize-handle n" data-direction="n"></i><i class="pad-resize-handle s" data-direction="s"></i><i class="pad-resize-handle e" data-direction="e"></i><i class="pad-resize-handle w" data-direction="w"></i><i class="pad-resize-handle nw" data-direction="nw"></i><i class="pad-resize-handle ne" data-direction="ne"></i><i class="pad-resize-handle sw" data-direction="sw"></i><i class="pad-resize-handle se" data-direction="se"></i><section class="pad-guide-pane" id="pad-guide-pane"><div class="guide-top"><div><div class="guide-kicker">СПРАВОЧНИК ПО МАТЕМАТИКЕ</div><h2 id="guide-title">Сокращение дробей</h2></div><div class="guide-page-count" id="guide-page-count">1 / 20</div></div><div class="guide-content" id="guide-content"></div><div class="guide-controls"><button type="button" id="guide-prev" disabled>Назад</button><div class="guide-dots" id="guide-dots"></div><button type="button" id="guide-next">Далее</button></div></section></div>
 <script>
 // ============ Основное приложение ============
 let currentOperation = '';
@@ -311,6 +339,57 @@ function openMaterial(which) {
 }
 function closeScratchpad(){pad.style.display='none';}
 function closeGuideWindow(){guideWindow.style.display='none';}
+let draftTextY=28;
+const draftSprite=document.getElementById('draft-task-sprite');
+const draftSpriteContent=document.getElementById('draft-sprite-content');
+const draftSpriteLock=document.getElementById('draft-sprite-lock');
+let draftSpriteLocked=true;
+function setDraftSpriteLocked(locked){
+ draftSpriteLocked=locked;
+ draftSprite.classList.toggle('locked',locked);
+ draftSprite.classList.toggle('unlocked',!locked);
+ draftSpriteLock.setAttribute('aria-label',locked?'Разблокировать пример':'Закрепить пример');
+ draftSpriteLock.title=locked?'Разблокировать пример':'Закрепить пример';
+ draftSpriteLock.innerHTML=locked
+  ?'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg>'
+  :'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 7-2"></path></svg>';
+}
+draftSpriteLock.addEventListener('click',()=>setDraftSpriteLocked(!draftSpriteLocked));
+let spriteDrag=null;
+draftSprite.addEventListener('pointerdown',e=>{
+ if(draftSpriteLocked||e.target.closest('.draft-sprite-lock'))return;
+ e.preventDefault();e.stopPropagation();
+ const r=draftSprite.getBoundingClientRect(),wrap=canvasWrap.getBoundingClientRect();
+ spriteDrag={id:e.pointerId,x:e.clientX-r.left,y:e.clientY-r.top};
+ draftSprite.setPointerCapture(e.pointerId);
+ draftSprite.style.left=(r.left-wrap.left)+'px';draftSprite.style.top=(r.top-wrap.top)+'px';
+ draftSprite.style.right='auto';
+});
+draftSprite.addEventListener('pointermove',e=>{
+ if(!spriteDrag||spriteDrag.id!==e.pointerId)return;
+ const wrap=canvasWrap.getBoundingClientRect();
+ const maxX=Math.max(0,wrap.width-draftSprite.offsetWidth),maxY=Math.max(0,wrap.height-draftSprite.offsetHeight);
+ draftSprite.style.left=Math.round(Math.max(0,Math.min(maxX,e.clientX-wrap.left-spriteDrag.x)))+'px';
+ draftSprite.style.top=Math.round(Math.max(0,Math.min(maxY,e.clientY-wrap.top-spriteDrag.y)))+'px';
+});
+const stopSpriteDrag=e=>{if(spriteDrag&&spriteDrag.id===e.pointerId)spriteDrag=null;};
+draftSprite.addEventListener('pointerup',stopSpriteDrag);
+draftSprite.addEventListener('pointercancel',stopSpriteDrag);
+function transferTaskToDraft(){
+ if(!fractionTask)return;
+ const source=document.getElementById('fraction-task');
+ const clone=source.cloneNode(true);
+ clone.querySelector('.task-note')?.remove();
+ clone.querySelector('.task-transfer-btn')?.remove();
+ clone.querySelectorAll('button').forEach(el=>{const span=document.createElement('span');span.className=el.className;span.innerHTML=el.innerHTML;el.replaceWith(span);});
+ clone.querySelectorAll('.cancel-controls,#cancel-steps').forEach(el=>el.remove());
+ draftSpriteContent.innerHTML=clone.innerHTML;
+ draftSprite.hidden=false;
+ draftSprite.style.left='16px';draftSprite.style.top=Math.max(12,Math.min(90,canvasWrap.clientHeight/4))+'px';draftSprite.style.right='auto';
+ setDraftSpriteLocked(true);
+ openMaterial('draft');
+ requestAnimationFrame(resizeCanvas);
+}
 function legacySelectOperation(type) {
 
 document.querySelectorAll('.op-btn').forEach(b => b.classList.remove('active'));
@@ -812,20 +891,48 @@ canvas.addEventListener('pointercancel', endDrawPointer);
 let activeDragPointer=null,dragOffsetX=0,dragOffsetY=0,activeDragWindow=null;
 function attachWindowDrag(win,header){
  header.addEventListener('pointerdown',e=>{
-  if(e.target.closest('button,input,label,select'))return;
+  if(e.target.closest('button,input,label,select,.pad-resize-handle'))return;
   activeDragPointer=e.pointerId;activeDragWindow=win;header.setPointerCapture(e.pointerId);
   const r=win.getBoundingClientRect();dragOffsetX=e.clientX-r.left;dragOffsetY=e.clientY-r.top;
-  win.style.bottom='auto';win.style.right='auto';win.style.left=r.left+'px';win.style.top=r.top+'px';
+  win.style.bottom='auto';win.style.right='auto';win.style.left=Math.round(r.left)+'px';win.style.top=Math.round(r.top)+'px';
  });
  header.addEventListener('pointermove',e=>{
   if(e.pointerId!==activeDragPointer||activeDragWindow!==win)return;
-  win.style.left=Math.max(0,Math.min(innerWidth-win.offsetWidth,e.clientX-dragOffsetX))+'px';
-  win.style.top=Math.max(0,Math.min(innerHeight-win.offsetHeight,e.clientY-dragOffsetY))+'px';
+  win.style.left=Math.round(Math.max(0,Math.min(innerWidth-win.offsetWidth,e.clientX-dragOffsetX)))+'px';
+  win.style.top=Math.round(Math.max(0,Math.min(innerHeight-win.offsetHeight,e.clientY-dragOffsetY)))+'px';
  });
  const end=e=>{if(e.pointerId===activeDragPointer){activeDragPointer=null;activeDragWindow=null;}};
  header.addEventListener('pointerup',end);header.addEventListener('pointercancel',end);
 }
-attachWindowDrag(pad,padHeader);attachWindowDrag(guideWindow,guideHeader);
+function attachWindowResize(win){
+ win.querySelectorAll('.pad-resize-handle').forEach(handle=>{
+  handle.addEventListener('pointerdown',e=>{
+   e.preventDefault();e.stopPropagation();
+   const direction=handle.dataset.direction,r=win.getBoundingClientRect();
+   const startX=e.clientX,startY=e.clientY,startW=r.width,startH=r.height,startL=r.left,startT=r.top;
+   handle.setPointerCapture(e.pointerId);
+   const move=ev=>{
+    if(ev.pointerId!==e.pointerId)return;
+    const dx=ev.clientX-startX,dy=ev.clientY-startY;
+    let w=startW,h=startH,l=startL,t=startT;
+    if(direction.includes('e'))w=startW+dx;
+    if(direction.includes('s'))h=startH+dy;
+    if(direction.includes('w')){w=startW-dx;l=startL+dx;}
+    if(direction.includes('n')){h=startH-dy;t=startT+dy;}
+    w=Math.max(280,Math.min(w,innerWidth-12));h=Math.max(240,Math.min(h,innerHeight-12));
+    if(direction.includes('w'))l=startL+(startW-w);
+    if(direction.includes('n'))t=startT+(startH-h);
+    l=Math.max(0,Math.min(innerWidth-w,l));t=Math.max(0,Math.min(innerHeight-h,t));
+    win.style.left=Math.round(l)+'px';win.style.top=Math.round(t)+'px';
+    win.style.right='auto';win.style.bottom='auto';win.style.width=Math.round(w)+'px';win.style.height=Math.round(h)+'px';
+   };
+   const end=ev=>{if(ev.pointerId!==e.pointerId)return;handle.removeEventListener('pointermove',move);handle.removeEventListener('pointerup',end);handle.removeEventListener('pointercancel',end);};
+   handle.addEventListener('pointermove',move);handle.addEventListener('pointerup',end);handle.addEventListener('pointercancel',end);
+  });
+ });
+}
+
+attachWindowDrag(pad,padHeader);attachWindowDrag(guideWindow,guideHeader);attachWindowResize(pad);attachWindowResize(guideWindow);
 window.addEventListener('resize',()=>[pad,guideWindow].forEach(win=>{
  if(win.style.display!=='flex')return;const r=win.getBoundingClientRect();
  win.style.left=Math.max(0,Math.min(innerWidth-win.offsetWidth,r.left))+'px';
@@ -911,7 +1018,7 @@ function generateExample(){
   const den=fractionLcm(a.d,b.d);fractionTask={html:'Приведи к общему знаменателю:<br>'+fractionHtml(a)+' и '+fractionHtml(b),answer:[fractionMake(a.n*(den/a.d),den),fractionMake(b.n*(den/b.d),den)],note:'Заполни обе дроби. Знаменатели должны совпадать'};
  }
  currentCorrectAnswer=fractionTask.answer.length===1?fractionTask.answer[0]:fractionTask.answer;
- document.getElementById('fraction-task').innerHTML='<div class="task-note">'+fractionTask.note+'</div>'+fractionTask.html;
+ document.getElementById('fraction-task').innerHTML='<div class="task-note">'+fractionTask.note+'</div>'+fractionTask.html+'<button type="button" class="task-transfer-btn" onclick="transferTaskToDraft()">Перенести на черновик</button>';
  if(fractionTask.multiplyData)setupMultiplyCancellation();
  buildInteractiveGrid();
 }
@@ -1036,13 +1143,13 @@ guideResizeObserver.observe(pad);
 /* Подгоняем холст под реальный размер изменяемого окна */
 function resizeCanvas(){
  if(pad.style.display!=='flex'||document.getElementById('pad-canvas-pane').hidden)return;
- const pane=document.getElementById('pad-canvas-pane'),w=pane.clientWidth,h=pane.clientHeight;
- if(w<=0||h<=0)return;
+ const pane=document.getElementById('pad-canvas-wrap'),w=Math.floor(pane.clientWidth),h=Math.floor(pane.clientHeight);
+ if(w<=0||h<=0||(canvas.width===w&&canvas.height===h))return;
  const tmp=document.createElement('canvas');tmp.width=canvas.width;tmp.height=canvas.height;
  if(canvas.width&&canvas.height)tmp.getContext('2d').drawImage(canvas,0,0);
  const oldW=canvas.width,oldH=canvas.height;canvas.width=w;canvas.height=h;
  ctx.strokeStyle='#245f91';ctx.lineWidth=3;ctx.lineCap='round';ctx.lineJoin='round';
- if(oldW&&oldH)ctx.drawImage(tmp,0,0,oldW,oldH,0,0,w,h);
+ if(oldW&&oldH)ctx.drawImage(tmp,0,0);
 }
 
 
