@@ -670,22 +670,10 @@ row1.appendChild(cell);
 container.appendChild(row1);
 let row2 = createRowElement();
 let startAnsCol = s1.length + 1;
-let leftRow2Inputs = [];
-let quotientInputs = [];
 for (let i = 0; i < totalCols; i++) {
 let cell;
-if (i < s1.length) {
-cell = createCell('', true, ' ');
-leftRow2Inputs.push(cell.querySelector('input'));
-} else if (i === s1.length) {
+if (i === s1.length) {
 cell = createCell(''); cell.classList.add('div-corner-right', 'div-corner-drop');
-} else if (i >= startAnsCol && i < startAnsCol + ansStr.length) {
-let expectedChar = ansStr.charAt(i - startAnsCol);
-cell = createCell('', true, expectedChar);
-cell.classList.add('div-corner-bottom');
-let inp = cell.querySelector('input');
-solutionMatrix.push(inp);
-quotientInputs.push(inp);
 } else {
 cell = createCell('');
 if (i >= startAnsCol) cell.classList.add('div-corner-bottom');
@@ -693,26 +681,25 @@ if (i >= startAnsCol) cell.classList.add('div-corner-bottom');
 row2.appendChild(cell);
 }
 container.appendChild(row2);
-inputFlow.push(...quotientInputs);
-inputFlow.push(...leftRow2Inputs);
-for (let r = 0; r < 8; r++) {
-let row = createRowElement();
-row.classList.add('division-work-row');
-let calcInputs = [];
-for (let c = 0; c < totalCols; c++) {
-let cell;
-if (c <= s1.length + 2) {
-cell = createCell('', true, ' ');
+
+// Ответ вводится под чертой. Пустые технические клетки не становятся полями ввода.
+let answerRow = createRowElement();
+answerRow.classList.add('division-work-row');
+let quotientInputs = [];
+for (let i = 0; i < totalCols; i++) {
+if (i >= startAnsCol && i < startAnsCol + ansStr.length) {
+const cell = createCell('', true, ansStr.charAt(i - startAnsCol));
 cell.classList.add('division-work-cell');
-calcInputs.push(cell.querySelector('input'));
+const input = cell.querySelector('input');
+solutionMatrix.push(input);
+quotientInputs.push(input);
+answerRow.appendChild(cell);
 } else {
-cell = createCell('');
+answerRow.appendChild(createCell(''));
 }
-row.appendChild(cell);
 }
-inputFlow.push(...calcInputs);
-container.appendChild(row);
-}
+container.appendChild(answerRow);
+inputFlow.push(...quotientInputs);
 bindFlowNavigation();
 focusFirstInput(quotientInputs.at(0));
 }
