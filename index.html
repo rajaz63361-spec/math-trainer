@@ -1135,7 +1135,7 @@ let guideIndex=0;
 let multiplyCancellationDone=false,multiplySelected=[],multiplyApplied=[];
 function setupMultiplyCancellation(){
  multiplyCancellationDone=false;multiplySelected=[];multiplyApplied=[];
- const root=document.getElementById('multiply-cancel');if(!root)return;
+ const root=document.querySelector('.multiply-work');if(!root)return;
  const data=fractionTask.multiplyData;
  const getValue=x=>x.kind==='n'?(x.side===0?data.n1:data.n2):(x.side===0?data.d1:data.d2);
  const key=x=>x.side+':'+x.kind;
