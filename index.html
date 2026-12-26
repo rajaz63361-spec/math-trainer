@@ -1343,7 +1343,7 @@ async function mtRenderStudentDashboard() {
     const taskBox=document.getElementById("mt-student-tasks");
     if(!links.length)taskBox.innerHTML='<div class="mt-dash-empty">Учитель пока не назначил заданий.</div>';
     else taskBox.innerHTML='<div class="mt-dash-list">'+links.map(function(l){const t=byId[l.assignment_id]||{};return '<div class="mt-dash-item"><span><strong>'+mtEsc(t.title||"Задание")+'</strong><small>'+mtEsc(t.topic||"Математика")+' · '+(t.question_count||10)+' примеров</small></span><button type="button" class="mt-dash-btn primary" data-start-assignment="'+mtEsc(l.id)+'">Начать</button></div>';}).join("")+'</div>';
-    taskBox.querySelectorAll("[data-start-assignment]").forEach(function(btn){btn.addEventListener("click",function(){mtActiveAssignmentStudentId=btn.dataset.startAssignment;const link=links.find(function(x){return x.id===mtActiveAssignmentStudentId;});const task=link&&byId[link.assignment_id];if(task){maxTasks=Number(task.question_count)||10;document.getElementById("total-tasks-select").value=String([5,10,15,20].includes(maxTasks)?maxTasks:10);document.getElementById("topic-select").value="addsub";}mtDashboard.hidden=true;mtApp.style.display="block";restartSession();window.scrollTo(0,0);});});
+    taskBox.querySelectorAll("[data-start-assignment]").forEach(function(btn){btn.addEventListener("click",async function(){mtActiveAssignmentStudentId=btn.dataset.startAssignment;try{await mtDb("/rest/v1/assignment_students?id=eq."+encodeURIComponent(mtActiveAssignmentStudentId),{method:"PATCH",headers:{"Prefer":"return=minimal"},body:{status:"started"}});}catch(err){mtDashMessage(err.message,true);return;}const link=links.find(function(x){return x.id===mtActiveAssignmentStudentId;});const task=link&&byId[link.assignment_id];if(task){maxTasks=Number(task.question_count)||10;document.getElementById("total-tasks-select").value=String([5,10,15,20].includes(maxTasks)?maxTasks:10);document.getElementById("topic-select").value="addsub";}mtDashboard.hidden=true;mtApp.style.display="block";restartSession();window.scrollTo(0,0);});});
     const results=await mtDb("/rest/v1/results?select=correct_count,total_count,duration_seconds,completed_at&order=completed_at.desc&limit=30");
     const resultBox=document.getElementById("mt-student-results");
     resultBox.innerHTML=results.length?'<table class="mt-dash-table"><thead><tr><th>Результат</th><th>Время</th><th>Дата</th></tr></thead><tbody>'+results.map(function(r){return '<tr><td>'+r.correct_count+' / '+r.total_count+'</td><td>'+r.duration_seconds+' сек.</td><td>'+new Date(r.completed_at).toLocaleDateString("ru-RU")+'</td></tr>';}).join("")+'</tbody></table>':'<div class="mt-dash-empty">Здесь появятся результаты после выполнения заданий.</div>';
@@ -1355,9 +1355,11 @@ window.addEventListener("mt-session-finished",async function(event){
     const d=event.detail||{};
     await mtDb("/rest/v1/results",{method:"POST",headers:{"Prefer":"return=minimal"},body:{assignment_student_id:mtActiveAssignmentStudentId,correct_count:Number(d.correctCount)||0,total_count:Number(d.totalCount)||maxTasks,duration_seconds:Number(d.durationSeconds)||0}});
     await mtDb("/rest/v1/assignment_students?id=eq."+encodeURIComponent(mtActiveAssignmentStudentId),{method:"PATCH",headers:{"Prefer":"return=minimal"},body:{status:"completed"}});
+    const modalNote=document.querySelector("#finish-modal .modal-meta");
+    if(modalNote)modalNote.textContent="Результат сохранён и отправлен учителю.";
     mtDashMessage("Результат отправлен учителю.");
     mtActiveAssignmentStudentId=null;
-  }catch(err){mtDashMessage("Не удалось сохранить результат: "+err.message,true);}
+  }catch(err){const modalNote=document.querySelector("#finish-modal .modal-meta");if(modalNote)modalNote.textContent="Не удалось отправить результат: "+err.message;mtDashMessage("Не удалось сохранить результат: "+err.message,true);}
 });
 
 const mtForm = document.getElementById("mt-auth-form");
@@ -1421,6 +1423,18 @@ async function mtShowApp(session) {
   const practice = document.getElementById("mt-dash-practice");
   practice.hidden = data.profile.role !== "student";
   practice.onclick = function(){ mtDashboard.hidden = true; mtApp.style.display = "block"; window.scrollTo(0,0); };
+  let bar = document.getElementById("mt-auth-user");
+  if (!bar) { bar = document.createElement("div"); bar.id = "mt-auth-user"; mtApp.prepend(bar); }
+  bar.style.display = "flex";
+  bar.innerHTML = "";
+  const userLabel = document.createElement("span");
+  userLabel.textContent = (data.profile.display_name || data.user.email || "Пользователь") + " · " + (data.profile.role === "teacher" ? "Учитель" : "Ученик");
+  const cabinetButton = document.createElement("button");
+  cabinetButton.type = "button"; cabinetButton.textContent = "Кабинет";
+  cabinetButton.addEventListener("click", function(){ mtApp.style.display = "none"; mtDashboard.hidden = false; window.scrollTo(0,0); });
+  const logoutButton = document.createElement("button");
+  logoutButton.type = "button"; logoutButton.textContent = "Выйти"; logoutButton.addEventListener("click", mtLogout);
+  bar.append(userLabel, cabinetButton, logoutButton);
   if (data.profile.role === "teacher") await mtRenderTeacherDashboard();
   else await mtRenderStudentDashboard();
   if (data.profile.must_change_password) mtDashMessage("Для этого аккаунта требуется сменить временный пароль.", true);
