@@ -298,7 +298,7 @@ button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{backgroun
 <div class="modal" id="finish-modal">
 <h2>Сессия завершена</h2>
 <p id="final-score">Ваш результат: 0 из 10</p>
-<button type="button" onclick="shareSessionResult()" style="background:#477da3;padding:12px 25px;font-size:1rem;margin-bottom:10px">Отправить результат</button>
+<p class="modal-meta">Сделайте скриншот этого окна, чтобы сохранить или отправить результат.</p>
 <button type="button" onclick="restartSession()" style="background:#2ecc71;padding:12px 25px;font-size:1rem">Пройти заново</button>
 </div>
 <div class="footer-contact">
@@ -324,7 +324,6 @@ let currentTaskIndex = 1;
 let correctCount = 0;
 let maxTasks = 10;
 let sessionStartedAt = Date.now();
-let lastSessionShareText = '';
 let solutionMatrix = [];
 let inputFlow = [];
 const operationNames = {
@@ -800,30 +799,10 @@ function showFinalModal() {
  const topicTitle=operationNames[currentOperation]||'Математика';
  const duration=formatSessionDuration(Date.now()-sessionStartedAt);
  document.getElementById('final-score').innerHTML=`Тема: <b>${topicTitle}</b><br>Ваш итоговый результат:<br><b style="font-size:2rem;color:#2ecc71;">${correctCount}</b> из ${maxTasks} правильных<br>Время: <b>${duration}</b><span class="modal-meta">Выполнено: ${dateStr}</span>`;
- lastSessionShareText='Мой результат в математическом тренажёре\nТема: '+topicTitle+'\nРезультат: '+correctCount+' из '+maxTasks+'\nВремя: '+duration+'\nДата: '+dateStr+'\n'+location.href;
  document.getElementById('finish-modal').style.display='flex';
  playVibrate([50,30,50,30,80]);
 }
-async function shareSessionResult() {
- const text=lastSessionShareText||'Мой результат: '+correctCount+' из '+maxTasks;
- if(navigator.share) {
-  try { await navigator.share({title:'Результат тренировки',text}); return; }
-  catch(error) { if(error&&error.name==='AbortError')return; }
- }
- try {
-  if(navigator.clipboard&&navigator.clipboard.writeText) await navigator.clipboard.writeText(text);
-  else {
-   const field=document.createElement('textarea');field.value=text;field.style.position='fixed';field.style.opacity='0';
-   document.body.appendChild(field);field.select();
-   const copied=document.execCommand('copy');field.remove();
-   if(!copied)throw new Error('copy failed');
-  }
-  const button=document.querySelector('#finish-modal button[onclick="shareSessionResult()"]');
-  if(button){const previous=button.textContent;button.textContent='Результат скопирован';setTimeout(()=>button.textContent=previous,1800);}
- } catch(error) {
-  alert('Не удалось автоматически скопировать результат. Выдели текст результата и скопируй его вручную.');
- }
-}
+
 function goToNextTask() {
 
 if (currentTaskIndex < maxTasks) {
