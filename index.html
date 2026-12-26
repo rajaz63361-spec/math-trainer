@@ -231,7 +231,7 @@ button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{backgroun
 @media(max-width:600px){.scratchpad{right:6px;width:calc(100vw - 12px);height:72vh;min-width:260px;resize:both}.pad-guide-pane{padding:14px 13px}.guide-top h2{font-size:17px}}
 
 .multiply-cancel{width:100%;display:flex;flex-direction:column;align-items:center;gap:12px}.multiply-expression{display:flex;align-items:center;justify-content:center;gap:24px;font:32px Georgia,serif}.cancel-factor-part{background:transparent!important;color:inherit!important;padding:2px 7px!important;font:inherit!important;min-width:30px}.cancel-factor-part.selected{outline:2px solid #6b9abb;background:#eaf3f9!important}.cancel-factor-part.crossed{text-decoration:line-through;text-decoration-color:#b54b4b;text-decoration-thickness:2px;color:#9b5555!important}.cancel-factor-part .quotient-note{display:block;font:600 10px Inter,system-ui,sans-serif;color:#327b5c}.cancel-instruction{font:12px/1.45 Inter,system-ui,sans-serif;color:#718096;max-width:440px}.cancel-entry{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font:12px Inter,system-ui,sans-serif;color:#53697d}.cancel-entry input{width:66px;height:34px;border:1px solid #b9cad8;border-radius:6px;text-align:center;font-weight:700;color:#245d86}.cancel-entry button{background:#315f82;border-radius:7px;padding:9px 12px;font-size:12px}.cancel-steps{font:12px/1.4 Inter,system-ui,sans-serif;color:#34785c;text-align:center}.multiply-expression .fraction{min-width:44px}.pad-open-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.pad-open-actions button{margin:0!important}#open-guide-btn{background:#fff;color:#315d7e;border:1px solid #d5e4ef}@media(max-width:600px){.multiply-expression{gap:14px;font-size:28px}.cancel-entry{flex-direction:column}}
-.multiply-work{width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;font:14px Inter,system-ui,sans-serif}.multiply-factors{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font:24px Georgia,serif}.cancel-factor-part{min-width:42px;min-height:42px;padding:6px 10px;background:#f4f8fb;color:#284c69;border:1px solid #cbdbe7;border-radius:8px;font:22px Georgia,serif}.cancel-factor-part.selected{outline:2px solid #3977a8;background:#e5f1f8}.cancel-factor-part.crossed{text-decoration:line-through;text-decoration-thickness:2px;background:#f1f5f8;color:#718096}.quotient-note{display:block;font:11px Inter,system-ui,sans-serif;color:#3977a8}.cancel-controls{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}.cancel-controls label{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:650}.cancel-controls input{width:70px;min-height:40px;border:1px solid #ccd9e3;border-radius:7px;padding:6px;font-size:18px}#apply-cancel{background:#315f80;padding:10px 12px}#cancel-steps{font-size:12px;color:#527087;text-align:center;min-height:18px}@media(max-width:600px){.multiply-factors{gap:5px}.cancel-factor-part{min-width:38px;min-height:42px}.cancel-controls{width:100%}.cancel-controls label{width:100%;justify-content:center}.cancel-controls input{width:90px}}
+.multiply-work{width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;font:14px Inter,system-ui,sans-serif}.multiply-factors{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font:24px Georgia,serif}.cancel-factor-part{min-width:42px;min-height:42px;padding:6px 10px;background:#f4f8fb;color:#284c69;border:1px solid #cbdbe7;border-radius:8px;font:22px Georgia,serif}.cancel-factor-part.selected{outline:2px solid #3977a8;background:#e5f1f8}.cancel-factor-part.crossed{text-decoration:line-through;text-decoration-thickness:2px;background:#f1f5f8;color:#718096}.quotient-note{display:block;font:11px Inter,system-ui,sans-serif;color:#3977a8}.cancel-steps{font:12px/1.45 Inter,system-ui,sans-serif;color:#527087;text-align:center;min-height:18px}.reduced-expression{display:flex;flex-direction:column;align-items:center;gap:5px;color:#315f82}.reduced-label{font:600 11px Inter,system-ui,sans-serif;color:#718096}.reduced-factors{display:flex;align-items:center;gap:8px;font:22px Georgia,serif}.reduced-factors b{padding:0 5px;font-weight:400}@media(max-width:600px){.multiply-factors{gap:5px}.cancel-factor-part{min-width:38px;min-height:42px}.cancel-controls{width:100%}.cancel-controls label{width:100%;justify-content:center}.cancel-controls input{width:90px}}
 
 /* Resize handles on every edge, like a desktop window */
 .scratchpad{resize:none;overflow:hidden}
@@ -1044,7 +1044,7 @@ function generateExample(){
  }else if(fractionMode==='fractions'&&fractionTopic==='multiply'){
   let n1=a.n,n2=b.n,d1=a.d,d2=b.d;
   if(fractionGcd(n1,d2)===1&&fractionGcd(n2,d1)===1){n1*=2;d2*=2;}
-  fractionTask={html:'<div class="multiply-work"><div class="multiply-factors"><button type="button" class="cancel-factor-part" data-side="0" data-kind="n">'+n1+'</button><span>/</span><button type="button" class="cancel-factor-part" data-side="0" data-kind="d">'+d1+'</button><span>×</span><button type="button" class="cancel-factor-part" data-side="1" data-kind="n">'+n2+'</button><span>/</span><button type="button" class="cancel-factor-part" data-side="1" data-kind="d">'+d2+'</button></div><p>Выбери числитель и знаменатель из разных дробей, затем укажи общий делитель.</p><div class="cancel-controls"><label>Делитель <input id="multiply-divisor" inputmode="numeric" pattern="[0-9]*" type="number" min="2"></label><button type="button" id="apply-cancel">Зачеркнуть и сократить</button></div><div id="cancel-steps"></div></div>',answer:[fractionMake(n1*n2,d1*d2)],multiplyData:{n1,n2,d1,d2},note:'Сократи крест-накрест, затем перемножь оставшиеся числа.'};
+  fractionTask={html:'<div class="multiply-work"><div class="multiply-factors"><button type="button" class="cancel-factor-part" data-side="0" data-kind="n">'+n1+'</button><span>/</span><button type="button" class="cancel-factor-part" data-side="0" data-kind="d">'+d1+'</button><span>×</span><button type="button" class="cancel-factor-part" data-side="1" data-kind="n">'+n2+'</button><span>/</span><button type="button" class="cancel-factor-part" data-side="1" data-kind="d">'+d2+'</button></div><p>Нажми на два числа по диагонали. Тренажёр сам зачеркнёт их и подпишет результат деления.</p><div id="cancel-steps" class="cancel-steps" aria-live="polite">Сначала выбери первое число.</div><div id="reduced-expression" class="reduced-expression" aria-live="polite"></div></div>',answer:[fractionMake(n1*n2,d1*d2)],multiplyData:{n1,n2,d1,d2},note:'Сократи крест-накрест, затем перемножь оставшиеся числа.'};
  }else if(fractionMode==='fractions'&&fractionTopic==='target'){
   const k=Math.floor(Math.random()*5)+2;fractionTask={html:'Приведи '+fractionHtml(a)+' к знаменателю <b>'+(a.d*k)+'</b>',answer:[fractionMake(a.n*k,a.d*k)],note:'Значение дроби должно остаться прежним'};
  }else{
@@ -1136,27 +1136,48 @@ let multiplyCancellationDone=false,multiplySelected=[],multiplyApplied=[];
 function setupMultiplyCancellation(){
  multiplyCancellationDone=false;multiplySelected=[];multiplyApplied=[];
  const root=document.getElementById('multiply-cancel');if(!root)return;
+ const data=fractionTask.multiplyData;
+ const getValue=x=>x.kind==='n'?(x.side===0?data.n1:data.n2):(x.side===0?data.d1:data.d2);
+ const key=x=>x.side+':'+x.kind;
+ const steps=root.querySelector('#cancel-steps');
+ const reduced=root.querySelector('#reduced-expression');
+ const renderReduced=()=>{
+  const values={n0:data.n1,d0:data.d1,n1:data.n2,d1:data.d2};
+  multiplyApplied.forEach(p=>p.items.forEach(item=>{values[item.key]=item.value;}));
+  reduced.innerHTML='<div class="reduced-label">После сокращения:</div><div class="reduced-factors"><span>'+values.n0+'</span><span>/</span><span>'+values.d0+'</span><b>×</b><span>'+values.n1+'</span><span>/</span><span>'+values.d1+'</span></div>';
+ };
  root.querySelectorAll('.cancel-factor-part').forEach(btn=>btn.addEventListener('click',()=>{
-  const item={side:Number(btn.dataset.side),kind:btn.dataset.kind,el:btn},idx=multiplySelected.findIndex(x=>x.side===item.side&&x.kind===item.kind);
-  if(idx>=0){multiplySelected.splice(idx,1);btn.classList.remove('selected');}
-  else if(multiplySelected.length<2){multiplySelected.push(item);btn.classList.add('selected');}
-  else{multiplySelected.forEach(x=>x.el.classList.remove('selected'));multiplySelected=[item];btn.classList.add('selected');}
+  const item={side:Number(btn.dataset.side),kind:btn.dataset.kind,el:btn};
+  if(btn.classList.contains('crossed'))return;
+  const idx=multiplySelected.findIndex(x=>key(x)===key(item));
+  if(idx>=0){multiplySelected.splice(idx,1);btn.classList.remove('selected');steps.textContent='Выбор снят. Выбери два числа по диагонали.';return;}
+  if(multiplySelected.length===0){multiplySelected.push(item);btn.classList.add('selected');steps.textContent='Теперь нажми на число из другой дроби, расположенное по диагонали.';return;}
+  const first=multiplySelected[0];
+  if(first.kind===item.kind||first.side===item.side){
+   first.el.classList.remove('selected');multiplySelected=[item];btn.classList.add('selected');
+   steps.textContent='Нужно выбрать числитель и знаменатель из разных дробей. Первый выбор заменён.';
+   return;
+  }
+  const divisor=fractionGcd(getValue(first),getValue(item));
+  if(divisor<=1){
+   first.el.classList.remove('selected');btn.classList.remove('selected');multiplySelected=[];
+   steps.textContent='Эти числа нельзя сократить: общий делитель только 1. Выбери другую пару.';
+   return;
+  }
+  const pair=[first,item];
+  pair.forEach(x=>{
+   const original=getValue(x),result=original/divisor;
+   x.el.classList.remove('selected');x.el.classList.add('crossed');
+   const note=document.createElement('small');note.className='quotient-note';note.textContent='÷'+divisor+' = '+result;x.el.appendChild(note);
+   x.el.disabled=true;
+  });
+  multiplyApplied.push({items:pair.map(x=>({key:key(x),value:getValue(x)/divisor})),divisor});
+  multiplySelected=[];
+  steps.textContent='Сокращено на '+divisor+'. Результаты деления уже подписаны рядом с числами.';
+  multiplyCancellationDone=true;renderReduced();
  }));
- root.querySelector('#apply-cancel').addEventListener('click',()=>{
-  const msg=document.getElementById('result-msg');
-  if(multiplySelected.length!==2){msg.textContent='Выбери два элемента для сокращения.';msg.className='incorrect-text';return;}
-  const [a,b]=multiplySelected;
-  if(a.kind===b.kind||a.side===b.side){msg.textContent='Нужно выбрать числитель и знаменатель из разных дробей.';msg.className='incorrect-text';return;}
-  const v=fractionTask.multiplyData,get=x=>x.kind==='n'?(x.side===0?v.n1:v.n2):(x.side===0?v.d1:v.d2),av=get(a),bv=get(b),g=Number(root.querySelector('#multiply-divisor').value);
-  if(!g||g<=1||av%g!==0||bv%g!==0){msg.textContent='Укажи общий делитель выбранных чисел.';msg.className='incorrect-text';return;}
-  if(multiplyApplied.some(p=>p.keys.includes(a.side+':'+a.kind)||p.keys.includes(b.side+':'+b.kind))){msg.textContent='Один из этих элементов уже сокращён.';msg.className='incorrect-text';return;}
-  [a,b].forEach(x=>{x.el.classList.remove('selected');x.el.classList.add('crossed');const note=document.createElement('small');note.className='quotient-note';note.textContent='÷'+g+' = '+(get(x)/g);x.el.appendChild(note);});
-  multiplyApplied.push({keys:[a.side+':'+a.kind,b.side+':'+b.kind],divisor:g});multiplySelected=[];
-  root.querySelector('#cancel-steps').innerHTML=multiplyApplied.map(p=>'Оба выбранных числа разделены на '+p.divisor+'.').join('<br>');
-  root.querySelector('#multiply-divisor').value='';multiplyCancellationDone=true;msg.textContent='Сокращение записано. Теперь перемножь оставшиеся числа.';msg.className='correct-text';
- });
+ renderReduced();
 }
-
 function renderGuide(){
  const p=guidePages[guideIndex];document.getElementById('guide-title').textContent=p.title;
  document.getElementById('guide-content').innerHTML=p.body;
