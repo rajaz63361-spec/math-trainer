@@ -324,7 +324,7 @@ button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{backgroun
 <section id="mt-dashboard" hidden aria-live="polite">
  <div class="mt-dash-head">
   <div><p class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</p><h1 id="mt-dash-title">Кабинет</h1><p id="mt-dash-subtitle"></p></div>
-  <div class="mt-dash-actions"><button type="button" class="mt-dash-btn" id="mt-dash-practice" hidden>Открыть тренажёр</button><button type="button" class="mt-dash-btn danger" id="mt-dash-logout">Выйти</button></div>
+  <div class="mt-dash-actions"><button type="button" class="mt-dash-btn" id="mt-dash-practice" hidden>Открыть тренажёр</button><button type="button" class="mt-dash-btn danger" id="mt-dash-logout">Выйти из аккаунта</button></div>
  </div>
  <div id="mt-dash-content"></div>
  <p class="mt-dash-message" id="mt-dash-message" role="status"></p>
@@ -1433,7 +1433,7 @@ async function mtShowApp(session) {
   cabinetButton.type = "button"; cabinetButton.textContent = "Кабинет";
   cabinetButton.addEventListener("click", function(){ mtApp.style.display = "none"; mtDashboard.hidden = false; window.scrollTo(0,0); });
   const logoutButton = document.createElement("button");
-  logoutButton.type = "button"; logoutButton.textContent = "Выйти"; logoutButton.addEventListener("click", mtLogout);
+  logoutButton.type = "button"; logoutButton.textContent = "Выйти из аккаунта"; logoutButton.addEventListener("click", mtLogout);
   bar.append(userLabel, cabinetButton, logoutButton);
   if (data.profile.role === "teacher") await mtRenderTeacherDashboard();
   else await mtRenderStudentDashboard();
