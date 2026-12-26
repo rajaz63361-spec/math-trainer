@@ -1091,10 +1091,14 @@ const fractionWorksheetTasks=[{html:fractionHtml({n:1,d:3})+' + '+fractionHtml({
 function generateExample(){
  maxTasks=parseInt(document.getElementById('total-tasks-select').value,10)||10;
  if(fractionMode==='arithmetic'){
-  document.getElementById('fraction-task').hidden=true;document.getElementById('fraction-answer').hidden=true;document.getElementById('math-matrix-container').hidden=false;
+  document.getElementById('fraction-task').hidden=true;document.getElementById('fraction-task').style.display='none';
+  document.getElementById('fraction-answer').hidden=true;document.getElementById('fraction-answer').style.display='none';
+  const legacyGrid=document.getElementById('math-matrix-container');legacyGrid.hidden=false;legacyGrid.style.display='';
   currentOperation=fractionTopic;legacyGenerateExample();return;
  }
- document.getElementById('fraction-task').hidden=false;document.getElementById('fraction-answer').hidden=false;
+ document.getElementById('fraction-task').hidden=false;document.getElementById('fraction-task').style.display='';
+ document.getElementById('fraction-answer').hidden=false;document.getElementById('fraction-answer').style.display='';
+ const legacyGrid=document.getElementById('math-matrix-container');legacyGrid.hidden=true;legacyGrid.style.display='none';
  const msg=document.getElementById('result-msg');msg.textContent='';msg.className='';
  document.getElementById('check-btn').style.display='flex';document.getElementById('next-btn').style.display='none';
  document.getElementById('task-counter').textContent='Задание: '+currentTaskIndex+' из '+maxTasks;document.getElementById('correct-counter').textContent=correctCount;
