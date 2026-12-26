@@ -1540,8 +1540,8 @@ mtForm.addEventListener("submit", async event => {
         mtSaveSession(session);
         await mtShowApp(session);
       }else{
-        mtSetMessage("Аккаунт создан. Проверь почту и подтверди адрес, затем войди в тренажёр.",false);
         mtAuthMode="login";mtUpdateAuthForm();
+        mtSetMessage("Аккаунт создан. Проверь почту и подтверди адрес, затем войди в тренажёр.",false);
       }
     }else{
       const session=await mtLogin(email,password);
