@@ -274,6 +274,9 @@ button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{backgroun
 .mt-auth-field input:focus{outline:3px solid rgba(75,145,191,.14);border-color:#4b91bf}
 #mt-auth-submit{width:100%;height:46px;margin-top:5px;border-radius:9px;background:#315f82;color:#fff;font-size:14px}
 #mt-auth-submit:disabled{opacity:.6;cursor:wait}
+.mt-auth-toggle{width:100%;margin-top:9px;height:42px;border:1px solid #d4e0e9;border-radius:9px;background:#edf4f9;color:#315d7e;font-size:13px;font-weight:700}
+.mt-auth-field select{width:100%;height:44px;padding:0 12px;border:1px solid #d4dee7;border-radius:8px;background:#fff;color:#263b50;font:14px Inter,system-ui,sans-serif}
+.mt-auth-field[hidden]{display:none!important}
 #mt-auth-message{min-height:20px;margin-top:12px;font-size:12px;line-height:1.5;color:#b64b4b}
 #mt-auth-user{display:none;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;padding:10px 12px;background:#f2f7fa;border:1px solid #dce7ef;border-radius:9px;font-size:12px;color:#526579}
 #mt-auth-user button{padding:7px 10px;background:#e6eef4;color:#31536f;border:1px solid #d4e0e9;border-radius:7px;font-size:12px}
@@ -312,10 +315,14 @@ button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{backgroun
  <form class="mt-auth-card" id="mt-auth-form">
   <p class="mt-auth-kicker">МАТЕМАТИКА · 5 КЛАСС</p>
   <h1 id="mt-auth-title">Вход в тренажёр</h1>
-  <p class="mt-auth-desc">Войди в свой аккаунт ученика или учителя, чтобы продолжить работу.</p>
+  <p class="mt-auth-desc" id="mt-auth-desc">Войди в свой аккаунт ученика или учителя, чтобы продолжить работу.</p>
+  <div class="mt-auth-field" id="mt-auth-name-wrap" hidden><label for="mt-auth-name">Твоё имя</label><input id="mt-auth-name" maxlength="80" autocomplete="name"></div>
+  <div class="mt-auth-field" id="mt-auth-type-wrap" hidden><label for="mt-auth-type">Кто ты?</label><select id="mt-auth-type"><option value="student">Ученик</option><option value="teacher">Учитель</option></select></div>
+  <div class="mt-auth-field" id="mt-teacher-code-wrap" hidden><label for="mt-teacher-code">Код приглашения учителя</label><input id="mt-teacher-code" autocomplete="off"></div>
   <div class="mt-auth-field"><label for="mt-auth-email">Электронная почта</label><input id="mt-auth-email" type="email" autocomplete="username" required></div>
-  <div class="mt-auth-field"><label for="mt-auth-password">Пароль</label><input id="mt-auth-password" type="password" autocomplete="current-password" required></div>
+  <div class="mt-auth-field"><label for="mt-auth-password">Пароль</label><input id="mt-auth-password" type="password" autocomplete="current-password" minlength="8" required></div>
   <button id="mt-auth-submit" type="submit">Войти</button>
+  <button id="mt-auth-toggle" type="button" class="mt-auth-toggle">Создать аккаунт</button>
   <p id="mt-auth-message" role="status" aria-live="polite"></p>
  </form>
 </div>
@@ -1259,11 +1266,11 @@ async function mtRenderTeacherDashboard() {
   mtDashMessage("");
   const content = document.getElementById("mt-dash-content");
   content.innerHTML = '<div class="mt-dash-grid"><section class="mt-dash-card"><h2>Мои классы</h2><form class="mt-dash-form" id="mt-class-form"><label>Название класса<input id="mt-class-name" maxlength="100" placeholder="Например, 5А" required></label><button class="mt-dash-btn primary" type="submit">Создать класс</button></form><div class="mt-dash-list" id="mt-class-list" style="margin-top:12px"></div></section><section class="mt-dash-card"><h2>Добавить ученика</h2><form class="mt-dash-form" id="mt-add-student-form"><label>Класс<select id="mt-add-class-select" required></select></label><label>Email ученика<input id="mt-student-email" type="email" placeholder="student@example.com" required></label><button class="mt-dash-btn primary" type="submit">Добавить в класс</button></form><p style="font-size:11px;color:#7a8998;margin-top:9px">Сначала аккаунт ученика должен быть создан в Supabase и иметь роль student.</p></section><section class="mt-dash-card"><h2>Создать задание</h2><form class="mt-dash-form" id="mt-assignment-form"><label>Класс<select id="mt-assignment-class" required></select></label><label>Название задания<input id="mt-assignment-title" maxlength="160" placeholder="Например, дроби: сложение" required></label><label>Тема задания<select id="mt-assignment-topic" required><optgroup label="Обычные вычисления"><option value="arithmetic|add">Сложение</option><option value="arithmetic|sub">Вычитание</option><option value="arithmetic|mul">Умножение</option><option value="arithmetic|div">Деление</option></optgroup><optgroup label="Вычисления с дробями"><option value="calc|addsub">Сложение и вычитание дробей</option><option value="calc|mixed">Смешанные числа</option><option value="calc|brackets">Выражения со скобками</option><option value="calc|worksheet">Примеры из учебника</option></optgroup><optgroup label="Работа с дробями"><option value="fractions|reduce">Сокращение дробей</option><option value="fractions|multiply">Умножение дробей</option><option value="fractions|target">Приведение к заданному знаменателю</option><option value="fractions|common">Общий знаменатель</option><option value="fractions|worksheet">Примеры из учебника</option></optgroup></select></label><label>Количество примеров<input id="mt-assignment-count" type="number" min="1" max="200" value="10" required></label><button class="mt-dash-btn primary" type="submit">Назначить классу</button></form></section><section class="mt-dash-card"><h2>Мои задания</h2><div id="mt-teacher-assignments" class="mt-dash-list"><div class="mt-dash-empty">Загрузка заданий...</div></div></section><section class="mt-dash-card"><h2>Выбранный класс</h2><div id="mt-class-details" class="mt-dash-empty">Выбери класс, чтобы посмотреть учеников.</div></section><section class="mt-dash-card mt-dash-wide"><h2>Результаты учеников</h2><div id="mt-teacher-results" class="mt-dash-empty">Загрузка результатов...</div></section></div>';
-  const classes = await mtDb("/rest/v1/classes?select=id,name,created_at&order=created_at.desc");
+  const classes = await mtDb("/rest/v1/classes?select=id,name,created_at,invite_code&order=created_at.desc");
   const list = document.getElementById("mt-class-list");
   const selects = [document.getElementById("mt-add-class-select"),document.getElementById("mt-assignment-class")];
   if (!classes.length) list.innerHTML = '<div class="mt-dash-empty">Пока нет классов. Создай первый класс.</div>';
-  else list.innerHTML = classes.map(function(c){return '<button type="button" class="mt-dash-item" data-class-id="'+mtEsc(c.id)+'" style="width:100%;text-align:left;cursor:pointer"><span><strong>'+mtEsc(c.name)+'</strong><small>Открыть класс</small></span><span class="mt-dash-role">КЛАСС</span></button>';}).join("");
+  else list.innerHTML = classes.map(function(c){return '<button type="button" class="mt-dash-item" data-class-id="'+mtEsc(c.id)+'" style="width:100%;text-align:left;cursor:pointer"><span><strong>'+mtEsc(c.name)+'</strong><small>Код для учеников: <b>'+mtEsc(c.invite_code)+'</b> · Открыть класс</small></span><span class="mt-dash-role">КЛАСС</span></button>';}).join("");
   selects.forEach(function(sel){sel.innerHTML = classes.map(function(c){return '<option value="'+mtEsc(c.id)+'">'+mtEsc(c.name)+'</option>';}).join("") || '<option value="">Сначала создай класс</option>';});
   if (classes.length) {
     mtSelectedClassId = mtSelectedClassId && classes.some(function(c){return c.id===mtSelectedClassId;}) ? mtSelectedClassId : classes[0].id;
@@ -1355,7 +1362,19 @@ async function mtRenderTeacherResults() {
 async function mtRenderStudentDashboard() {
   mtDashMessage("");
   const content=document.getElementById("mt-dash-content");
-  content.innerHTML='<div class="mt-dash-grid"><section class="mt-dash-card mt-dash-wide"><h2>Мои задания</h2><div id="mt-student-tasks" class="mt-dash-empty">Загрузка заданий...</div></section><section class="mt-dash-card mt-dash-wide"><h2>Мои результаты</h2><div id="mt-student-results" class="mt-dash-empty">Загрузка результатов...</div></section></div>';
+  content.innerHTML='<div class="mt-dash-grid"><section class="mt-dash-card mt-dash-wide"><h2>Вступить в класс</h2><form class="mt-dash-form" id="mt-join-class-form"><label>Код класса от учителя<input id="mt-join-class-code" maxlength="12" placeholder="Например, A1B2C3D4" required></label><button class="mt-dash-btn primary" type="submit">Присоединиться</button></form></section><section class="mt-dash-card mt-dash-wide"><h2>Мои задания</h2><div id="mt-student-tasks" class="mt-dash-empty">Загрузка заданий...</div></section><section class="mt-dash-card mt-dash-wide"><h2>Мои результаты</h2><div id="mt-student-results" class="mt-dash-empty">Загрузка результатов...</div></section></div>';
+  document.getElementById("mt-join-class-form").addEventListener("submit",async function(e){
+    e.preventDefault();
+    const button=this.querySelector("button");
+    button.disabled=true;
+    try{
+      const code=document.getElementById("mt-join-class-code").value.trim().toUpperCase();
+      const joined=await mtDb("/rest/v1/rpc/student_join_class",{method:"POST",body:{p_invite_code:code}});
+      document.getElementById("mt-join-class-code").value="";
+      mtDashMessage("Ты присоединился к классу: "+(joined[0]?.class_name||"готово")+".");
+    }catch(err){mtDashMessage(err.message,true);}
+    finally{button.disabled=false;}
+  });
   try{
     const links=await mtDb("/rest/v1/assignment_students?student_id=eq."+encodeURIComponent(mtCurrentUserData.user.id)+"&select=id,assignment_id,status,assigned_at&order=assigned_at.desc");
     const ids=Array.from(new Set(links.map(function(x){return x.assignment_id;})));
@@ -1480,21 +1499,61 @@ async function mtLogin(email, password) {
     body: JSON.stringify({ email, password })
   });
 }
+let mtAuthMode = "login";
+const mtAuthToggle = document.getElementById("mt-auth-toggle");
+const mtAuthType = document.getElementById("mt-auth-type");
+function mtUpdateAuthForm(){
+  const registering=mtAuthMode==="register";
+  document.getElementById("mt-auth-title").textContent=registering?"Регистрация":"Вход в тренажёр";
+  document.getElementById("mt-auth-desc").textContent=registering?"Создай аккаунт. Ученики вступают в класс по коду учителя.":"Войди в свой аккаунт ученика или учителя, чтобы продолжить работу.";
+  document.getElementById("mt-auth-name-wrap").hidden=!registering;
+  document.getElementById("mt-auth-type-wrap").hidden=!registering;
+  document.getElementById("mt-teacher-code-wrap").hidden=!registering||mtAuthType.value!=="teacher";
+  document.getElementById("mt-auth-password").autocomplete=registering?"new-password":"current-password";
+  document.getElementById("mt-auth-password").minLength=registering?8:1;
+  mtSubmit.textContent=registering?"Зарегистрироваться":"Войти";
+  mtAuthToggle.textContent=registering?"У меня уже есть аккаунт":"Создать аккаунт";
+  mtSetMessage("");
+}
+mtAuthToggle.addEventListener("click",function(){mtAuthMode=mtAuthMode==="login"?"register":"login";mtUpdateAuthForm();});
+mtAuthType.addEventListener("change",mtUpdateAuthForm);
 mtForm.addEventListener("submit", async event => {
   event.preventDefault();
   mtSubmit.disabled = true;
-  mtSubmit.textContent = "Входим...";
+  mtSubmit.textContent = mtAuthMode==="register"?"Создаём аккаунт...":"Входим...";
   mtSetMessage("");
   try {
-    const session = await mtLogin(document.getElementById("mt-auth-email").value.trim(), document.getElementById("mt-auth-password").value);
-    mtSaveSession(session);
-    await mtShowApp(session);
+    const email=document.getElementById("mt-auth-email").value.trim().toLowerCase();
+    const password=document.getElementById("mt-auth-password").value;
+    if(mtAuthMode==="register"){
+      const accountType=mtAuthType.value;
+      const metadata={
+        display_name:document.getElementById("mt-auth-name").value.trim(),
+        account_type:accountType
+      };
+      if(accountType==="teacher")metadata.teacher_invite_code=document.getElementById("mt-teacher-code").value.trim().toUpperCase();
+      if(!metadata.display_name)throw new Error("Введи своё имя.");
+      if(accountType==="teacher"&&!metadata.teacher_invite_code)throw new Error("Для регистрации учителя нужен код приглашения.");
+      const result=await mtRequest("/auth/v1/signup",{method:"POST",body:JSON.stringify({email,password,data:metadata})});
+      const session=result.session||(result.access_token?result:null);
+      if(session?.access_token){
+        mtSaveSession(session);
+        await mtShowApp(session);
+      }else{
+        mtSetMessage("Аккаунт создан. Проверь почту и подтверди адрес, затем войди в тренажёр.",false);
+        mtAuthMode="login";mtUpdateAuthForm();
+      }
+    }else{
+      const session=await mtLogin(email,password);
+      mtSaveSession(session);
+      await mtShowApp(session);
+    }
   } catch (error) {
     mtSaveSession(null);
-    mtSetMessage(error.message || "Не удалось войти.");
+    mtSetMessage(error.message || (mtAuthMode==="register"?"Не удалось зарегистрироваться.":"Не удалось войти."));
   } finally {
     mtSubmit.disabled = false;
-    mtSubmit.textContent = "Войти";
+    mtSubmit.textContent = mtAuthMode==="register"?"Зарегистрироваться":"Войти";
   }
 });
 (async function mtInitAuth() {
