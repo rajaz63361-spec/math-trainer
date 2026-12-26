@@ -1261,7 +1261,7 @@ async function mtDb(path, options) {
 async function mtRenderTeacherDashboard() {
   mtDashMessage("");
   const content = document.getElementById("mt-dash-content");
-  content.innerHTML = '<div class="mt-dash-grid"><section class="mt-dash-card"><h2>Мои классы</h2><form class="mt-dash-form" id="mt-class-form"><label>Название класса<input id="mt-class-name" maxlength="100" placeholder="Например, 5А" required></label><button class="mt-dash-btn primary" type="submit">Создать класс</button></form><div class="mt-dash-list" id="mt-class-list" style="margin-top:12px"></div></section><section class="mt-dash-card"><h2>Добавить ученика</h2><form class="mt-dash-form" id="mt-add-student-form"><label>Класс<select id="mt-add-class-select" required></select></label><label>Email ученика<input id="mt-student-email" type="email" placeholder="student@example.com" required></label><button class="mt-dash-btn primary" type="submit">Добавить в класс</button></form><p style="font-size:11px;color:#7a8998;margin-top:9px">Сначала аккаунт ученика должен быть создан в Supabase и иметь роль student.</p></section><section class="mt-dash-card"><h2>Создать задание</h2><form class="mt-dash-form" id="mt-assignment-form"><label>Класс<select id="mt-assignment-class" required></select></label><label>Название задания<input id="mt-assignment-title" maxlength="160" placeholder="Например, дроби: сложение" required></label><label>Тема<select id="mt-assignment-topic" required><option value="addsub">Сложение и вычитание</option><option value="mixed">Смешанные числа</option><option value="brackets">Выражения со скобками</option></select></label><label>Количество примеров<input id="mt-assignment-count" type="number" min="1" max="200" value="10" required></label><button class="mt-dash-btn primary" type="submit">Назначить классу</button></form></section><section class="mt-dash-card"><h2>Выбранный класс</h2><div id="mt-class-details" class="mt-dash-empty">Выбери класс, чтобы посмотреть учеников.</div></section><section class="mt-dash-card mt-dash-wide"><h2>Результаты учеников</h2><div id="mt-teacher-results" class="mt-dash-empty">Загрузка результатов...</div></section></div>';
+  content.innerHTML = '<div class="mt-dash-grid"><section class="mt-dash-card"><h2>Мои классы</h2><form class="mt-dash-form" id="mt-class-form"><label>Название класса<input id="mt-class-name" maxlength="100" placeholder="Например, 5А" required></label><button class="mt-dash-btn primary" type="submit">Создать класс</button></form><div class="mt-dash-list" id="mt-class-list" style="margin-top:12px"></div></section><section class="mt-dash-card"><h2>Добавить ученика</h2><form class="mt-dash-form" id="mt-add-student-form"><label>Класс<select id="mt-add-class-select" required></select></label><label>Email ученика<input id="mt-student-email" type="email" placeholder="student@example.com" required></label><button class="mt-dash-btn primary" type="submit">Добавить в класс</button></form><p style="font-size:11px;color:#7a8998;margin-top:9px">Сначала аккаунт ученика должен быть создан в Supabase и иметь роль student.</p></section><section class="mt-dash-card"><h2>Создать задание</h2><form class="mt-dash-form" id="mt-assignment-form"><label>Класс<select id="mt-assignment-class" required></select></label><label>Название задания<input id="mt-assignment-title" maxlength="160" placeholder="Например, дроби: сложение" required></label><label>Тема<select id="mt-assignment-topic" required><option value="addsub">Сложение и вычитание</option><option value="mixed">Смешанные числа</option><option value="brackets">Выражения со скобками</option></select></label><label>Количество примеров<input id="mt-assignment-count" type="number" min="1" max="200" value="10" required></label><button class="mt-dash-btn primary" type="submit">Назначить классу</button></form></section><section class="mt-dash-card"><h2>Мои задания</h2><div id="mt-teacher-assignments" class="mt-dash-list"><div class="mt-dash-empty">Загрузка заданий...</div></div></section><section class="mt-dash-card"><h2>Выбранный класс</h2><div id="mt-class-details" class="mt-dash-empty">Выбери класс, чтобы посмотреть учеников.</div></section><section class="mt-dash-card mt-dash-wide"><h2>Результаты учеников</h2><div id="mt-teacher-results" class="mt-dash-empty">Загрузка результатов...</div></section></div>';
   const classes = await mtDb("/rest/v1/classes?select=id,name,created_at&order=created_at.desc");
   const list = document.getElementById("mt-class-list");
   const selects = [document.getElementById("mt-add-class-select"),document.getElementById("mt-assignment-class")];
@@ -1302,10 +1302,34 @@ async function mtRenderTeacherDashboard() {
       const assignment=assignmentRows[0];
       await mtDb("/rest/v1/assignment_students",{method:"POST",headers:{"Prefer":"return=minimal"},body:members.map(function(m){return {assignment_id:assignment.id,student_id:m.student_id};})});
       document.getElementById("mt-assignment-title").value="";
+      await mtRenderTeacherAssignments();
       mtDashMessage("Задание назначено "+members.length+" ученикам.");
     } catch(err){mtDashMessage(err.message,true);}
   });
+  await mtRenderTeacherAssignments();
   await mtRenderTeacherResults();
+}
+async function mtRenderTeacherAssignments() {
+  const box=document.getElementById("mt-teacher-assignments");
+  if(!box) return;
+  try {
+    const rows=await mtDb("/rest/v1/assignments?select=id,class_id,title,topic,question_count,created_at&order=created_at.desc&limit=100");
+    if(!rows.length){box.innerHTML='<div class="mt-dash-empty">Пока нет созданных заданий.</div>';return;}
+    const classes=await mtDb("/rest/v1/classes?select=id,name");
+    const classNames={};classes.forEach(function(c){classNames[c.id]=c.name;});
+    box.innerHTML=rows.map(function(a){return '<div class="mt-dash-item"><span><strong>'+mtEsc(a.title||"Без названия")+'</strong><small>'+mtEsc(classNames[a.class_id]||"Класс")+' · '+mtEsc(String(a.question_count))+' примеров</small></span><button type="button" class="mt-dash-btn danger" data-cancel-assignment="'+mtEsc(a.id)+'">Отменить</button></div>';}).join("");
+    box.querySelectorAll("[data-cancel-assignment]").forEach(function(btn){btn.addEventListener("click",async function(){
+      const id=btn.dataset.cancelAssignment;
+      if(!confirm("Отменить это задание? Оно исчезнет у учеников, а результаты по нему будут удалены.")) return;
+      btn.disabled=true;
+      try {
+        await mtDb("/rest/v1/assignments?id=eq."+encodeURIComponent(id),{method:"DELETE",headers:{"Prefer":"return=minimal"}});
+        await mtRenderTeacherAssignments();
+        await mtRenderTeacherResults();
+        mtDashMessage("Задание отменено.");
+      } catch(err){btn.disabled=false;mtDashMessage(err.message,true);}
+    });});
+  } catch(err){box.innerHTML='<div class="mt-dash-empty">'+mtEsc(err.message)+'</div>';}
 }
 async function mtRenderTeacherClass(classId) {
   const box=document.getElementById("mt-class-details");
