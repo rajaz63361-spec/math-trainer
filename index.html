@@ -261,9 +261,40 @@ button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{backgroun
 .draft-task-sprite .multiply-factors{font-size:30px}
 .draft-task-sprite .cancel-part,.draft-task-sprite .cancel-factor-part{position:relative;padding:1px 5px}
 .draft-task-sprite .cancel-part.crossed:after,.draft-task-sprite .cancel-factor-part.crossed:after{content:'';position:absolute;left:-2px;right:-2px;top:50%;height:2px;background:#b64b4b;transform:rotate(-24deg)}
+
+/* ===== Supabase Auth: экран входа ===== */
+#mt-auth-screen{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:18px;background:#edf2f6}
+.mt-auth-card{width:min(420px,100%);padding:28px;background:#fff;border:1px solid #dfe6ed;border-radius:16px;box-shadow:0 12px 36px rgba(34,54,76,.10)}
+.mt-auth-kicker{font-size:10px;letter-spacing:1.3px;font-weight:750;color:#6b879e;margin-bottom:8px}
+.mt-auth-card h1{font-size:23px;color:#23384e;margin:0 0 7px}
+.mt-auth-desc{font-size:13px;line-height:1.5;color:#718096;margin-bottom:22px}
+.mt-auth-field{display:flex;flex-direction:column;gap:7px;margin:0 0 14px}
+.mt-auth-field label{font-size:12px;font-weight:700;color:#526579}
+.mt-auth-field input{width:100%;height:44px;padding:0 12px;border:1px solid #d4dee7;border-radius:8px;font:14px Inter,system-ui,sans-serif;color:#263b50;background:#fff}
+.mt-auth-field input:focus{outline:3px solid rgba(75,145,191,.14);border-color:#4b91bf}
+#mt-auth-submit{width:100%;height:46px;margin-top:5px;border-radius:9px;background:#315f82;color:#fff;font-size:14px}
+#mt-auth-submit:disabled{opacity:.6;cursor:wait}
+#mt-auth-message{min-height:20px;margin-top:12px;font-size:12px;line-height:1.5;color:#b64b4b}
+#mt-auth-user{display:none;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;padding:10px 12px;background:#f2f7fa;border:1px solid #dce7ef;border-radius:9px;font-size:12px;color:#526579}
+#mt-auth-user button{padding:7px 10px;background:#e6eef4;color:#31536f;border:1px solid #d4e0e9;border-radius:7px;font-size:12px}
+#mt-auth-screen[hidden]{display:none!important}
+
 </style>
 </head>
 <body>
+
+<div id="mt-auth-screen" role="dialog" aria-modal="true" aria-labelledby="mt-auth-title">
+ <form class="mt-auth-card" id="mt-auth-form">
+  <p class="mt-auth-kicker">МАТЕМАТИКА · 5 КЛАСС</p>
+  <h1 id="mt-auth-title">Вход в тренажёр</h1>
+  <p class="mt-auth-desc">Войди в свой аккаунт ученика или учителя, чтобы продолжить работу.</p>
+  <div class="mt-auth-field"><label for="mt-auth-email">Электронная почта</label><input id="mt-auth-email" type="email" autocomplete="username" required></div>
+  <div class="mt-auth-field"><label for="mt-auth-password">Пароль</label><input id="mt-auth-password" type="password" autocomplete="current-password" required></div>
+  <button id="mt-auth-submit" type="submit">Войти</button>
+  <p id="mt-auth-message" role="status" aria-live="polite"></p>
+ </form>
+</div>
+
 <div class="app-container">
 <div class="app-heading"><div class="heading-mark" aria-hidden="true">∑</div><div><p class="eyebrow">МАТЕМАТИКА · 5 КЛАСС</p><h3>Тренажёр по дробям</h3><p class="heading-subtitle">Тренируйся, решай и проверяй себя</p></div></div>
 <div class="session-settings">
@@ -1163,5 +1194,139 @@ function resizeCanvas(){
 
 initFractionTrainer();
 </script>
+
+<script type="module">
+// MT_SUPABASE_AUTH_V1
+// Публичный publishable key предназначен для браузера. Секретные/service_role ключи здесь не используются.
+const MT_SUPABASE_URL = "https://nshzlyyexvzeilfowyiw.supabase.co";
+const MT_SUPABASE_KEY = "sb_publishable_Kq7QK7gzqhrHetcHuu_nAQ_89DNIPb2";
+const MT_SESSION_KEY = "math-trainer-auth-session";
+const mtScreen = document.getElementById("mt-auth-screen");
+const mtForm = document.getElementById("mt-auth-form");
+const mtMessage = document.getElementById("mt-auth-message");
+const mtSubmit = document.getElementById("mt-auth-submit");
+const mtApp = document.querySelector(".app-container");
+
+function mtSetMessage(message, isError = true) {
+  mtMessage.textContent = message;
+  mtMessage.style.color = isError ? "#b64b4b" : "#34785c";
+}
+function mtGetSession() {
+  try { return JSON.parse(localStorage.getItem(MT_SESSION_KEY) || "null"); }
+  catch { return null; }
+}
+function mtSaveSession(session) {
+  if (session?.access_token && session?.refresh_token) localStorage.setItem(MT_SESSION_KEY, JSON.stringify(session));
+  else localStorage.removeItem(MT_SESSION_KEY);
+}
+async function mtRequest(path, options = {}, token = null) {
+  const headers = {
+    "apikey": MT_SUPABASE_KEY,
+    "Content-Type": "application/json",
+    ...(options.headers || {})
+  };
+  if (token) headers.Authorization = "Bearer " + token;
+  const response = await fetch(MT_SUPABASE_URL + path, { ...options, headers });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.msg || data.message || data.error_description || data.error || "Ошибка запроса (" + response.status + ")");
+  return data;
+}
+async function mtRefreshSession(session) {
+  if (!session?.refresh_token) return null;
+  const fresh = await mtRequest("/auth/v1/token?grant_type=refresh_token", {
+    method: "POST",
+    body: JSON.stringify({ refresh_token: session.refresh_token })
+  });
+  mtSaveSession(fresh);
+  return fresh;
+}
+async function mtLoadProfile(session) {
+  const user = session.user;
+  if (!user?.id) throw new Error("Supabase не вернул данные пользователя.");
+  const rows = await mtRequest("/rest/v1/profiles?id=eq." + encodeURIComponent(user.id) + "&select=id,role,display_name,must_change_password", {}, session.access_token);
+  if (!Array.isArray(rows) || !rows.length) throw new Error("Профиль не найден. Обратись к учителю или администратору.");
+  const profile = rows[0];
+  if (!["teacher", "student"].includes(profile.role)) throw new Error("Для аккаунта не назначена допустимая роль.");
+  return { user, profile };
+}
+async function mtShowApp(session) {
+  const data = await mtLoadProfile(session);
+  mtApp.style.visibility = "visible";
+  mtScreen.hidden = true;
+  let bar = document.getElementById("mt-auth-user");
+  if (!bar) {
+    bar = document.createElement("div");
+    bar.id = "mt-auth-user";
+    mtApp.prepend(bar);
+  }
+  bar.style.display = "flex";
+  const label = data.profile.display_name || data.user.email || "Пользователь";
+  const role = data.profile.role === "teacher" ? "Учитель" : "Ученик";
+  bar.innerHTML = "";
+  const info = document.createElement("span");
+  info.textContent = label + " · " + role;
+  const logout = document.createElement("button");
+  logout.type = "button";
+  logout.textContent = "Выйти";
+  logout.addEventListener("click", mtLogout);
+  bar.append(info, logout);
+  if (data.profile.must_change_password) {
+    mtShowNotice("Для этого аккаунта требуется сменить временный пароль. Смена пароля будет добавлена следующим этапом.");
+  }
+}
+function mtShowNotice(message) {
+  const node = document.createElement("p");
+  node.textContent = message;
+  node.style.cssText = "margin:0 0 12px;padding:10px 12px;background:#fff7e8;border:1px solid #f0dfbd;border-radius:8px;color:#805b20;font-size:12px;line-height:1.5";
+  mtApp.prepend(node);
+}
+async function mtLogout() {
+  const session = mtGetSession();
+  try {
+    if (session?.access_token) await mtRequest("/auth/v1/logout", { method: "POST" }, session.access_token);
+  } catch (error) { console.warn("Sign-out request:", error.message); }
+  mtSaveSession(null);
+  location.reload();
+}
+async function mtLogin(email, password) {
+  return mtRequest("/auth/v1/token?grant_type=password", {
+    method: "POST",
+    body: JSON.stringify({ email, password })
+  });
+}
+mtForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  mtSubmit.disabled = true;
+  mtSubmit.textContent = "Входим...";
+  mtSetMessage("");
+  try {
+    const session = await mtLogin(document.getElementById("mt-auth-email").value.trim(), document.getElementById("mt-auth-password").value);
+    mtSaveSession(session);
+    await mtShowApp(session);
+  } catch (error) {
+    mtSaveSession(null);
+    mtSetMessage(error.message || "Не удалось войти.");
+  } finally {
+    mtSubmit.disabled = false;
+    mtSubmit.textContent = "Войти";
+  }
+});
+(async function mtInitAuth() {
+  mtApp.style.visibility = "hidden";
+  const session = mtGetSession();
+  if (!session) return;
+  try {
+    let current = session;
+    const expiresAt = Number(current.expires_at || 0);
+    if (!current.access_token || expiresAt * 1000 < Date.now() + 60000) current = await mtRefreshSession(current);
+    if (!current) throw new Error("Сессия истекла. Войди снова.");
+    await mtShowApp(current);
+  } catch (error) {
+    mtSaveSession(null);
+    mtSetMessage(error.message || "Сессия завершилась. Войди снова.");
+  }
+})();
+</script>
+
 </body>
 </html>
