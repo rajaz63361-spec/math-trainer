@@ -294,6 +294,9 @@ button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{backgroun
 .mt-password-input button{padding:0 11px;border:1px solid #d4e0e9;border-radius:8px;background:#edf4f9;color:#315d7e;font-size:12px}
 .mt-password-form>button{height:44px;border:0;border-radius:8px;background:#315f82;color:#fff;font-weight:700}
 .mt-password-help{font-size:11px;color:#7a8998}
+.mt-password-agreement{font-size:12px;line-height:1.55;color:#64748b;margin:0!important}
+.mt-password-agreement a{color:#1769c2;text-decoration:underline;font-weight:600}
+.mt-password-agreement a:hover{color:#0d4f99}
 #mt-password-required[hidden]{display:none!important}
 
 /* ===== Кабинеты учителя и ученика ===== */
@@ -354,7 +357,8 @@ button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{backgroun
   <label>Новый пароль <span class="mt-password-input"><input id="mt-first-password" type="password" minlength="8" autocomplete="new-password" required><button type="button" data-toggle-password="mt-first-password">Показать</button></span></label>
   <label>Повтори новый пароль <span class="mt-password-input"><input id="mt-first-password-repeat" type="password" minlength="8" autocomplete="new-password" required><button type="button" data-toggle-password="mt-first-password-repeat">Показать</button></span></label>
   <p class="mt-password-help">Минимум 8 символов. Не используй временный пароль повторно.</p>
-  <button type="submit">Сохранить новый пароль</button>
+  <p class="mt-password-agreement">Нажимая кнопку «Продолжить», вы подтверждаете, что ознакомились и принимаете <a href="https://github.com/rajaz63361-spec/math-trainer/blob/registration-work-in-progress/USER_AGREEMENT.md" target="_blank" rel="noopener noreferrer">Пользовательское соглашение</a>.</p>
+  <button type="submit">Продолжить</button>
  </form>
  <p id="mt-first-password-message" role="status" aria-live="polite"></p>
 </section>
@@ -1495,10 +1499,12 @@ async function mtShowApp(session) {
   const dashHead = document.querySelector(".mt-dash-head");
   const dashContent = document.getElementById("mt-dash-content");
   const dashMessage = document.getElementById("mt-dash-message");
+  const accountSecurity = document.getElementById("mt-account-security");
   passwordGate.hidden = !data.profile.must_change_password;
   dashHead.hidden = !!data.profile.must_change_password;
   dashContent.hidden = !!data.profile.must_change_password;
   dashMessage.hidden = !!data.profile.must_change_password;
+  accountSecurity.hidden = !!data.profile.must_change_password;
   if (data.profile.must_change_password) {
     document.getElementById("mt-first-password-form").onsubmit = mtHandleFirstPasswordChange;
     return;
