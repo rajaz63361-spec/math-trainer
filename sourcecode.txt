@@ -1670,7 +1670,11 @@ mtForm.addEventListener("submit", async event => {
     await mtShowApp(current);
   } catch (error) {
     mtSaveSession(null);
-    mtSetMessage(error.message || "Сессия завершилась. Войди снова.");
+    const authError = String(error?.message || "");
+    const invalidRefresh = /invalid refresh token|refresh token not found|refresh_token_not_found/i.test(authError);
+    mtSetMessage(invalidRefresh
+      ? "Сессия устарела или уже завершилась. Войди в аккаунт ещё раз."
+      : (authError || "Сессия завершилась. Войди снова."));
   }
 })();
 </script>
