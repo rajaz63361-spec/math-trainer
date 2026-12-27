@@ -275,6 +275,7 @@ button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{backgroun
 #mt-auth-submit{width:100%;height:46px;margin-top:5px;border-radius:9px;background:#315f82;color:#fff;font-size:14px}
 #mt-auth-submit:disabled{opacity:.6;cursor:wait}
 .mt-auth-toggle{width:100%;margin-top:9px;height:42px;border:1px solid #d4e0e9;border-radius:9px;background:#edf4f9;color:#315d7e;font-size:13px;font-weight:700}
+#mt-auth-resend[hidden]{display:none!important}
 .mt-auth-field select{width:100%;height:44px;padding:0 12px;border:1px solid #d4dee7;border-radius:8px;background:#fff;color:#263b50;font:14px Inter,system-ui,sans-serif}
 .mt-auth-field[hidden]{display:none!important}
 #mt-auth-message{min-height:20px;margin-top:12px;font-size:12px;line-height:1.5;color:#b64b4b}
@@ -353,6 +354,7 @@ button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{backgroun
   <button id="mt-auth-submit" type="submit">Войти</button>
   <button id="mt-auth-toggle" type="button" class="mt-auth-toggle">Создать аккаунт</button>
   <p id="mt-auth-message" role="status" aria-live="polite"></p>
+  <button id="mt-auth-resend" type="button" class="mt-auth-toggle" hidden>Отправить письмо ещё раз</button>
  </form>
 </div>
 
@@ -1719,7 +1721,20 @@ function mtUpdateAuthForm(){
   mtAuthToggle.textContent=registering?"У меня уже есть аккаунт":"Создать аккаунт";
   mtSetMessage("");
 }
-mtAuthToggle.addEventListener("click",function(){mtAuthMode=mtAuthMode==="login"?"register":"login";mtUpdateAuthForm();});
+mtAuthToggle.addEventListener("click",function(){mtAuthMode=mtAuthMode==="login"?"register":"login";document.getElementById("mt-auth-resend").hidden=true;mtUpdateAuthForm();});
+document.getElementById("mt-auth-resend").addEventListener("click",async function(){
+  const email=document.getElementById("mt-auth-email").value.trim().toLowerCase();
+  if(!email){mtSetMessage("Сначала введи адрес электронной почты.");return;}
+  const button=this;button.disabled=true;
+  try{
+    const redirectTo=window.location.origin+window.location.pathname;
+    await mtRequest("/auth/v1/resend?redirect_to="+encodeURIComponent(redirectTo),{method:"POST",body:JSON.stringify({type:"signup",email})});
+    mtSetMessage("Новое письмо отправлено. Проверь входящие и папку «Спам».",false);
+  }catch(error){
+    const text=String(error.message||"");
+    mtSetMessage(/after \d+ seconds|over_email_send_rate_limit|security purposes/i.test(text)?"Письмо уже отправлялось недавно. Подожди немного и попробуй снова.":text,true);
+  }finally{button.disabled=false;}
+});
 mtForm.addEventListener("submit", async event => {
   event.preventDefault();
   mtSubmit.disabled = true;
@@ -1742,6 +1757,7 @@ mtForm.addEventListener("submit", async event => {
         throw new Error("Подтверждение почты сейчас не включено в настройках сервиса. Аккаунт не будет допущен к тренажёру до включения подтверждения email администратором.");
       }
       mtAuthMode="login";mtUpdateAuthForm();
+      document.getElementById("mt-auth-resend").hidden=false;
       mtSetMessage("Письмо со ссылкой подтверждения отправлено на "+email+". Открой письмо и перейди по ссылке. После подтверждения вернись на сайт.",false);
     }else{
       const session=await mtLogin(email,password);
@@ -1750,7 +1766,14 @@ mtForm.addEventListener("submit", async event => {
     }
   } catch (error) {
     mtSaveSession(null);
-    mtSetMessage(error.message || (mtAuthMode==="register"?"Не удалось зарегистрироваться.":"Не удалось войти."));
+    const raw=String(error.message||"");
+    const friendly=/after \d+ seconds|over_email_send_rate_limit|security purposes/i.test(raw)
+      ?"Письмо уже отправлялось недавно. Подожди немного, затем нажми «Отправить письмо ещё раз»."
+      :(/user already registered|already been registered/i.test(raw)
+        ?"Этот адрес уже зарегистрирован. Если почта ещё не подтверждена, нажми «Отправить письмо ещё раз»."
+        :(raw || (mtAuthMode==="register"?"Не удалось зарегистрироваться.":"Не удалось войти.")));
+    if(mtAuthMode==="login"&&/already registered|подтверждена/i.test(friendly))document.getElementById("mt-auth-resend").hidden=false;
+    mtSetMessage(friendly);
   } finally {
     mtSubmit.disabled = false;
     mtSubmit.textContent = mtAuthMode==="register"?"Зарегистрироваться":"Войти";
