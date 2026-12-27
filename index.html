@@ -277,6 +277,9 @@ button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{backgroun
 .mt-auth-toggle{width:100%;margin-top:9px;height:42px;border:1px solid #d4e0e9;border-radius:9px;background:#edf4f9;color:#315d7e;font-size:13px;font-weight:700}
 .mt-auth-field select{width:100%;height:44px;padding:0 12px;border:1px solid #d4dee7;border-radius:8px;background:#fff;color:#263b50;font:14px Inter,system-ui,sans-serif}
 .mt-auth-field[hidden]{display:none!important}
+.mt-auth-teacher-note{margin:12px 0;padding:12px;border:1px solid #d7e5ef;border-radius:8px;background:#f1f6fa;color:#526579;font-size:12px;line-height:1.55}
+.mt-auth-teacher-note a{color:#1769c2;font-weight:700}
+.mt-auth-teacher-note[hidden]{display:none!important}
 #mt-auth-message{min-height:20px;margin-top:12px;font-size:12px;line-height:1.5;color:#b64b4b}
 #mt-auth-user{display:none;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;padding:10px 12px;background:#f2f7fa;border:1px solid #dce7ef;border-radius:9px;font-size:12px;color:#526579}
 #mt-auth-user button{padding:7px 10px;background:#e6eef4;color:#31536f;border:1px solid #d4e0e9;border-radius:7px;font-size:12px}
@@ -343,8 +346,7 @@ button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{backgroun
   <h1 id="mt-auth-title">Вход в тренажёр</h1>
   <p class="mt-auth-desc" id="mt-auth-desc">Войди в свой аккаунт ученика или учителя, чтобы продолжить работу.</p>
   <div class="mt-auth-field" id="mt-auth-name-wrap" hidden><label for="mt-auth-name">Твоё имя</label><input id="mt-auth-name" maxlength="80" autocomplete="name"></div>
-  <div class="mt-auth-field" id="mt-auth-type-wrap" hidden><label for="mt-auth-type">Кто ты?</label><select id="mt-auth-type"><option value="student">Ученик</option><option value="teacher">Учитель</option></select></div>
-  <div class="mt-auth-field" id="mt-teacher-code-wrap" hidden><label for="mt-teacher-code">Код приглашения учителя</label><input id="mt-teacher-code" autocomplete="off"></div>
+  <div class="mt-auth-teacher-note" id="mt-auth-teacher-note" hidden>Учитель? Самостоятельная регистрация учителей закрыта. Для получения доступа запроси подтверждение по электронной почте: <a href="mailto:rajaz63361@gmail.com?subject=%D0%97%D0%B0%D0%BF%D1%80%D0%BE%D1%81%20%D0%B4%D0%BE%D1%81%D1%82%D1%83%D0%BF%D0%B0%20%D1%83%D1%87%D0%B8%D1%82%D0%B5%D0%BB%D1%8F&body=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%0A%0A%D0%9F%D1%80%D0%BE%D1%88%D1%83%20%D1%80%D0%B0%D1%81%D1%81%D0%BC%D0%BE%D1%82%D1%80%D0%B5%D1%82%D1%8C%20%D0%BC%D0%BE%D1%8E%20%D0%B7%D0%B0%D1%8F%D0%B2%D0%BA%D1%83%20%D0%BD%D0%B0%20%D0%B4%D0%BE%D1%81%D1%82%D1%83%D0%BF%20%D0%BA%D0%B0%D0%B1%D0%B8%D0%BD%D0%B5%D1%82%D1%83%20%D1%83%D1%87%D0%B8%D1%82%D0%B5%D0%BB%D1%8F.%0A%0A%D0%98%D0%BC%D1%8F:%20%0A%D0%A8%D0%BA%D0%BE%D0%BB%D0%B0%20/%20%D0%BE%D0%B1%D1%80%D0%B0%D0%B7%D0%BE%D0%B2%D0%B0%D1%82%D0%B5%D0%BB%D1%8C%D0%BD%D0%B0%D1%8F%20%D0%BE%D1%80%D0%B3%D0%B0%D0%BD%D0%B8%D0%B7%D0%B0%D1%86%D0%B8%D1%8F:%20%0A%D0%A1%D0%BB%D1%83%D0%B6%D0%B5%D0%B1%D0%BD%D0%B0%D1%8F%20%D0%BF%D0%BE%D1%87%D1%82%D0%B0:%20%0A%D0%94%D0%BE%D0%BB%D0%B6%D0%BD%D0%BE%D1%81%D1%82%D1%8C:%20">написать на почту</a>.</div>
   <div class="mt-auth-field"><label for="mt-auth-email">Электронная почта</label><input id="mt-auth-email" type="email" autocomplete="username" required></div>
   <div class="mt-auth-field"><label for="mt-auth-password">Пароль</label><input id="mt-auth-password" type="password" autocomplete="current-password" minlength="8" required></div>
   <button id="mt-auth-submit" type="submit">Войти</button>
@@ -1668,22 +1670,19 @@ async function mtLogin(email, password) {
 }
 let mtAuthMode = "login";
 const mtAuthToggle = document.getElementById("mt-auth-toggle");
-const mtAuthType = document.getElementById("mt-auth-type");
 function mtUpdateAuthForm(){
   const registering=mtAuthMode==="register";
   document.getElementById("mt-auth-title").textContent=registering?"Регистрация":"Вход в тренажёр";
-  document.getElementById("mt-auth-desc").textContent=registering?"Создай аккаунт. Ученики вступают в класс по коду учителя.":"Войди в свой аккаунт ученика или учителя, чтобы продолжить работу.";
+  document.getElementById("mt-auth-desc").textContent=registering?"Создай ученический аккаунт. После регистрации можно будет вступить в класс по коду учителя.":"Войди в свой аккаунт ученика или учителя, чтобы продолжить работу.";
   document.getElementById("mt-auth-name-wrap").hidden=!registering;
-  document.getElementById("mt-auth-type-wrap").hidden=!registering;
-  document.getElementById("mt-teacher-code-wrap").hidden=!registering||mtAuthType.value!=="teacher";
+  document.getElementById("mt-auth-teacher-note").hidden=!registering;
   document.getElementById("mt-auth-password").autocomplete=registering?"new-password":"current-password";
   document.getElementById("mt-auth-password").minLength=registering?8:1;
-  mtSubmit.textContent=registering?"Зарегистрироваться":"Войти";
+  mtSubmit.textContent=registering?"Зарегистрировать ученика":"Войти";
   mtAuthToggle.textContent=registering?"У меня уже есть аккаунт":"Создать аккаунт";
   mtSetMessage("");
 }
 mtAuthToggle.addEventListener("click",function(){mtAuthMode=mtAuthMode==="login"?"register":"login";mtUpdateAuthForm();});
-mtAuthType.addEventListener("change",mtUpdateAuthForm);
 mtForm.addEventListener("submit", async event => {
   event.preventDefault();
   mtSubmit.disabled = true;
@@ -1693,14 +1692,11 @@ mtForm.addEventListener("submit", async event => {
     const email=document.getElementById("mt-auth-email").value.trim().toLowerCase();
     const password=document.getElementById("mt-auth-password").value;
     if(mtAuthMode==="register"){
-      const accountType=mtAuthType.value;
       const metadata={
         display_name:document.getElementById("mt-auth-name").value.trim(),
-        account_type:accountType
+        account_type:"student"
       };
-      if(accountType==="teacher")metadata.teacher_invite_code=document.getElementById("mt-teacher-code").value.trim().toUpperCase();
       if(!metadata.display_name)throw new Error("Введи своё имя.");
-      if(accountType==="teacher"&&!metadata.teacher_invite_code)throw new Error("Для регистрации учителя нужен код приглашения.");
       const result=await mtRequest("/auth/v1/signup",{method:"POST",body:JSON.stringify({email,password,data:metadata})});
       const session=result.session||(result.access_token?result:null);
       if(session?.access_token){
