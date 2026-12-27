@@ -283,6 +283,19 @@ button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{backgroun
 #mt-auth-screen[hidden]{display:none!important}
 
 
+/* ===== Управление паролем ===== */
+#mt-password-required{max-width:520px;margin:10vh auto;padding:26px;background:#fff;border:1px solid #dfe6ed;border-radius:16px;box-shadow:0 12px 36px rgba(34,54,76,.09)}
+#mt-password-required h2{font-size:21px;color:#23384e;margin-bottom:8px}
+#mt-password-required p{font-size:13px;line-height:1.55;color:#718096;margin-bottom:16px}
+.mt-password-form{display:grid;gap:12px}
+.mt-password-form label{display:grid;gap:6px;font-size:12px;font-weight:700;color:#526579}
+.mt-password-input{display:flex;gap:6px}
+.mt-password-input input{flex:1;min-width:0;height:42px;padding:0 11px;border:1px solid #d4dee7;border-radius:8px;font:14px Inter,system-ui,sans-serif}
+.mt-password-input button{padding:0 11px;border:1px solid #d4e0e9;border-radius:8px;background:#edf4f9;color:#315d7e;font-size:12px}
+.mt-password-form>button{height:44px;border:0;border-radius:8px;background:#315f82;color:#fff;font-weight:700}
+.mt-password-help{font-size:11px;color:#7a8998}
+#mt-password-required[hidden]{display:none!important}
+
 /* ===== Кабинеты учителя и ученика ===== */
 #mt-dashboard{max-width:980px;margin:22px auto;padding:24px;background:#fff;border:1px solid #dfe6ed;border-radius:16px;box-shadow:0 12px 36px rgba(34,54,76,.09);color:#263b50}
 #mt-dashboard[hidden]{display:none!important}
@@ -333,7 +346,28 @@ button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{backgroun
   <div><p class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</p><h1 id="mt-dash-title">Кабинет</h1><p id="mt-dash-subtitle"></p></div>
   <div class="mt-dash-actions"><button type="button" class="mt-dash-btn" id="mt-dash-practice" hidden>Открыть тренажёр</button><button type="button" class="mt-dash-btn danger" id="mt-dash-logout">Выйти из аккаунта</button></div>
  </div>
- <div id="mt-dash-content"></div>
+ <section id="mt-password-required" hidden>
+ <p class="eyebrow">ЗАЩИТА АККАУНТА</p>
+ <h2>Создай новый пароль</h2>
+ <p>Для продолжения нужно заменить временный пароль. После сохранения старый пароль перестанет работать.</p>
+ <form id="mt-first-password-form" class="mt-password-form">
+  <label>Новый пароль <span class="mt-password-input"><input id="mt-first-password" type="password" minlength="8" autocomplete="new-password" required><button type="button" data-toggle-password="mt-first-password">Показать</button></span></label>
+  <label>Повтори новый пароль <span class="mt-password-input"><input id="mt-first-password-repeat" type="password" minlength="8" autocomplete="new-password" required><button type="button" data-toggle-password="mt-first-password-repeat">Показать</button></span></label>
+  <p class="mt-password-help">Минимум 8 символов. Не используй временный пароль повторно.</p>
+  <button type="submit">Сохранить новый пароль</button>
+ </form>
+ <p id="mt-first-password-message" role="status" aria-live="polite"></p>
+</section>
+<section class="mt-dash-card mt-dash-wide" id="mt-account-security">
+ <h2>Безопасность аккаунта</h2>
+ <form id="mt-change-password-form" class="mt-password-form">
+  <label>Текущий пароль <span class="mt-password-input"><input id="mt-current-password" type="password" autocomplete="current-password" required><button type="button" data-toggle-password="mt-current-password">Показать</button></span></label>
+  <label>Новый пароль <span class="mt-password-input"><input id="mt-new-password" type="password" minlength="8" autocomplete="new-password" required><button type="button" data-toggle-password="mt-new-password">Показать</button></span></label>
+  <label>Повтори новый пароль <span class="mt-password-input"><input id="mt-new-password-repeat" type="password" minlength="8" autocomplete="new-password" required><button type="button" data-toggle-password="mt-new-password-repeat">Показать</button></span></label>
+  <button type="submit" class="mt-dash-btn primary">Изменить пароль</button>
+ </form>
+</section>
+<div id="mt-dash-content"></div>
  <p class="mt-dash-message" id="mt-dash-message" role="status"></p>
 </section>
 
@@ -1457,6 +1491,19 @@ async function mtShowApp(session) {
   mtApp.style.visibility = "visible";
   mtApp.style.display = "none";
   mtDashboard.hidden = false;
+  const passwordGate = document.getElementById("mt-password-required");
+  const dashHead = document.querySelector(".mt-dash-head");
+  const dashContent = document.getElementById("mt-dash-content");
+  const dashMessage = document.getElementById("mt-dash-message");
+  passwordGate.hidden = !data.profile.must_change_password;
+  dashHead.hidden = !!data.profile.must_change_password;
+  dashContent.hidden = !!data.profile.must_change_password;
+  dashMessage.hidden = !!data.profile.must_change_password;
+  if (data.profile.must_change_password) {
+    document.getElementById("mt-first-password-form").onsubmit = mtHandleFirstPasswordChange;
+    return;
+  }
+  document.getElementById("mt-change-password-form").onsubmit = mtHandlePasswordChange;
   document.getElementById("mt-dash-title").textContent = data.profile.role === "teacher" ? "Кабинет учителя" : "Кабинет ученика";
   document.getElementById("mt-dash-subtitle").textContent = (data.profile.display_name || data.user.email || "Пользователь") + " · " + (data.profile.role === "teacher" ? "Учитель" : "Ученик");
   document.getElementById("mt-dash-logout").onclick = mtLogout;
@@ -1479,6 +1526,55 @@ async function mtShowApp(session) {
   else await mtRenderStudentDashboard();
   if (data.profile.must_change_password) mtDashMessage("Для этого аккаунта требуется сменить временный пароль.", true);
 }
+async function mtUpdateAuthPassword(newPassword) {
+  await mtRequest("/auth/v1/user", { method:"PUT", body:JSON.stringify({password:newPassword}) }, mtCurrentSession.access_token);
+  await mtDb("/rest/v1/rpc/complete_own_password_change", {method:"POST",body:{}});
+  const refreshed = await mtRefreshSession(mtCurrentSession);
+  if (refreshed) mtCurrentSession = refreshed;
+}
+async function mtHandleFirstPasswordChange(event) {
+  event.preventDefault();
+  const a=document.getElementById("mt-first-password").value;
+  const b=document.getElementById("mt-first-password-repeat").value;
+  const msg=document.getElementById("mt-first-password-message");
+  if(a.length<8){msg.textContent="Пароль должен содержать минимум 8 символов.";return;}
+  if(a!==b){msg.textContent="Пароли не совпадают.";return;}
+  const btn=this.querySelector("button[type=submit]");btn.disabled=true;msg.textContent="Сохраняем...";
+  try {
+    await mtUpdateAuthPassword(a);
+    const fresh=await mtLoadProfile(mtCurrentSession);
+    mtCurrentUserData=fresh;
+    await mtShowApp(mtCurrentSession);
+  } catch(err){msg.textContent="Не удалось изменить пароль: "+err.message;}
+  finally{btn.disabled=false;}
+}
+async function mtHandlePasswordChange(event) {
+  event.preventDefault();
+  const current=document.getElementById("mt-current-password").value;
+  const a=document.getElementById("mt-new-password").value;
+  const b=document.getElementById("mt-new-password-repeat").value;
+  if(a.length<8){mtDashMessage("Новый пароль должен содержать минимум 8 символов.",true);return;}
+  if(a!==b){mtDashMessage("Новые пароли не совпадают.",true);return;}
+  if(a===current){mtDashMessage("Новый пароль должен отличаться от текущего.",true);return;}
+  const btn=this.querySelector("button[type=submit]");btn.disabled=true;
+  try {
+    const verified=await mtLogin(mtCurrentUserData.user.email,current);
+    if(!verified.access_token)throw new Error("Не удалось подтвердить текущий пароль.");
+    await mtUpdateAuthPassword(a);
+    this.reset();
+    mtDashMessage("Пароль успешно изменён. Старый пароль больше не действует.",false);
+  } catch(err){mtDashMessage("Не удалось изменить пароль: "+err.message,true);}
+  finally{btn.disabled=false;}
+}
+document.addEventListener("click",function(event){
+  const button=event.target.closest("[data-toggle-password]");
+  if(!button)return;
+  const input=document.getElementById(button.dataset.togglePassword);
+  if(!input)return;
+  input.type=input.type==="password"?"text":"password";
+  button.textContent=input.type==="password"?"Показать":"Скрыть";
+});
+
 function mtShowNotice(message) {
   const node = document.createElement("p");
   node.textContent = message;
