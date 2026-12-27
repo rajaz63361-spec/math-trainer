@@ -449,7 +449,7 @@ button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{backgroun
 <h2>Сессия завершена</h2>
 <p id="final-score">Ваш результат: 0 из 10</p>
 <p class="modal-meta">Сделайте скриншот этого окна, чтобы сохранить или отправить результат.</p>
-<button type="button" onclick="window.mtAssignmentCompleted?window.mtReturnToDashboard():restartSession()" style="background:#2ecc71;padding:12px 25px;font-size:1rem">Пройти заново / вернуться в кабинет</button>
+<button type="button" id="finish-action" onclick="restartSession()" style="background:#2ecc71;padding:12px 25px;font-size:1rem">Пройти заново</button>
 </div>
 <div class="footer-contact">
 По вопросам и предложениям: <a href="mailto:rajaz63361@gmail.com">rajaz63361@gmail.com</a>
@@ -940,8 +940,18 @@ function showFinalModal() {
  document.getElementById('final-score').innerHTML=`Тема: <b>${topicTitle}</b><br>Ваш итоговый результат:<br><b style="font-size:2rem;color:#2ecc71;">${correctCount}</b> из ${maxTasks} правильных<br>Время: <b>${duration}</b><span class="modal-meta">Выполнено: ${dateStr}</span>`;
  document.getElementById('finish-modal').style.display='flex';
  const finishDetails={correctCount:correctCount,totalCount:maxTasks,durationSeconds:Math.floor((Date.now()-sessionStartedAt)/1000),topic:topicTitle};
- if(window.mtAssignmentMode&&typeof window.mtSubmitAssignmentResult==="function"){
-  window.mtSubmitAssignmentResult(finishDetails);
+ const finishButton=document.getElementById('finish-action');
+ if(window.mtAssignmentMode){
+  if(finishButton){finishButton.disabled=true;finishButton.textContent='Отправляем результат...';finishButton.onclick=null;}
+  if(typeof window.mtSubmitAssignmentResult==="function")window.mtSubmitAssignmentResult(finishDetails);
+  else{
+   const note=document.querySelector("#finish-modal .modal-meta");
+   if(note)note.textContent='Ошибка: модуль отправки результата не загрузился. Не закрывай это окно и обнови страницу.';
+   if(finishButton){finishButton.disabled=true;finishButton.textContent='Ошибка отправки';}
+  }
+ }else if(finishButton){
+  finishButton.disabled=false;finishButton.textContent='Пройти заново';
+  finishButton.onclick=restartSession;
  }
  playVibrate([50,30,50,30,80]);
 }
@@ -956,7 +966,7 @@ showFinalModal();
 }
 }
 function restartSession() {
-if(window.mtAssignmentMode&&window.mtAssignmentCompleted)return;
+if(window.mtAssignmentMode)return;
 window.mtAssignmentFinishTriggered=false;
 currentTaskIndex = 1;
 correctCount = 0;
@@ -1598,35 +1608,54 @@ async function mtRenderStudentDashboard() {
 }
 window.mtReturnToDashboard=function(){window.mtAssignmentMode=false;window.mtAssignmentCompleted=false;window.mtAssignmentFinishTriggered=false;mtActiveAssignmentStudentId=null;mtAssignmentSubmissionState="idle";document.getElementById("finish-modal").style.display="none";document.getElementById("mode-select").disabled=false;document.getElementById("topic-select").disabled=false;document.getElementById("new-example-btn").hidden=false;mtApp.style.display="none";mtDashboard.hidden=false;mtRenderStudentDashboard().catch(function(err){mtDashMessage("Не удалось обновить кабинет: "+err.message,true);});window.scrollTo(0,0);};
 window.mtSubmitAssignmentResult=async function(d){
-  if(!mtActiveAssignmentStudentId||!mtCurrentSession||mtAssignmentSubmissionState==='saving'||mtAssignmentSubmissionState==='saved')return;
-  const assignmentStudentId=mtActiveAssignmentStudentId;
-  mtAssignmentSubmissionState='saving';
   const modal=document.getElementById('finish-modal');
   const modalNote=document.querySelector("#finish-modal .modal-meta");
-  const oldRetry=document.getElementById('mt-assignment-retry');if(oldRetry)oldRetry.remove();
+  const finishButton=document.getElementById('finish-action');
+  if(mtAssignmentSubmissionState==='saving'||mtAssignmentSubmissionState==='saved')return;
+  if(!mtActiveAssignmentStudentId||!mtCurrentSession){
+    mtAssignmentSubmissionState='error';
+    const reason=!mtActiveAssignmentStudentId?'Потерян идентификатор назначенного задания.':'Сессия пользователя недоступна.';
+    if(modalNote)modalNote.textContent='Результат не отправлен: '+reason+' Не закрывай окно, обнови страницу и повтори вход в задание.';
+    if(finishButton){finishButton.disabled=true;finishButton.textContent='Не удалось отправить';}
+    console.error('[assignment-submit] missing context',{hasAssignmentId:!!mtActiveAssignmentStudentId,hasSession:!!mtCurrentSession});
+    return;
+  }
+  const assignmentStudentId=mtActiveAssignmentStudentId;
+  const payload={
+    assignment_student_id:assignmentStudentId,
+    correct_count:Math.max(0,Math.min(Number(d.correctCount)||0,Number(d.totalCount)||1)),
+    total_count:Math.max(1,Number(d.totalCount)||1),
+    duration_seconds:Math.max(0,Number(d.durationSeconds)||0)
+  };
+  mtAssignmentSubmissionState='saving';
   if(modalNote)modalNote.textContent='Отправляем результат учителю...';
+  if(finishButton){finishButton.disabled=true;finishButton.textContent='Отправляем результат...';}
+  console.info('[assignment-submit] started',{assignmentStudentId,payload});
   try{
-    const existing=await mtDb('/rest/v1/results?assignment_student_id=eq.'+encodeURIComponent(assignmentStudentId)+'&select=id&limit=1');
-    if(!existing.length){
-      await mtDb('/rest/v1/results',{method:'POST',headers:{'Prefer':'return=minimal'},body:{
-        assignment_student_id:assignmentStudentId,
-        correct_count:Math.max(0,Math.min(Number(d.correctCount)||0,Number(d.totalCount)||1)),
-        total_count:Math.max(1,Number(d.totalCount)||1),
-        duration_seconds:Math.max(0,Number(d.durationSeconds)||0)
-      }});
-    }
-    await mtDb('/rest/v1/assignment_students?id=eq.'+encodeURIComponent(assignmentStudentId),{method:'PATCH',headers:{'Prefer':'return=minimal'},body:{status:'completed'}});
+    // Atomic idempotent insert: the database unique index prevents duplicate results.
+    await mtDb('/rest/v1/results?on_conflict=assignment_student_id',{
+      method:'POST',
+      headers:{'Prefer':'resolution=ignore-duplicates,return=minimal'},
+      body:payload
+    });
+    console.info('[assignment-submit] result row stored or already existed',{assignmentStudentId});
+    await mtDb('/rest/v1/assignment_students?id=eq.'+encodeURIComponent(assignmentStudentId),{
+      method:'PATCH',
+      headers:{'Prefer':'return=minimal'},
+      body:{status:'completed'}
+    });
     mtAssignmentSubmissionState='saved';
     window.mtAssignmentCompleted=true;
     if(modalNote)modalNote.textContent='Результат сохранён и отправлен учителю.';
-    const retry=document.getElementById('mt-assignment-retry');if(retry)retry.remove();
+    if(finishButton){finishButton.disabled=false;finishButton.textContent='Вернуться в кабинет';finishButton.onclick=window.mtReturnToDashboard;}
     mtDashMessage('Результат отправлен учителю.',false);
     mtActiveAssignmentStudentId=null;
+    console.info('[assignment-submit] completed',{assignmentStudentId});
   }catch(err){
     mtAssignmentSubmissionState='error';
-    if(modalNote)modalNote.textContent='Не удалось отправить результат: '+err.message+'. Можно повторить отправку.';
-    let retry=document.getElementById('mt-assignment-retry');
-    if(!retry){retry=document.createElement('button');retry.id='mt-assignment-retry';retry.type='button';retry.className='mt-dash-btn primary';retry.textContent='Повторить отправку';retry.addEventListener('click',function(){window.mtSubmitAssignmentResult(d);});modal.appendChild(retry);}
+    console.error('[assignment-submit] failed',{assignmentStudentId,error:err?.message||String(err)});
+    if(modalNote)modalNote.textContent='Не удалось отправить результат: '+err.message+'. Нажми «Повторить отправку».';
+    if(finishButton){finishButton.disabled=false;finishButton.textContent='Повторить отправку';finishButton.onclick=function(){window.mtSubmitAssignmentResult(d);};}
     mtDashMessage('Не удалось сохранить результат: '+err.message,true);
   }
 };
