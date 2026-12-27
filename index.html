@@ -548,7 +548,7 @@ return { base: base, exp: exp, val: Math.pow(base, exp) };
 }
 function legacyGenerateExample() {
 if (!currentOperation) return;
-maxTasks = parseInt(document.getElementById('total-tasks-select').value);
+if(!window.mtAssignmentMode)maxTasks = parseInt(document.getElementById('total-tasks-select').value);
 document.getElementById('result-msg').innerHTML = '';
 document.getElementById('check-btn').style.display = 'flex';
 document.getElementById('next-btn').style.display = 'none';
@@ -914,6 +914,8 @@ function formatSessionDuration(ms) {
  return minutes+' мин '+String(seconds).padStart(2,'0')+' сек';
 }
 function showFinalModal() {
+ if(window.mtAssignmentFinishTriggered)return;
+ window.mtAssignmentFinishTriggered=true;
  const now=new Date();
  const dateStr=now.toLocaleDateString('ru-RU')+' '+now.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
  const topicTitle=operationNames[currentOperation]||'Математика';
@@ -934,6 +936,8 @@ showFinalModal();
 }
 }
 function restartSession() {
+if(window.mtAssignmentMode&&window.mtAssignmentCompleted)return;
+window.mtAssignmentFinishTriggered=false;
 currentTaskIndex = 1;
 correctCount = 0;
 sessionStartedAt = Date.now();
@@ -1143,7 +1147,7 @@ const fractionWorksheetTasks=[{html:fractionHtml({n:1,d:3})+' + '+fractionHtml({
 {html:'Приведи к общему знаменателю: '+fractionHtml({n:6,d:17})+' и '+fractionHtml({n:2,d:11}),answer:[{n:66,d:187},{n:34,d:187}],note:'№ 5.389 д. Заполни обе дроби.'},
 {html:'Приведи к общему знаменателю: '+fractionHtml({n:17,d:24})+' и '+fractionHtml({n:5,d:8}),answer:[{n:17,d:24},{n:15,d:24}],note:'№ 5.389 е. Заполни обе дроби.'}];
 function generateExample(){
- maxTasks=parseInt(document.getElementById('total-tasks-select').value,10)||10;
+ if(!window.mtAssignmentMode)maxTasks=parseInt(document.getElementById('total-tasks-select').value,10)||10;
  if(fractionMode==='arithmetic'){
   document.getElementById('fraction-task').hidden=true;document.getElementById('fraction-task').style.display='none';
   document.getElementById('fraction-answer').hidden=true;document.getElementById('fraction-answer').style.display='none';
@@ -1225,7 +1229,10 @@ function bindFractionAnswerInputs(){
  });
  if(solutionMatrix[0])setTimeout(()=>solutionMatrix[0].focus(),80);
 }
-function generateAnotherExample(){generateExample();}
+function generateAnotherExample(){
+ if(window.mtAssignmentMode){const msg=document.getElementById('result-msg');msg.textContent='В назначенном задании нельзя пропускать примеры. Используй «Следующее задание» после проверки ответа.';msg.className='incorrect-text';return;}
+ generateExample();
+}
 const originalFractionCheck=checkAnswer;
 function checkAnswer(){
  if(fractionMode==='arithmetic'){legacyCheckAnswer();return;}
@@ -1308,6 +1315,7 @@ let mtCurrentSession = null;
 let mtCurrentUserData = null;
 let mtSelectedClassId = null;
 let mtActiveAssignmentStudentId = null;
+let mtAssignmentSubmissionState = 'idle';
 function mtDashMessage(message, error) {
   const el = document.getElementById("mt-dash-message");
   el.textContent = message || "";
@@ -1498,23 +1506,23 @@ async function mtRenderStudentDashboard() {
     const taskBox=document.getElementById("mt-student-tasks");
     if(!links.length)taskBox.innerHTML='<div class="mt-dash-empty">Учитель пока не назначил заданий.</div>';
     else taskBox.innerHTML='<div class="mt-dash-list">'+links.map(function(l){const t=byId[l.assignment_id]||{};return '<div class="mt-dash-item"><span><strong>'+mtEsc(t.title||"Задание")+'</strong><small>'+mtEsc(({"arithmetic|add":"Обычные вычисления: сложение","arithmetic|sub":"Обычные вычисления: вычитание","arithmetic|mul":"Обычные вычисления: умножение","arithmetic|div":"Обычные вычисления: деление","calc|addsub":"Сложение и вычитание дробей","calc|mixed":"Смешанные числа","calc|brackets":"Выражения со скобками","calc|worksheet":"Примеры из учебника","fractions|reduce":"Сокращение дробей","fractions|multiply":"Умножение дробей","fractions|target":"Заданный знаменатель","fractions|common":"Общий знаменатель","fractions|worksheet":"Примеры из учебника","addsub":"Сложение и вычитание дробей","mixed":"Смешанные числа","brackets":"Выражения со скобками"})[t.topic]||t.topic||"Математика")+' · '+(t.question_count||10)+' примеров</small></span><button type="button" class="mt-dash-btn primary" data-start-assignment="'+mtEsc(l.id)+'">Начать</button></div>';}).join("")+'</div>';
-    taskBox.querySelectorAll("[data-start-assignment]").forEach(function(btn){btn.addEventListener("click",async function(){mtActiveAssignmentStudentId=btn.dataset.startAssignment;try{await mtDb("/rest/v1/assignment_students?id=eq."+encodeURIComponent(mtActiveAssignmentStudentId),{method:"PATCH",headers:{"Prefer":"return=minimal"},body:{status:"started"}});}catch(err){mtDashMessage(err.message,true);return;}const link=links.find(function(x){return x.id===mtActiveAssignmentStudentId;});const task=link&&byId[link.assignment_id];if(task){maxTasks=Number(task.question_count)||10;const countSelect=document.getElementById("total-tasks-select");if(!Array.from(countSelect.options).some(function(o){return Number(o.value)===maxTasks;})){const opt=document.createElement("option");opt.value=String(maxTasks);opt.textContent=String(maxTasks);countSelect.appendChild(opt);}countSelect.value=String(maxTasks);const chosen=String(task.topic||"calc|addsub").split("|");const assignedMode=chosen.length>1?chosen[0]:"calc";const assignedTopic=chosen.length>1?chosen[1]:chosen[0];document.getElementById("mode-select").value=assignedMode;fractionMode=assignedMode;fractionSetTopicOptions();document.getElementById("topic-select").value=assignedTopic;fractionTopic=assignedTopic;}mtDashboard.hidden=true;mtApp.style.display="block";restartSession();window.scrollTo(0,0);});});
+    taskBox.querySelectorAll("[data-start-assignment]").forEach(function(btn){btn.addEventListener("click",async function(){mtActiveAssignmentStudentId=btn.dataset.startAssignment;mtAssignmentSubmissionState='idle';window.mtAssignmentMode=true;window.mtAssignmentCompleted=false;window.mtAssignmentFinishTriggered=false;try{await mtDb("/rest/v1/assignment_students?id=eq."+encodeURIComponent(mtActiveAssignmentStudentId),{method:"PATCH",headers:{"Prefer":"return=minimal"},body:{status:"started"}});}catch(err){mtActiveAssignmentStudentId=null;window.mtAssignmentMode=false;mtDashMessage(err.message,true);return;}const link=links.find(function(x){return x.id===mtActiveAssignmentStudentId;});const task=link&&byId[link.assignment_id];if(!task){mtActiveAssignmentStudentId=null;window.mtAssignmentMode=false;mtDashMessage('Не удалось найти назначенное задание. Обнови кабинет.',true);return;}maxTasks=Math.max(1,Number(task.question_count)||10);const countSelect=document.getElementById("total-tasks-select");if(!Array.from(countSelect.options).some(function(o){return Number(o.value)===maxTasks;})){const opt=document.createElement("option");opt.value=String(maxTasks);opt.textContent=String(maxTasks);countSelect.appendChild(opt);}countSelect.value=String(maxTasks);const chosen=String(task.topic||"calc|addsub").split("|");const assignedMode=chosen.length>1?chosen[0]:"calc";const assignedTopic=chosen.length>1?chosen[1]:chosen[0];document.getElementById("mode-select").value=assignedMode;document.getElementById("mode-select").disabled=true;fractionMode=assignedMode;fractionSetTopicOptions();document.getElementById("topic-select").value=assignedTopic;document.getElementById("topic-select").disabled=true;fractionTopic=assignedTopic;document.getElementById('new-example-btn').hidden=true;mtDashboard.hidden=true;mtApp.style.display="block";restartSession();window.scrollTo(0,0);});});
     const results=await mtDb("/rest/v1/results?select=correct_count,total_count,duration_seconds,completed_at&order=completed_at.desc&limit=30");
     const resultBox=document.getElementById("mt-student-results");
     resultBox.innerHTML=results.length?'<table class="mt-dash-table"><thead><tr><th>Результат</th><th>Время</th><th>Дата</th></tr></thead><tbody>'+results.map(function(r){return '<tr><td>'+r.correct_count+' / '+r.total_count+'</td><td>'+r.duration_seconds+' сек.</td><td>'+new Date(r.completed_at).toLocaleDateString("ru-RU")+'</td></tr>';}).join("")+'</tbody></table>':'<div class="mt-dash-empty">Здесь появятся результаты после выполнения заданий.</div>';
   }catch(err){mtDashMessage("Не удалось загрузить кабинет: "+err.message,true);}
 }
 window.addEventListener("mt-session-finished",async function(event){
-  if(!mtActiveAssignmentStudentId||!mtCurrentSession)return;
+  if(!mtActiveAssignmentStudentId||!mtCurrentSession||mtAssignmentSubmissionState==='saving'||mtAssignmentSubmissionState==='saved')return;
+  const assignmentStudentId=mtActiveAssignmentStudentId;mtAssignmentSubmissionState='saving';
+  const modalNote=document.querySelector("#finish-modal .modal-meta");if(modalNote)modalNote.textContent='Отправляем результат учителю...';
   try{
     const d=event.detail||{};
-    await mtDb("/rest/v1/results",{method:"POST",headers:{"Prefer":"return=minimal"},body:{assignment_student_id:mtActiveAssignmentStudentId,correct_count:Number(d.correctCount)||0,total_count:Number(d.totalCount)||maxTasks,duration_seconds:Number(d.durationSeconds)||0}});
-    await mtDb("/rest/v1/assignment_students?id=eq."+encodeURIComponent(mtActiveAssignmentStudentId),{method:"PATCH",headers:{"Prefer":"return=minimal"},body:{status:"completed"}});
-    const modalNote=document.querySelector("#finish-modal .modal-meta");
-    if(modalNote)modalNote.textContent="Результат сохранён и отправлен учителю.";
-    mtDashMessage("Результат отправлен учителю.");
-    mtActiveAssignmentStudentId=null;
-  }catch(err){const modalNote=document.querySelector("#finish-modal .modal-meta");if(modalNote)modalNote.textContent="Не удалось отправить результат: "+err.message;mtDashMessage("Не удалось сохранить результат: "+err.message,true);}
+    const existing=await mtDb('/rest/v1/results?assignment_student_id=eq.'+encodeURIComponent(assignmentStudentId)+'&select=id&limit=1');
+    if(!existing.length)await mtDb('/rest/v1/results',{method:'POST',headers:{'Prefer':'return=minimal'},body:{assignment_student_id:assignmentStudentId,correct_count:Math.max(0,Math.min(Number(d.correctCount)||0,Number(d.totalCount)||maxTasks)),total_count:Math.max(1,Number(d.totalCount)||maxTasks),duration_seconds:Math.max(0,Number(d.durationSeconds)||0)}});
+    await mtDb('/rest/v1/assignment_students?id=eq.'+encodeURIComponent(assignmentStudentId),{method:'PATCH',headers:{'Prefer':'return=minimal'},body:{status:'completed'}});
+    mtAssignmentSubmissionState='saved';window.mtAssignmentCompleted=true;if(modalNote)modalNote.textContent='Результат сохранён и отправлен учителю.';mtDashMessage('Результат отправлен учителю.',false);mtActiveAssignmentStudentId=null;
+  }catch(err){mtAssignmentSubmissionState='error';if(modalNote)modalNote.textContent='Не удалось отправить результат: '+err.message+'. Не закрывай окно, повтори отправку после восстановления соединения.';mtDashMessage('Не удалось сохранить результат: '+err.message,true);}
 });
 
 const mtForm = document.getElementById("mt-auth-form");
@@ -1593,7 +1601,7 @@ async function mtShowApp(session) {
   document.getElementById("mt-delete-account-form").onsubmit = mtDeleteOwnAccount;
   const practice = document.getElementById("mt-dash-practice");
   practice.hidden = data.profile.role !== "student";
-  practice.onclick = function(){ mtDashboard.hidden = true; mtApp.style.display = "block"; window.scrollTo(0,0); };
+  practice.onclick = function(){ mtActiveAssignmentStudentId=null;mtAssignmentSubmissionState='idle';window.mtAssignmentMode=false;window.mtAssignmentCompleted=false;mtDashboard.hidden = true; mtApp.style.display = "block"; document.getElementById('mode-select').disabled=false;document.getElementById('topic-select').disabled=false;document.getElementById('new-example-btn').hidden=false;window.scrollTo(0,0); };
   let bar = document.getElementById("mt-auth-user");
   if (!bar) { bar = document.createElement("div"); bar.id = "mt-auth-user"; mtApp.prepend(bar); }
   bar.style.display = "flex";
