@@ -275,7 +275,6 @@ button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{backgroun
 #mt-auth-submit{width:100%;height:46px;margin-top:5px;border-radius:9px;background:#315f82;color:#fff;font-size:14px}
 #mt-auth-submit:disabled{opacity:.6;cursor:wait}
 .mt-auth-toggle{width:100%;margin-top:9px;height:42px;border:1px solid #d4e0e9;border-radius:9px;background:#edf4f9;color:#315d7e;font-size:13px;font-weight:700}
-#mt-auth-resend[hidden]{display:none!important}
 .mt-auth-field select{width:100%;height:44px;padding:0 12px;border:1px solid #d4dee7;border-radius:8px;background:#fff;color:#263b50;font:14px Inter,system-ui,sans-serif}
 .mt-auth-field[hidden]{display:none!important}
 #mt-auth-message{min-height:20px;margin-top:12px;font-size:12px;line-height:1.5;color:#b64b4b}
@@ -354,7 +353,6 @@ button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{backgroun
   <button id="mt-auth-submit" type="submit">Войти</button>
   <button id="mt-auth-toggle" type="button" class="mt-auth-toggle">Создать аккаунт</button>
   <p id="mt-auth-message" role="status" aria-live="polite"></p>
-  <button id="mt-auth-resend" type="button" class="mt-auth-toggle" hidden>Отправить письмо ещё раз</button>
  </form>
 </div>
 
@@ -1721,20 +1719,7 @@ function mtUpdateAuthForm(){
   mtAuthToggle.textContent=registering?"У меня уже есть аккаунт":"Создать аккаунт";
   mtSetMessage("");
 }
-mtAuthToggle.addEventListener("click",function(){mtAuthMode=mtAuthMode==="login"?"register":"login";document.getElementById("mt-auth-resend").hidden=true;mtUpdateAuthForm();});
-document.getElementById("mt-auth-resend").addEventListener("click",async function(){
-  const email=document.getElementById("mt-auth-email").value.trim().toLowerCase();
-  if(!email){mtSetMessage("Сначала введи адрес электронной почты.");return;}
-  const button=this;button.disabled=true;
-  try{
-    const redirectTo="https://rajaz63361-spec.github.io/math-trainer/";
-    await mtRequest("/auth/v1/resend?redirect_to="+encodeURIComponent(redirectTo),{method:"POST",body:JSON.stringify({type:"signup",email})});
-    mtSetMessage("Новое письмо отправлено. Проверь входящие и папку «Спам».",false);
-  }catch(error){
-    const text=String(error.message||"");
-    mtSetMessage(/after \d+ seconds|over_email_send_rate_limit|security purposes/i.test(text)?"Письмо уже отправлялось недавно. Подожди немного и попробуй снова.":text,true);
-  }finally{button.disabled=false;}
-});
+mtAuthToggle.addEventListener("click",function(){mtAuthMode=mtAuthMode==="login"?"register":"login";mtUpdateAuthForm();});
 mtForm.addEventListener("submit", async event => {
   event.preventDefault();
   mtSubmit.disabled = true;
@@ -1749,16 +1734,14 @@ mtForm.addEventListener("submit", async event => {
         account_type:"student"
       };
       if(!metadata.display_name)throw new Error("Введи своё имя.");
-      const redirectTo="https://rajaz63361-spec.github.io/math-trainer/";
-      const result=await mtRequest("/auth/v1/signup?redirect_to="+encodeURIComponent(redirectTo),{method:"POST",body:JSON.stringify({email,password,data:metadata})});
+      const result=await mtRequest("/auth/v1/signup",{method:"POST",body:JSON.stringify({email,password,data:metadata})});
       const session=result.session||(result.access_token?result:null);
-      if(session?.access_token){
-        mtSaveSession(null);
-        throw new Error("Подтверждение почты сейчас не включено в настройках сервиса. Аккаунт не будет допущен к тренажёру до включения подтверждения email администратором.");
+      if(!session?.access_token){
+        throw new Error("Supabase всё ещё требует подтверждение почты. Чтобы регистрация проходила сразу, отключи Confirm email в настройках Auth.");
       }
-      mtAuthMode="login";mtUpdateAuthForm();
-      document.getElementById("mt-auth-resend").hidden=false;
-      mtSetMessage("Письмо со ссылкой подтверждения отправлено на "+email+". Открой письмо и перейди по ссылке. После подтверждения вернись на сайт.",false);
+      mtSaveSession(session);
+      await mtShowApp(session);
+      mtDashMessage("Аккаунт создан. Добро пожаловать в тренажёр.",false);
     }else{
       const session=await mtLogin(email,password);
       mtSaveSession(session);
@@ -1767,12 +1750,9 @@ mtForm.addEventListener("submit", async event => {
   } catch (error) {
     mtSaveSession(null);
     const raw=String(error.message||"");
-    const friendly=/after \d+ seconds|over_email_send_rate_limit|security purposes/i.test(raw)
-      ?"Письмо уже отправлялось недавно. Подожди немного, затем нажми «Отправить письмо ещё раз»."
-      :(/user already registered|already been registered/i.test(raw)
-        ?"Этот адрес уже зарегистрирован. Если почта ещё не подтверждена, нажми «Отправить письмо ещё раз»."
-        :(raw || (mtAuthMode==="register"?"Не удалось зарегистрироваться.":"Не удалось войти.")));
-    if(/already registered|подтверждена|Письмо уже отправлялось/i.test(friendly))document.getElementById("mt-auth-resend").hidden=false;
+    const friendly=/user already registered|already been registered/i.test(raw)
+      ?"Этот адрес уже зарегистрирован. Попробуй войти в существующий аккаунт."
+      :(raw || (mtAuthMode==="register"?"Не удалось зарегистрироваться.":"Не удалось войти."));
     mtSetMessage(friendly);
   } finally {
     mtSubmit.disabled = false;
@@ -1781,38 +1761,6 @@ mtForm.addEventListener("submit", async event => {
 });
 (async function mtInitAuth() {
   mtApp.style.visibility = "hidden";
-  try {
-    const hashParams=new URLSearchParams(window.location.hash.replace(/^#/,""));
-    const queryParams=new URLSearchParams(window.location.search);
-    const callbackError=hashParams.get("error_description")||queryParams.get("error_description")||hashParams.get("error")||queryParams.get("error");
-    const callbackErrorCode=hashParams.get("error_code")||queryParams.get("error_code")||"";
-    if(callbackError){
-      history.replaceState(null,"",window.location.pathname+window.location.search.split("?")[0]);
-      const expired=/otp_expired|access_denied|expired|invalid/i.test(callbackErrorCode+" "+callbackError);
-      mtSetMessage(expired
-        ?"Ссылка подтверждения уже истекла или была использована. Введи свою почту и нажми «Отправить письмо ещё раз». Открой только самое последнее письмо."
-        :"Не удалось подтвердить почту: "+callbackError,true);
-      document.getElementById("mt-auth-resend").hidden=false;
-      return;
-    }
-    const callbackAccess=hashParams.get("access_token");
-    const callbackRefresh=hashParams.get("refresh_token");
-    const callbackType=hashParams.get("type");
-    if(callbackAccess&&callbackRefresh&&callbackType==="signup"){
-      const user=await mtRequest("/auth/v1/user",{},callbackAccess);
-      const confirmedSession={access_token:callbackAccess,refresh_token:callbackRefresh,token_type:"bearer",expires_in:Math.max(60,Number(hashParams.get("expires_in")||3600)),expires_at:Math.floor(Date.now()/1000)+Math.max(60,Number(hashParams.get("expires_in")||3600)),user};
-      mtSaveSession(confirmedSession);
-      history.replaceState(null,"",window.location.pathname+window.location.search);
-      await mtShowApp(confirmedSession);
-      mtDashMessage("Регистрация пройдена. Почта подтверждена. Можете продолжить.");
-      return;
-    }
-  } catch(callbackError) {
-    mtSaveSession(null);
-    history.replaceState(null,"",window.location.pathname+window.location.search);
-    mtSetMessage("Не удалось подтвердить почту: "+callbackError.message,true);
-    return;
-  }
   const session = mtGetSession();
   if (!session) return;
   try {
