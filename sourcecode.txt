@@ -337,6 +337,12 @@ button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{backgroun
 .mt-student-back{margin:0 0 16px;padding:8px 11px;background:#edf4f9;color:#315d7e;border:1px solid #d5e4ef;border-radius:8px;font-size:12px;font-weight:650;cursor:pointer}
 .mt-student-panel>.mt-dash-card{margin-top:14px}
 @media(max-width:520px){.mt-student-nav{grid-template-columns:1fr 1fr;gap:9px}.mt-student-tile{min-height:126px;padding:13px}.mt-student-tile strong{font-size:13px}.mt-student-tile small{font-size:10px}}
+.mt-class-row{display:flex;align-items:stretch;gap:7px;margin:0 0 7px}
+.mt-class-open{flex:1;min-width:0;width:auto!important;text-align:left;cursor:pointer}
+.mt-class-delete{flex:0 0 auto;padding:8px 11px;border:1px solid #e6caca;border-radius:8px;background:#fff7f7;color:#a44747;font:600 11px Inter,system-ui,sans-serif;cursor:pointer}
+.mt-class-delete:hover{background:#fceeee;border-color:#d9aaaa}
+.mt-class-delete:disabled{opacity:.55;cursor:wait}
+@media(max-width:520px){.mt-class-row{gap:5px}.mt-class-delete{padding:7px 8px;font-size:10px}}
 .mt-teacher-nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 14px;padding:7px;background:#edf3f7;border:1px solid #dce6ed;border-radius:10px}
 .mt-teacher-tab{border:0;border-radius:7px;padding:10px 14px;background:transparent;color:#48647b;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
 .mt-teacher-tab[aria-selected="true"]{background:#fff;color:#245f91;box-shadow:0 1px 4px #20384b1c}
@@ -1404,7 +1410,7 @@ async function mtRenderTeacherDashboard() {
   const list = document.getElementById("mt-class-list");
   const selects = [document.getElementById("mt-add-class-select"),document.getElementById("mt-assignment-class")];
   if (!classes.length) list.innerHTML = '<div class="mt-dash-empty">Пока нет классов. Создай первый класс.</div>';
-  else list.innerHTML = classes.map(function(c){return '<button type="button" class="mt-dash-item" data-class-id="'+mtEsc(c.id)+'" style="width:100%;text-align:left;cursor:pointer"><span><strong>'+mtEsc(c.name)+'</strong><small>Код для учеников: <b>'+mtEsc(c.invite_code)+'</b> · Открыть класс</small></span><span class="mt-dash-role">КЛАСС</span></button>';}).join("");
+  else list.innerHTML = classes.map(function(c){return '<div class="mt-class-row"><button type="button" class="mt-dash-item mt-class-open" data-class-id="'+mtEsc(c.id)+'"><span><strong>'+mtEsc(c.name)+'</strong><small>Код для учеников: <b>'+mtEsc(c.invite_code)+'</b> · Открыть класс</small></span><span class="mt-dash-role">КЛАСС</span></button><button type="button" class="mt-class-delete" data-delete-class-id="'+mtEsc(c.id)+'" aria-label="Удалить класс '+mtEsc(c.name)+'" title="Удалить класс">Удалить</button></div>';}).join("");
   selects.forEach(function(sel){sel.innerHTML = classes.map(function(c){return '<option value="'+mtEsc(c.id)+'">'+mtEsc(c.name)+'</option>';}).join("") || '<option value="">Сначала создай класс</option>';});
   if (classes.length) {
     mtSelectedClassId = mtSelectedClassId && classes.some(function(c){return c.id===mtSelectedClassId;}) ? mtSelectedClassId : classes[0].id;
@@ -1413,6 +1419,25 @@ async function mtRenderTeacherDashboard() {
     await mtRenderTeacherClass(mtSelectedClassId);
   }
   list.querySelectorAll("[data-class-id]").forEach(function(btn){btn.addEventListener("click",async function(){mtSelectedClassId=btn.dataset.classId;document.getElementById("mt-add-class-select").value=mtSelectedClassId;document.getElementById("mt-assignment-class").value=mtSelectedClassId;await mtRenderTeacherClass(mtSelectedClassId);});});
+  list.querySelectorAll("[data-delete-class-id]").forEach(function(btn){
+    btn.addEventListener("click",async function(){
+      const classId=btn.dataset.deleteClassId;
+      const item=classes.find(function(c){return c.id===classId;});
+      if(!item)return;
+      const confirmed=window.confirm('Удалить класс «'+item.name+'»?\\n\\nБудут удалены участники класса, назначенные в нём задания и результаты по этим заданиям. Аккаунты учеников останутся. Это действие нельзя отменить.');
+      if(!confirmed)return;
+      btn.disabled=true;
+      try{
+        await mtDb("/rest/v1/classes?id=eq."+encodeURIComponent(classId),{method:"DELETE",headers:{"Prefer":"return=minimal"}});
+        if(mtSelectedClassId===classId)mtSelectedClassId=null;
+        await mtRenderTeacherDashboard();
+        mtDashMessage("Класс «"+item.name+"» удалён. Аккаунты учеников сохранены.");
+      }catch(err){
+        btn.disabled=false;
+        mtDashMessage("Не удалось удалить класс: "+err.message,true);
+      }
+    });
+  });
   document.getElementById("mt-class-form").addEventListener("submit",async function(e){
     e.preventDefault(); mtDashMessage("");
     try {
