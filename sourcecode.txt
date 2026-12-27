@@ -1356,9 +1356,21 @@ function mtEsc(value) {
 }
 async function mtDb(path, options) {
   options = options || {};
-  const headers = Object.assign({}, options.headers || {});
-  if (options.body && typeof options.body !== "string") options.body = JSON.stringify(options.body);
-  return mtRequest(path, Object.assign({}, options, {headers}), mtCurrentSession.access_token);
+  const requestOptions = Object.assign({}, options, {headers:Object.assign({}, options.headers || {})});
+  if (requestOptions.body && typeof requestOptions.body !== "string") requestOptions.body = JSON.stringify(requestOptions.body);
+  if (!mtCurrentSession?.access_token) throw new Error("Сессия пользователя отсутствует. Войди в аккаунт заново.");
+  try {
+    return await mtRequest(path, requestOptions, mtCurrentSession.access_token);
+  } catch (error) {
+    const tokenExpired = error.status === 401 || /jwt expired|invalid jwt|token is expired|invalid claim/i.test(String(error.message || ""));
+    if (!tokenExpired || !mtCurrentSession?.refresh_token) throw error;
+    console.warn("[auth] Access token expired; refreshing the current user's session.");
+    const refreshed = await mtRefreshSession(mtCurrentSession);
+    if (!refreshed?.access_token) throw new Error("Не удалось обновить сессию. Войди в аккаунт заново.");
+    mtCurrentSession = refreshed;
+    mtCurrentUserData = mtCurrentUserData ? Object.assign({}, mtCurrentUserData, {user:refreshed.user || mtCurrentUserData.user}) : mtCurrentUserData;
+    return mtRequest(path, requestOptions, mtCurrentSession.access_token);
+  }
 }
 let mtTeacherSecurityNode = null;
 let mtTeacherLogoutNode = null;
@@ -1697,7 +1709,10 @@ async function mtRequest(path, options = {}, token = null) {
     if (serverMessage.includes("classes_teacher_name_normalized_uidx") || serverMessage.toLowerCase().includes("duplicate key") || serverMessage.toLowerCase().includes("unique constraint")) {
       throw new Error("Класс с таким названием уже существует. Выбери другое название.");
     }
-    throw new Error(data.msg || data.message || data.error_description || data.error || "Ошибка запроса (" + response.status + ")");
+    const requestError = new Error(data.msg || data.message || data.error_description || data.error || "Ошибка запроса (" + response.status + ")");
+    requestError.status = response.status;
+    requestError.details = data;
+    throw requestError;
   }
   return data;
 }
