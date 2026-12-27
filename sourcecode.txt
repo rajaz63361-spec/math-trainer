@@ -432,7 +432,7 @@ button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{backgroun
 <h2>Сессия завершена</h2>
 <p id="final-score">Ваш результат: 0 из 10</p>
 <p class="modal-meta">Сделайте скриншот этого окна, чтобы сохранить или отправить результат.</p>
-<button type="button" onclick="restartSession()" style="background:#2ecc71;padding:12px 25px;font-size:1rem">Пройти заново</button>
+<button type="button" onclick="window.mtAssignmentCompleted?window.mtReturnToDashboard():restartSession()" style="background:#2ecc71;padding:12px 25px;font-size:1rem">Пройти заново / вернуться в кабинет</button>
 </div>
 <div class="footer-contact">
 По вопросам и предложениям: <a href="mailto:rajaz63361@gmail.com">rajaz63361@gmail.com</a>
@@ -1512,6 +1512,7 @@ async function mtRenderStudentDashboard() {
     resultBox.innerHTML=results.length?'<table class="mt-dash-table"><thead><tr><th>Результат</th><th>Время</th><th>Дата</th></tr></thead><tbody>'+results.map(function(r){return '<tr><td>'+r.correct_count+' / '+r.total_count+'</td><td>'+r.duration_seconds+' сек.</td><td>'+new Date(r.completed_at).toLocaleDateString("ru-RU")+'</td></tr>';}).join("")+'</tbody></table>':'<div class="mt-dash-empty">Здесь появятся результаты после выполнения заданий.</div>';
   }catch(err){mtDashMessage("Не удалось загрузить кабинет: "+err.message,true);}
 }
+window.mtReturnToDashboard=function(){window.mtAssignmentMode=false;window.mtAssignmentCompleted=false;window.mtAssignmentFinishTriggered=false;mtActiveAssignmentStudentId=null;mtAssignmentSubmissionState="idle";document.getElementById("finish-modal").style.display="none";document.getElementById("mode-select").disabled=false;document.getElementById("topic-select").disabled=false;document.getElementById("new-example-btn").hidden=false;mtApp.style.display="none";mtDashboard.hidden=false;mtRenderStudentDashboard().catch(function(err){mtDashMessage("Не удалось обновить кабинет: "+err.message,true);});window.scrollTo(0,0);};
 window.addEventListener("mt-session-finished",async function(event){
   if(!mtActiveAssignmentStudentId||!mtCurrentSession||mtAssignmentSubmissionState==='saving'||mtAssignmentSubmissionState==='saved')return;
   const assignmentStudentId=mtActiveAssignmentStudentId;mtAssignmentSubmissionState='saving';
