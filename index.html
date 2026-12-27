@@ -1639,11 +1639,14 @@ window.mtSubmitAssignmentResult=async function(d){
       body:payload
     });
     console.info('[assignment-submit] result row stored or already existed',{assignmentStudentId});
-    await mtDb('/rest/v1/assignment_students?id=eq.'+encodeURIComponent(assignmentStudentId),{
+    const updatedRows=await mtDb('/rest/v1/assignment_students?id=eq.'+encodeURIComponent(assignmentStudentId)+'&select=id,status',{
       method:'PATCH',
-      headers:{'Prefer':'return=minimal'},
+      headers:{'Prefer':'return=representation'},
       body:{status:'completed'}
     });
+    if(!Array.isArray(updatedRows)||!updatedRows.some(function(row){return row.id===assignmentStudentId&&row.status==='completed';})){
+      throw new Error('Результат сохранён, но база не подтвердила смену статуса задания на completed.');
+    }
     mtAssignmentSubmissionState='saved';
     window.mtAssignmentCompleted=true;
     if(modalNote)modalNote.textContent='Результат сохранён и отправлен учителю.';
