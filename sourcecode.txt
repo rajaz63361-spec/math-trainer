@@ -1452,7 +1452,8 @@ async function mtRenderTeacherDashboard() {
       mtSelectedClassId=null; await mtRenderTeacherDashboard(); mtDashMessage("Класс создан.");
     } catch(err){
       const message=String(err&&err.message||err);
-      mtDashMessage(message.includes("classes_teacher_name_normalized_uidx")||message.includes("duplicate key")?"Класс с таким названием уже существует. Выбери другое название.":message,true);
+      const duplicateName=message.toLowerCase().includes("classes_teacher_name_normalized_uidx")||message.toLowerCase().includes("duplicate key")||message.toLowerCase().includes("unique constraint");
+      mtDashMessage(duplicateName?"Класс с таким названием уже существует. Выбери другое название.":message,true);
     }
   });
   document.getElementById("mt-add-student-form").addEventListener("submit",async function(e){
@@ -1632,7 +1633,13 @@ async function mtRequest(path, options = {}, token = null) {
   if (token) headers.Authorization = "Bearer " + token;
   const response = await fetch(MT_SUPABASE_URL + path, { ...options, headers });
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.msg || data.message || data.error_description || data.error || "Ошибка запроса (" + response.status + ")");
+  if (!response.ok) {
+    const serverMessage = [data.msg,data.message,data.error_description,data.error,data.details,data.hint].filter(Boolean).join(" ");
+    if (serverMessage.includes("classes_teacher_name_normalized_uidx") || serverMessage.toLowerCase().includes("duplicate key") || serverMessage.toLowerCase().includes("unique constraint")) {
+      throw new Error("Класс с таким названием уже существует. Выбери другое название.");
+    }
+    throw new Error(data.msg || data.message || data.error_description || data.error || "Ошибка запроса (" + response.status + ")");
+  }
   return data;
 }
 async function mtRefreshSession(session) {
