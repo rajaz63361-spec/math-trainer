@@ -326,6 +326,17 @@ button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{backgroun
 .mt-dash-wide{grid-column:1/-1}
 .mt-dash-role{display:inline-block;padding:5px 8px;border-radius:6px;background:#edf4f9;color:#315d7e;font-size:10px;font-weight:800}
 #mt-auth-user .mt-dash-btn{margin-left:auto}
+.mt-student-welcome{margin:18px 0 12px;color:#75899a;font-size:13px}
+.mt-student-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 18px}
+.mt-student-tile{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:132px;padding:17px;text-align:left;background:#fff;color:#294a63;border:1px solid #dce6ed;border-radius:12px;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
+.mt-student-tile:hover{border-color:#9bbbd2;background:#f8fbfd;transform:translateY(-1px)}
+.mt-student-tile strong{font-size:14px}.mt-student-tile small{font-size:11px;line-height:1.45;color:#75899a;font-weight:500}
+.mt-student-icon{width:38px;height:38px;display:grid;place-items:center;border:1px solid #d5e4ef;border-radius:10px;background:#edf5fb;color:#326f9e}
+.mt-student-icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.mt-student-panel[hidden]{display:none}
+.mt-student-back{margin:0 0 16px;padding:8px 11px;background:#edf4f9;color:#315d7e;border:1px solid #d5e4ef;border-radius:8px;font-size:12px;font-weight:650;cursor:pointer}
+.mt-student-panel>.mt-dash-card{margin-top:14px}
+@media(max-width:520px){.mt-student-nav{grid-template-columns:1fr 1fr;gap:9px}.mt-student-tile{min-height:126px;padding:13px}.mt-student-tile strong{font-size:13px}.mt-student-tile small{font-size:10px}}
 .mt-teacher-nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 14px;padding:7px;background:#edf3f7;border:1px solid #dce6ed;border-radius:10px}
 .mt-teacher-tab{border:0;border-radius:7px;padding:10px 14px;background:transparent;color:#48647b;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
 .mt-teacher-tab[aria-selected="true"]{background:#fff;color:#245f91;box-shadow:0 1px 4px #20384b1c}
@@ -1482,14 +1493,35 @@ async function mtRenderTeacherResults() {
     box.innerHTML='<table class="mt-dash-table"><thead><tr><th>Ученик</th><th>Задание</th><th>Результат</th><th>Время</th></tr></thead><tbody>'+rows.map(function(r){const l=byLink[r.assignment_student_id]||{};return '<tr><td>'+mtEsc(byStudent[l.student_id]||"Ученик")+'</td><td>'+mtEsc(byTask[l.assignment_id]||"Задание")+'</td><td>'+r.correct_count+' / '+r.total_count+'</td><td>'+r.duration_seconds+' сек.</td></tr>';}).join("")+'</tbody></table>';
   }catch(err){box.innerHTML='<div class="mt-dash-empty">Не удалось загрузить результаты: '+mtEsc(err.message)+'</div>';}
 }
+function mtStudentShowPanel(id){
+  const home=document.getElementById("mt-student-home");
+  const panels=document.querySelectorAll("[data-student-panel]");
+  const nav=document.getElementById("mt-student-nav");
+  if(!home||!nav)return;
+  home.hidden=!!id;
+  panels.forEach(function(panel){panel.hidden=panel.dataset.studentPanel!==id;});
+  mtDashMessage("");
+}
 async function mtRenderStudentDashboard() {
   mtDashMessage("");
   const content=document.getElementById("mt-dash-content");
-  content.innerHTML='<div class="mt-dash-grid"><section class="mt-dash-card mt-dash-wide"><h2>Вступить в класс</h2><form class="mt-dash-form" id="mt-join-class-form"><label>Код класса от учителя<input id="mt-join-class-code" maxlength="12" placeholder="Например, A1B2C3D4" required></label><button class="mt-dash-btn primary" type="submit">Присоединиться</button></form></section><section class="mt-dash-card mt-dash-wide"><h2>Мои задания</h2><div id="mt-student-tasks" class="mt-dash-empty">Загрузка заданий...</div></section><section class="mt-dash-card mt-dash-wide"><h2>Мои результаты</h2><div id="mt-student-results" class="mt-dash-empty">Загрузка результатов...</div></section></div>';
+  content.innerHTML='<div id="mt-student-home"><p class="mt-student-welcome">Выбери нужный раздел.</p><div class="mt-student-nav" id="mt-student-nav" aria-label="Разделы кабинета ученика"><button type="button" class="mt-student-tile" data-student-practice><span class="mt-student-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg></span><strong>Тренажёр</strong><small>Решать примеры и тренироваться</small></button><button type="button" class="mt-student-tile" data-student-section="classes"><span class="mt-student-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7.5 12 3l8 4.5-8 4.5-8-4.5Z"/><path d="M4 12l8 4.5 8-4.5M4 16.5 12 21l8-4.5"/></svg></span><strong>Мой класс</strong><small>Вступить в класс по коду учителя</small></button><button type="button" class="mt-student-tile" data-student-section="assignments"><span class="mt-student-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 4h8M9 3h6v3H9z"/><rect x="5" y="5" width="14" height="16" rx="2"/><path d="m8 12 2.2 2.2L16 9"/></svg></span><strong>Мои задания</strong><small>Открыть задания от учителя</small></button><button type="button" class="mt-student-tile" data-student-section="results"><span class="mt-student-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="m7 15 4-4 3 2 5-6"/></svg></span><strong>Мои результаты</strong><small>Посмотреть историю решений</small></button><button type="button" class="mt-student-tile" data-student-section="security"><span class="mt-student-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><strong>Безопасность</strong><small>Пароль и настройки аккаунта</small></button></div></div><section class="mt-student-panel" data-student-panel="classes" hidden><button type="button" class="mt-student-back" data-student-back>← Все разделы</button><h2 class="mt-teacher-panel-title">Мой класс</h2><p class="mt-teacher-panel-description">Введи код, который выдал учитель, чтобы присоединиться к классу.</p><section class="mt-dash-card"><h2>Вступить в класс</h2><form class="mt-dash-form" id="mt-join-class-form"><label>Код класса от учителя<input id="mt-join-class-code" maxlength="12" placeholder="Например, A1B2C3D4" required></label><button class="mt-dash-btn primary" type="submit">Присоединиться</button></form></section></section><section class="mt-student-panel" data-student-panel="assignments" hidden><button type="button" class="mt-student-back" data-student-back>← Все разделы</button><h2 class="mt-teacher-panel-title">Мои задания</h2><p class="mt-teacher-panel-description">Здесь собраны работы, которые назначил учитель.</p><div id="mt-student-tasks" class="mt-dash-empty">Загрузка заданий...</div></section><section class="mt-student-panel" data-student-panel="results" hidden><button type="button" class="mt-student-back" data-student-back>← Все разделы</button><h2 class="mt-teacher-panel-title">Мои результаты</h2><p class="mt-teacher-panel-description">История выполненных упражнений и назначенных работ.</p><div id="mt-student-results" class="mt-dash-empty">Загрузка результатов...</div></section><section class="mt-student-panel" data-student-panel="security" hidden><button type="button" class="mt-student-back" data-student-back>← Все разделы</button><h2 class="mt-teacher-panel-title">Безопасность аккаунта</h2><p class="mt-teacher-panel-description">Измени пароль или удали аккаунт вместе с учебными данными.</p></section>';
+  const security=document.getElementById("mt-account-security");
+  const securityPanel=content.querySelector('[data-student-panel="security"]');
+  if(security&&securityPanel)securityPanel.appendChild(security);
+  content.querySelectorAll("[data-student-section]").forEach(function(button){
+    button.addEventListener("click",function(){mtStudentShowPanel(button.dataset.studentSection);});
+  });
+  content.querySelectorAll("[data-student-back]").forEach(function(button){
+    button.addEventListener("click",function(){mtStudentShowPanel(null);});
+  });
+  content.querySelector("[data-student-practice]").addEventListener("click",function(){
+    mtActiveAssignmentStudentId=null;mtAssignmentSubmissionState="idle";window.mtAssignmentMode=false;window.mtAssignmentCompleted=false;
+    mtDashboard.hidden=true;mtApp.style.display="block";document.getElementById("mode-select").disabled=false;document.getElementById("topic-select").disabled=false;document.getElementById("new-example-btn").hidden=false;window.scrollTo(0,0);
+  });
   document.getElementById("mt-join-class-form").addEventListener("submit",async function(e){
     e.preventDefault();
-    const button=this.querySelector("button");
-    button.disabled=true;
+    const button=this.querySelector("button");button.disabled=true;
     try{
       const code=document.getElementById("mt-join-class-code").value.trim().toUpperCase();
       const joined=await mtDb("/rest/v1/rpc/student_join_class",{method:"POST",body:{p_invite_code:code}});
@@ -1506,7 +1538,20 @@ async function mtRenderStudentDashboard() {
     const taskBox=document.getElementById("mt-student-tasks");
     if(!links.length)taskBox.innerHTML='<div class="mt-dash-empty">Учитель пока не назначил заданий.</div>';
     else taskBox.innerHTML='<div class="mt-dash-list">'+links.map(function(l){const t=byId[l.assignment_id]||{};return '<div class="mt-dash-item"><span><strong>'+mtEsc(t.title||"Задание")+'</strong><small>'+mtEsc(({"arithmetic|add":"Обычные вычисления: сложение","arithmetic|sub":"Обычные вычисления: вычитание","arithmetic|mul":"Обычные вычисления: умножение","arithmetic|div":"Обычные вычисления: деление","calc|addsub":"Сложение и вычитание дробей","calc|mixed":"Смешанные числа","calc|brackets":"Выражения со скобками","calc|worksheet":"Примеры из учебника","fractions|reduce":"Сокращение дробей","fractions|multiply":"Умножение дробей","fractions|target":"Заданный знаменатель","fractions|common":"Общий знаменатель","fractions|worksheet":"Примеры из учебника","addsub":"Сложение и вычитание дробей","mixed":"Смешанные числа","brackets":"Выражения со скобками"})[t.topic]||t.topic||"Математика")+' · '+(t.question_count||10)+' примеров</small></span><button type="button" class="mt-dash-btn primary" data-start-assignment="'+mtEsc(l.id)+'">Начать</button></div>';}).join("")+'</div>';
-    taskBox.querySelectorAll("[data-start-assignment]").forEach(function(btn){btn.addEventListener("click",async function(){mtActiveAssignmentStudentId=btn.dataset.startAssignment;mtAssignmentSubmissionState='idle';window.mtAssignmentMode=true;window.mtAssignmentCompleted=false;window.mtAssignmentFinishTriggered=false;try{await mtDb("/rest/v1/assignment_students?id=eq."+encodeURIComponent(mtActiveAssignmentStudentId),{method:"PATCH",headers:{"Prefer":"return=minimal"},body:{status:"started"}});}catch(err){mtActiveAssignmentStudentId=null;window.mtAssignmentMode=false;mtDashMessage(err.message,true);return;}const link=links.find(function(x){return x.id===mtActiveAssignmentStudentId;});const task=link&&byId[link.assignment_id];if(!task){mtActiveAssignmentStudentId=null;window.mtAssignmentMode=false;mtDashMessage('Не удалось найти назначенное задание. Обнови кабинет.',true);return;}maxTasks=Math.max(1,Number(task.question_count)||10);const countSelect=document.getElementById("total-tasks-select");if(!Array.from(countSelect.options).some(function(o){return Number(o.value)===maxTasks;})){const opt=document.createElement("option");opt.value=String(maxTasks);opt.textContent=String(maxTasks);countSelect.appendChild(opt);}countSelect.value=String(maxTasks);const chosen=String(task.topic||"calc|addsub").split("|");const assignedMode=chosen.length>1?chosen[0]:"calc";const assignedTopic=chosen.length>1?chosen[1]:chosen[0];document.getElementById("mode-select").value=assignedMode;document.getElementById("mode-select").disabled=true;fractionMode=assignedMode;fractionSetTopicOptions();if(assignedMode==="arithmetic")currentOperation=assignedTopic;document.getElementById("topic-select").value=assignedTopic;document.getElementById("topic-select").disabled=true;fractionTopic=assignedTopic;document.getElementById('new-example-btn').hidden=true;mtDashboard.hidden=true;mtApp.style.display="block";restartSession();window.scrollTo(0,0);});});
+    taskBox.querySelectorAll("[data-start-assignment]").forEach(function(btn){btn.addEventListener("click",async function(){
+      mtActiveAssignmentStudentId=btn.dataset.startAssignment;mtAssignmentSubmissionState="idle";window.mtAssignmentMode=true;window.mtAssignmentCompleted=false;window.mtAssignmentFinishTriggered=false;
+      try{await mtDb("/rest/v1/assignment_students?id=eq."+encodeURIComponent(mtActiveAssignmentStudentId),{method:"PATCH",headers:{"Prefer":"return=minimal"},body:{status:"started"}});}
+      catch(err){mtActiveAssignmentStudentId=null;window.mtAssignmentMode=false;mtDashMessage(err.message,true);return;}
+      const link=links.find(function(x){return x.id===mtActiveAssignmentStudentId;});const task=link&&byId[link.assignment_id];
+      if(!task){mtActiveAssignmentStudentId=null;window.mtAssignmentMode=false;mtDashMessage("Не удалось найти назначенное задание. Обнови кабинет.",true);return;}
+      maxTasks=Math.max(1,Number(task.question_count)||10);const countSelect=document.getElementById("total-tasks-select");
+      if(!Array.from(countSelect.options).some(function(o){return Number(o.value)===maxTasks;})){const opt=document.createElement("option");opt.value=String(maxTasks);opt.textContent=String(maxTasks);countSelect.appendChild(opt);}
+      countSelect.value=String(maxTasks);const chosen=String(task.topic||"calc|addsub").split("|");const assignedMode=chosen.length>1?chosen[0]:"calc";const assignedTopic=chosen.length>1?chosen[1]:chosen[0];
+      document.getElementById("mode-select").value=assignedMode;document.getElementById("mode-select").disabled=true;fractionMode=assignedMode;fractionSetTopicOptions();
+      if(assignedMode==="arithmetic")currentOperation=assignedTopic;
+      document.getElementById("topic-select").value=assignedTopic;document.getElementById("topic-select").disabled=true;fractionTopic=assignedTopic;document.getElementById("new-example-btn").hidden=true;
+      mtDashboard.hidden=true;mtApp.style.display="block";restartSession();window.scrollTo(0,0);
+    });});
     const results=await mtDb("/rest/v1/results?select=correct_count,total_count,duration_seconds,completed_at&order=completed_at.desc&limit=30");
     const resultBox=document.getElementById("mt-student-results");
     resultBox.innerHTML=results.length?'<table class="mt-dash-table"><thead><tr><th>Результат</th><th>Время</th><th>Дата</th></tr></thead><tbody>'+results.map(function(r){return '<tr><td>'+r.correct_count+' / '+r.total_count+'</td><td>'+r.duration_seconds+' сек.</td><td>'+new Date(r.completed_at).toLocaleDateString("ru-RU")+'</td></tr>';}).join("")+'</tbody></table>':'<div class="mt-dash-empty">Здесь появятся результаты после выполнения заданий.</div>';
