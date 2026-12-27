@@ -1442,9 +1442,18 @@ async function mtRenderTeacherDashboard() {
     e.preventDefault(); mtDashMessage("");
     try {
       const name=document.getElementById("mt-class-name").value.trim();
+      if(!name) throw new Error("Введи название класса.");
+      const existingClasses=await mtDb("/rest/v1/classes?select=name&teacher_id=eq."+encodeURIComponent(mtCurrentUserData.user.id));
+      const normalizedName=name.toLocaleLowerCase().trim();
+      if(existingClasses.some(function(item){return String(item.name||"").trim().toLocaleLowerCase()===normalizedName;})){
+        throw new Error("Класс с таким названием уже существует. Выбери другое название.");
+      }
       await mtDb("/rest/v1/classes",{method:"POST",headers:{"Prefer":"return=representation"},body:{teacher_id:mtCurrentUserData.user.id,name:name}});
       mtSelectedClassId=null; await mtRenderTeacherDashboard(); mtDashMessage("Класс создан.");
-    } catch(err){mtDashMessage(err.message,true);}
+    } catch(err){
+      const message=String(err&&err.message||err);
+      mtDashMessage(message.includes("classes_teacher_name_normalized_uidx")||message.includes("duplicate key")?"Класс с таким названием уже существует. Выбери другое название.":message,true);
+    }
   });
   document.getElementById("mt-add-student-form").addEventListener("submit",async function(e){
     e.preventDefault(); mtDashMessage("");
