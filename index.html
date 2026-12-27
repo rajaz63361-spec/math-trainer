@@ -1601,7 +1601,9 @@ window.mtSubmitAssignmentResult=async function(d){
   if(!mtActiveAssignmentStudentId||!mtCurrentSession||mtAssignmentSubmissionState==='saving'||mtAssignmentSubmissionState==='saved')return;
   const assignmentStudentId=mtActiveAssignmentStudentId;
   mtAssignmentSubmissionState='saving';
+  const modal=document.getElementById('finish-modal');
   const modalNote=document.querySelector("#finish-modal .modal-meta");
+  const oldRetry=document.getElementById('mt-assignment-retry');if(oldRetry)oldRetry.remove();
   if(modalNote)modalNote.textContent='Отправляем результат учителю...';
   try{
     const existing=await mtDb('/rest/v1/results?assignment_student_id=eq.'+encodeURIComponent(assignmentStudentId)+'&select=id&limit=1');
@@ -1617,11 +1619,14 @@ window.mtSubmitAssignmentResult=async function(d){
     mtAssignmentSubmissionState='saved';
     window.mtAssignmentCompleted=true;
     if(modalNote)modalNote.textContent='Результат сохранён и отправлен учителю.';
+    const retry=document.getElementById('mt-assignment-retry');if(retry)retry.remove();
     mtDashMessage('Результат отправлен учителю.',false);
     mtActiveAssignmentStudentId=null;
   }catch(err){
     mtAssignmentSubmissionState='error';
-    if(modalNote)modalNote.textContent='Не удалось отправить результат: '+err.message+'. Нажми кнопку повторной отправки.';
+    if(modalNote)modalNote.textContent='Не удалось отправить результат: '+err.message+'. Можно повторить отправку.';
+    let retry=document.getElementById('mt-assignment-retry');
+    if(!retry){retry=document.createElement('button');retry.id='mt-assignment-retry';retry.type='button';retry.className='mt-dash-btn primary';retry.textContent='Повторить отправку';retry.addEventListener('click',function(){window.mtSubmitAssignmentResult(d);});modal.appendChild(retry);}
     mtDashMessage('Не удалось сохранить результат: '+err.message,true);
   }
 };
