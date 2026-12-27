@@ -297,6 +297,11 @@ button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{backgroun
 .mt-password-agreement{font-size:12px;line-height:1.55;color:#64748b;margin:0!important}
 .mt-password-agreement a{color:#1769c2;text-decoration:underline;font-weight:600}
 .mt-password-agreement a:hover{color:#0d4f99}
+.mt-delete-account{margin-top:22px;padding-top:18px;border-top:1px solid #e8edf2}
+.mt-delete-account h3{margin:0 0 6px;color:#963f3f;font-size:15px}
+.mt-delete-account p{font-size:12px;line-height:1.55;color:#7a6670;margin:0 0 12px}
+.mt-delete-account .mt-dash-btn.danger{background:#fff0f0;color:#a33c3c;border:1px solid #e8caca;padding:11px 14px;cursor:pointer}
+#mt-delete-account-message{margin-top:8px;color:#b64b4b}
 #mt-password-required[hidden]{display:none!important}
 
 /* ===== Кабинеты учителя и ученика ===== */
@@ -378,6 +383,15 @@ button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{backgroun
   <label>Повтори новый пароль <span class="mt-password-input"><input id="mt-new-password-repeat" type="password" minlength="8" autocomplete="new-password" required><button type="button" data-toggle-password="mt-new-password-repeat">Показать</button></span></label>
   <button type="submit" class="mt-dash-btn primary">Изменить пароль</button>
  </form>
+ <div class="mt-delete-account">
+  <h3>Удаление аккаунта</h3>
+  <p>Аккаунт и связанные с ним учебные данные будут удалены без возможности восстановления. Для подтверждения введи текущий пароль.</p>
+  <form id="mt-delete-account-form" class="mt-password-form">
+   <label>Текущий пароль <span class="mt-password-input"><input id="mt-delete-account-password" type="password" autocomplete="current-password" required></span></label>
+   <button type="submit" class="mt-dash-btn danger">Удалить аккаунт и данные</button>
+  </form>
+  <p id="mt-delete-account-message" role="status" aria-live="polite"></p>
+ </div>
 </section>
 <div id="mt-dash-content"></div>
  <p class="mt-dash-message" id="mt-dash-message" role="status"></p>
@@ -1576,6 +1590,7 @@ async function mtShowApp(session) {
   document.getElementById("mt-dash-title").textContent = data.profile.role === "teacher" ? "Кабинет учителя" : "Кабинет ученика";
   document.getElementById("mt-dash-subtitle").textContent = (data.profile.display_name || data.user.email || "Пользователь") + " · " + (data.profile.role === "teacher" ? "Учитель" : "Ученик");
   document.getElementById("mt-dash-logout").onclick = mtLogout;
+  document.getElementById("mt-delete-account-form").onsubmit = mtDeleteOwnAccount;
   const practice = document.getElementById("mt-dash-practice");
   practice.hidden = data.profile.role !== "student";
   practice.onclick = function(){ mtDashboard.hidden = true; mtApp.style.display = "block"; window.scrollTo(0,0); };
@@ -1650,6 +1665,33 @@ function mtShowNotice(message) {
   node.style.cssText = "margin:0 0 12px;padding:10px 12px;background:#fff7e8;border:1px solid #f0dfbd;border-radius:8px;color:#805b20;font-size:12px;line-height:1.5";
   mtApp.prepend(node);
 }
+async function mtDeleteOwnAccount(event) {
+  event.preventDefault();
+  const message=document.getElementById("mt-delete-account-message");
+  const button=this.querySelector('button[type="submit"]');
+  const password=document.getElementById("mt-delete-account-password").value;
+  if(!password){message.textContent="Введи текущий пароль.";return;}
+  if(!window.confirm("Удалить аккаунт навсегда? Все связанные классы, задания и результаты также будут удалены. Это действие нельзя отменить."))return;
+  button.disabled=true;message.textContent="Удаляем аккаунт и связанные данные...";
+  try{
+    const email=mtCurrentUserData?.user?.email;
+    if(!email)throw new Error("Не удалось определить почту аккаунта.");
+    const verified=await mtLogin(email,password);
+    const response=await fetch(MT_SUPABASE_URL+"/functions/v1/delete-own-account",{
+      method:"POST",
+      headers:{"apikey":MT_SUPABASE_KEY,"Authorization":"Bearer "+verified.access_token,"Content-Type":"application/json"}
+    });
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(data.error||data.message||"Не удалось удалить аккаунт.");
+    mtSaveSession(null);
+    localStorage.removeItem(MT_SESSION_KEY);
+    message.textContent="Аккаунт и связанные данные удалены.";
+    window.location.reload();
+  }catch(error){
+    message.textContent="Не удалось удалить аккаунт: "+error.message;
+    button.disabled=false;
+  }
+}
 async function mtLogout() {
   const session = mtGetSession();
   try {
@@ -1692,15 +1734,15 @@ mtForm.addEventListener("submit", async event => {
         account_type:"student"
       };
       if(!metadata.display_name)throw new Error("Введи своё имя.");
-      const result=await mtRequest("/auth/v1/signup",{method:"POST",body:JSON.stringify({email,password,data:metadata})});
+      const redirectTo=window.location.origin+window.location.pathname;
+      const result=await mtRequest("/auth/v1/signup?redirect_to="+encodeURIComponent(redirectTo),{method:"POST",body:JSON.stringify({email,password,data:metadata})});
       const session=result.session||(result.access_token?result:null);
       if(session?.access_token){
-        mtSaveSession(session);
-        await mtShowApp(session);
-      }else{
-        mtAuthMode="login";mtUpdateAuthForm();
-        mtSetMessage("Аккаунт создан. Проверь почту и подтверди адрес, затем войди в тренажёр.",false);
+        mtSaveSession(null);
+        throw new Error("Подтверждение почты сейчас не включено в настройках сервиса. Аккаунт не будет допущен к тренажёру до включения подтверждения email администратором.");
       }
+      mtAuthMode="login";mtUpdateAuthForm();
+      mtSetMessage("Письмо со ссылкой подтверждения отправлено на "+email+". Открой письмо и перейди по ссылке. После подтверждения вернись на сайт.",false);
     }else{
       const session=await mtLogin(email,password);
       mtSaveSession(session);
@@ -1716,6 +1758,26 @@ mtForm.addEventListener("submit", async event => {
 });
 (async function mtInitAuth() {
   mtApp.style.visibility = "hidden";
+  try {
+    const hashParams=new URLSearchParams(window.location.hash.replace(/^#/,""));
+    const callbackAccess=hashParams.get("access_token");
+    const callbackRefresh=hashParams.get("refresh_token");
+    const callbackType=hashParams.get("type");
+    if(callbackAccess&&callbackRefresh&&callbackType==="signup"){
+      const user=await mtRequest("/auth/v1/user",{},callbackAccess);
+      const confirmedSession={access_token:callbackAccess,refresh_token:callbackRefresh,token_type:"bearer",expires_in:Math.max(60,Number(hashParams.get("expires_in")||3600)),expires_at:Math.floor(Date.now()/1000)+Math.max(60,Number(hashParams.get("expires_in")||3600)),user};
+      mtSaveSession(confirmedSession);
+      history.replaceState(null,"",window.location.pathname+window.location.search);
+      await mtShowApp(confirmedSession);
+      mtDashMessage("Регистрация пройдена. Почта подтверждена. Можете продолжить.");
+      return;
+    }
+  } catch(callbackError) {
+    mtSaveSession(null);
+    history.replaceState(null,"",window.location.pathname+window.location.search);
+    mtSetMessage("Не удалось подтвердить почту: "+callbackError.message,true);
+    return;
+  }
   const session = mtGetSession();
   if (!session) return;
   try {
