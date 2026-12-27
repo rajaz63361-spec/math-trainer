@@ -321,6 +321,16 @@ button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{backgroun
 .mt-dash-wide{grid-column:1/-1}
 .mt-dash-role{display:inline-block;padding:5px 8px;border-radius:6px;background:#edf4f9;color:#315d7e;font-size:10px;font-weight:800}
 #mt-auth-user .mt-dash-btn{margin-left:auto}
+.mt-teacher-nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 14px;padding:7px;background:#edf3f7;border:1px solid #dce6ed;border-radius:10px}
+.mt-teacher-tab{border:0;border-radius:7px;padding:10px 14px;background:transparent;color:#48647b;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
+.mt-teacher-tab[aria-selected="true"]{background:#fff;color:#245f91;box-shadow:0 1px 4px #20384b1c}
+.mt-teacher-panel{min-width:0}
+.mt-teacher-panel[hidden]{display:none}
+.mt-teacher-panel-title{margin:0 0 5px;color:#294a63;font-size:19px}
+.mt-teacher-panel-description{margin:0 0 15px;color:#75899a;font-size:12px;line-height:1.5}
+.mt-teacher-panel .mt-dash-grid{margin:0}
+.mt-teacher-panel .mt-dash-card{min-width:0}
+@media(max-width:680px){.mt-teacher-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.mt-teacher-tab{padding:11px 6px}.mt-teacher-panel-title{font-size:17px}}
 @media(max-width:680px){#mt-dashboard{margin:10px 8px;padding:17px 13px}.mt-dash-grid{grid-template-columns:1fr}.mt-dash-wide{grid-column:auto}.mt-dash-head{align-items:flex-start;flex-direction:column}.mt-dash-head h1{font-size:20px}}
 
 </style>
@@ -1300,10 +1310,65 @@ async function mtDb(path, options) {
   if (options.body && typeof options.body !== "string") options.body = JSON.stringify(options.body);
   return mtRequest(path, Object.assign({}, options, {headers}), mtCurrentSession.access_token);
 }
+let mtTeacherSecurityNode = null;
+let mtTeacherLogoutNode = null;
+function mtBuildTeacherNavigation() {
+  const content=document.getElementById("mt-dash-content");
+  const grid=content.querySelector(".mt-dash-grid");
+  if(!grid)return;
+  if(!mtTeacherSecurityNode)mtTeacherSecurityNode=document.getElementById("mt-account-security");
+  if(!mtTeacherLogoutNode)mtTeacherLogoutNode=document.getElementById("mt-dash-logout");
+  const cards=Array.from(grid.children);
+  const shell=document.createElement("div");
+  const nav=document.createElement("nav");
+  nav.className="mt-teacher-nav";
+  nav.setAttribute("aria-label","Разделы кабинета учителя");
+  const definitions=[
+    {id:"students",label:"Ученики",title:"Мониторинг учеников",description:"Смотри, кто выполнил задания и каких результатов достиг.",match:["Результаты учеников"]},
+    {id:"classes",label:"Мои ученики",title:"Классы и ученики",description:"Создавай классы, добавляй учеников и просматривай состав.",match:["Мои классы","Добавить ученика","Выбранный класс"]},
+    {id:"assignments",label:"Задания",title:"Управление заданиями",description:"Создавай задания, выбирай тему и количество примеров, проверяй назначенные работы.",match:["Создать задание","Мои задания"]},
+    {id:"security",label:"Безопасность аккаунта",title:"Безопасность аккаунта",description:"Управляй паролем и завершай сеанс работы.",match:[]}
+  ];
+  const panels={};
+  definitions.forEach(function(def,index){
+    const button=document.createElement("button");
+    button.type="button";button.className="mt-teacher-tab";button.textContent=def.label;
+    button.dataset.teacherTab=def.id;button.setAttribute("aria-selected",index===0?"true":"false");
+    nav.appendChild(button);
+    const panel=document.createElement("section");
+    panel.className="mt-teacher-panel";panel.dataset.teacherPanel=def.id;panel.hidden=index!==0;
+    panel.innerHTML='<h2 class="mt-teacher-panel-title">'+def.title+'</h2><p class="mt-teacher-panel-description">'+def.description+'</p><div class="mt-dash-grid"></div>';
+    panels[def.id]=panel;shell.appendChild(panel);
+  });
+  cards.forEach(function(card){
+    const heading=card.querySelector("h2")?.textContent.trim()||"";
+    const def=definitions.find(function(item){return item.match.includes(heading);});
+    panels[(def||definitions[0]).id].querySelector(".mt-dash-grid").appendChild(card);
+  });
+  const securityGrid=panels.security.querySelector(".mt-dash-grid");
+  if(mtTeacherSecurityNode)securityGrid.appendChild(mtTeacherSecurityNode);
+  if(mtTeacherLogoutNode){
+    const actions=document.createElement("section");
+    actions.className="mt-dash-card";
+    actions.innerHTML="<h2>Завершение работы</h2><p style='font-size:12px;color:#718096;margin:0 0 12px'>Выйди из аккаунта, если закончил работу на этом устройстве.</p>";
+    actions.appendChild(mtTeacherLogoutNode);securityGrid.appendChild(actions);
+  }
+  shell.appendChild(nav);
+  content.replaceChildren(shell);
+  nav.addEventListener("click",function(event){
+    const button=event.target.closest("[data-teacher-tab]");
+    if(!button)return;
+    const selected=button.dataset.teacherTab;
+    nav.querySelectorAll("[data-teacher-tab]").forEach(function(tab){tab.setAttribute("aria-selected",tab===button?"true":"false");});
+    Object.keys(panels).forEach(function(id){panels[id].hidden=id!==selected;});
+    mtDashMessage("");
+  });
+}
 async function mtRenderTeacherDashboard() {
   mtDashMessage("");
   const content = document.getElementById("mt-dash-content");
   content.innerHTML = '<div class="mt-dash-grid"><section class="mt-dash-card"><h2>Мои классы</h2><form class="mt-dash-form" id="mt-class-form"><label>Название класса<input id="mt-class-name" maxlength="100" placeholder="Например, 5А" required></label><button class="mt-dash-btn primary" type="submit">Создать класс</button></form><div class="mt-dash-list" id="mt-class-list" style="margin-top:12px"></div></section><section class="mt-dash-card"><h2>Добавить ученика</h2><form class="mt-dash-form" id="mt-add-student-form"><label>Класс<select id="mt-add-class-select" required></select></label><label>Email ученика<input id="mt-student-email" type="email" placeholder="student@example.com" required></label><button class="mt-dash-btn primary" type="submit">Добавить в класс</button></form><p style="font-size:11px;color:#7a8998;margin-top:9px">Сначала аккаунт ученика должен быть создан в Supabase и иметь роль student.</p></section><section class="mt-dash-card"><h2>Создать задание</h2><form class="mt-dash-form" id="mt-assignment-form"><label>Класс<select id="mt-assignment-class" required></select></label><label>Название задания<input id="mt-assignment-title" maxlength="160" placeholder="Например, дроби: сложение" required></label><label>Тема задания<select id="mt-assignment-topic" required><optgroup label="Обычные вычисления"><option value="arithmetic|add">Сложение</option><option value="arithmetic|sub">Вычитание</option><option value="arithmetic|mul">Умножение</option><option value="arithmetic|div">Деление</option></optgroup><optgroup label="Вычисления с дробями"><option value="calc|addsub">Сложение и вычитание дробей</option><option value="calc|mixed">Смешанные числа</option><option value="calc|brackets">Выражения со скобками</option><option value="calc|worksheet">Примеры из учебника</option></optgroup><optgroup label="Работа с дробями"><option value="fractions|reduce">Сокращение дробей</option><option value="fractions|multiply">Умножение дробей</option><option value="fractions|target">Приведение к заданному знаменателю</option><option value="fractions|common">Общий знаменатель</option><option value="fractions|worksheet">Примеры из учебника</option></optgroup></select></label><label>Количество примеров<input id="mt-assignment-count" type="number" min="1" max="200" value="10" required></label><button class="mt-dash-btn primary" type="submit">Назначить классу</button></form></section><section class="mt-dash-card"><h2>Мои задания</h2><div id="mt-teacher-assignments" class="mt-dash-list"><div class="mt-dash-empty">Загрузка заданий...</div></div></section><section class="mt-dash-card"><h2>Выбранный класс</h2><div id="mt-class-details" class="mt-dash-empty">Выбери класс, чтобы посмотреть учеников.</div></section><section class="mt-dash-card mt-dash-wide"><h2>Результаты учеников</h2><div id="mt-teacher-results" class="mt-dash-empty">Загрузка результатов...</div></section></div>';
+  mtBuildTeacherNavigation();
   const classes = await mtDb("/rest/v1/classes?select=id,name,created_at,invite_code&order=created_at.desc");
   const list = document.getElementById("mt-class-list");
   const selects = [document.getElementById("mt-add-class-select"),document.getElementById("mt-assignment-class")];
