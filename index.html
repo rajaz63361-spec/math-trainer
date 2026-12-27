@@ -1783,6 +1783,18 @@ mtForm.addEventListener("submit", async event => {
   mtApp.style.visibility = "hidden";
   try {
     const hashParams=new URLSearchParams(window.location.hash.replace(/^#/,""));
+    const queryParams=new URLSearchParams(window.location.search);
+    const callbackError=hashParams.get("error_description")||queryParams.get("error_description")||hashParams.get("error")||queryParams.get("error");
+    const callbackErrorCode=hashParams.get("error_code")||queryParams.get("error_code")||"";
+    if(callbackError){
+      history.replaceState(null,"",window.location.pathname+window.location.search.split("?")[0]);
+      const expired=/otp_expired|access_denied|expired|invalid/i.test(callbackErrorCode+" "+callbackError);
+      mtSetMessage(expired
+        ?"Ссылка подтверждения уже истекла или была использована. Введи свою почту и нажми «Отправить письмо ещё раз». Открой только самое последнее письмо."
+        :"Не удалось подтвердить почту: "+callbackError,true);
+      document.getElementById("mt-auth-resend").hidden=false;
+      return;
+    }
     const callbackAccess=hashParams.get("access_token");
     const callbackRefresh=hashParams.get("refresh_token");
     const callbackType=hashParams.get("type");
