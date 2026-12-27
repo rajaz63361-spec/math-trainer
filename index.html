@@ -1772,7 +1772,7 @@ mtForm.addEventListener("submit", async event => {
       :(/user already registered|already been registered/i.test(raw)
         ?"Этот адрес уже зарегистрирован. Если почта ещё не подтверждена, нажми «Отправить письмо ещё раз»."
         :(raw || (mtAuthMode==="register"?"Не удалось зарегистрироваться.":"Не удалось войти.")));
-    if(mtAuthMode==="login"&&/already registered|подтверждена/i.test(friendly))document.getElementById("mt-auth-resend").hidden=false;
+    if(/already registered|подтверждена|Письмо уже отправлялось/i.test(friendly))document.getElementById("mt-auth-resend").hidden=false;
     mtSetMessage(friendly);
   } finally {
     mtSubmit.disabled = false;
