@@ -554,13 +554,13 @@ currentOperation = type;
 restartSession();
 }
 function createRandomPower() {
-const exp = Math.floor(Math.random() * 7) + 2;
+const exp = Math.floor(mtAssignmentRandom() * 7) + 2;
 let maxBase = 10;
 if (exp === 3) maxBase = 9;
 else if (exp === 4) maxBase = 6;
 else if (exp === 5) maxBase = 4;
 else if (exp >= 6) maxBase = 3;
-const base = Math.floor(Math.random() * (maxBase - 2 + 1)) + 2;
+const base = Math.floor(mtAssignmentRandom() * (maxBase - 2 + 1)) + 2;
 return { base: base, exp: exp, val: Math.pow(base, exp) };
 }
 function legacyGenerateExample() {
@@ -572,27 +572,27 @@ document.getElementById('next-btn').style.display = 'none';
 document.getElementById('task-counter').textContent = `Пример: ${currentTaskIndex} из ${maxTasks}`;
 document.getElementById('correct-counter').textContent = correctCount;
 if (currentOperation === 'add') {
-num1 = Math.floor(Math.random() * 900000) + 1000;
-num2 = Math.floor(Math.random() * 900000) + 1000;
+num1 = Math.floor(mtAssignmentRandom() * 900000) + 1000;
+num2 = Math.floor(mtAssignmentRandom() * 900000) + 1000;
 currentCorrectAnswer = num1 + num2;
 }
 else if (currentOperation === 'sub') {
-num1 = Math.floor(Math.random() * 900000) + 10000;
-num2 = Math.floor(Math.random() * (num1 - 1000)) + 500;
+num1 = Math.floor(mtAssignmentRandom() * 900000) + 10000;
+num2 = Math.floor(mtAssignmentRandom() * (num1 - 1000)) + 500;
 currentCorrectAnswer = num1 - num2;
 }
 else if (currentOperation === 'mul') {
-num1 = Math.floor(Math.random() * 2500) + 120;
-num2 = Math.floor(Math.random() * 450) + 12;
+num1 = Math.floor(mtAssignmentRandom() * 2500) + 120;
+num2 = Math.floor(mtAssignmentRandom() * 450) + 12;
 currentCorrectAnswer = num1 * num2;
 }
 else if (currentOperation === 'div') {
-num2 = Math.floor(Math.random() * 350) + 12;
-currentCorrectAnswer = Math.floor(Math.random() * 4500) + 105;
+num2 = Math.floor(mtAssignmentRandom() * 350) + 12;
+currentCorrectAnswer = Math.floor(mtAssignmentRandom() * 4500) + 105;
 num1 = num2 * currentCorrectAnswer;
 }
 else if (currentOperation === 'pow') {
-const isSum = Math.random() < 0.5;
+const isSum = mtAssignmentRandom() < 0.5;
 const p1 = createRandomPower();
 if (isSum) {
 const p2 = createRandomPower();
@@ -1134,7 +1134,7 @@ function fractionLcm(a,b){return Math.abs(a*b)/fractionGcd(a,b);}
 function fractionMake(n,d){if(d<0){n=-n;d=-d;}const g=fractionGcd(n,d);return {n:n/g,d:d/g};}
 function fractionAdd(a,b){return fractionMake(a.n*b.d+b.n*a.d,a.d*b.d);}
 function fractionSub(a,b){return fractionMake(a.n*b.d-b.n*a.d,a.d*b.d);}
-function fractionRandom(){const d=Math.floor(Math.random()*9)+3;return fractionMake(Math.floor(Math.random()*(d-1))+1,d);}
+function fractionRandom(){const d=Math.floor(mtAssignmentRandom()*9)+3;return fractionMake(Math.floor(mtAssignmentRandom()*(d-1))+1,d);}
 function fractionHtml(f){return '<span class="fraction"><span class="numerator">'+f.n+'</span><span class="denominator">'+f.d+'</span></span>';}
 function fractionText(f){return f.n+'/'+f.d;}
 function fractionEquivalent(a,b){return Number(a.n)*Number(b.d)===Number(b.n)*Number(a.d);}
@@ -1193,23 +1193,23 @@ function generateExample(){
  fractionExpected=[];fractionTask=null;
  const a=fractionRandom(),b=fractionRandom(),c=fractionRandom();
  if(fractionTopic==='worksheet'){
-  const item=fractionWorksheetTasks[Math.floor(Math.random()*fractionWorksheetTasks.length)];
+  const item=fractionWorksheetTasks[Math.floor(mtAssignmentRandom()*fractionWorksheetTasks.length)];
   fractionTask={...item,answer:item.answer.map(x=>({n:x.n,d:x.d}))};
  }else if(fractionMode==='calc'&&fractionTopic==='addsub'){
-  const subtract=Math.random()<.5;const left=subtract&&a.n/a.d<b.n/b.d?b:a;const right=left===a?b:a;
-  const third=fractionRandom(),useThird=Math.random()<.35;
+  const subtract=mtAssignmentRandom()<.5;const left=subtract&&a.n/a.d<b.n/b.d?b:a;const right=left===a?b:a;
+  const third=fractionRandom(),useThird=mtAssignmentRandom()<.35;
   fractionTask={html:fractionHtml(left)+' '+(subtract?'−':'+')+' '+fractionHtml(right)+(useThird?' + '+fractionHtml(third):''),answer:[useThird?fractionAdd(fractionAdd(subtract?left:fractionMake(-left.n,left.d),subtract?fractionMake(-right.n,right.d):right),third):(subtract?fractionSub(left,right):fractionAdd(left,right))],note:useThird?'Вычисли три дроби и сократи ответ.':'Вычисли и запиши несократимую дробь'};
  }else if(fractionMode==='calc'&&fractionTopic==='mixed'){
-  const whole=Math.floor(Math.random()*4)+2;fractionTask={html:whole+' + '+fractionHtml(a),answer:[fractionMake(whole*a.d+a.n,a.d)],note:'Преобразуй смешанное число и вычисли'};
+  const whole=Math.floor(mtAssignmentRandom()*4)+2;fractionTask={html:whole+' + '+fractionHtml(a),answer:[fractionMake(whole*a.d+a.n,a.d)],note:'Преобразуй смешанное число и вычисли'};
  }else if(fractionMode==='calc'&&fractionTopic==='brackets'){
   fractionTask={html:fractionHtml(a)+' + ('+fractionHtml(b)+' − '+fractionHtml(c)+')',answer:[fractionAdd(a,fractionSub(b,c))],note:'Сначала выполни действия в скобках'};
  }else if(fractionMode==='fractions'&&fractionTopic==='reduce'){
-  const k=Math.floor(Math.random()*5)+2;fractionTask={html:'Сократи дробь: '+fractionHtml({n:a.n*k,d:a.d*k}),answer:[a],note:'Введи числитель и знаменатель несократимой дроби'};
+  const k=Math.floor(mtAssignmentRandom()*5)+2;fractionTask={html:'Сократи дробь: '+fractionHtml({n:a.n*k,d:a.d*k}),answer:[a],note:'Введи числитель и знаменатель несократимой дроби'};
  }else if(fractionMode==='fractions'&&fractionTopic==='multiply'){
   const n1=a.n,n2=b.n,d1=a.d,d2=b.d;
   fractionTask={html:'<div class="multiply-work"><div class="multiply-factors">'+fractionHtml({n:n1,d:d1})+' × '+fractionHtml({n:n2,d:d2})+'</div><p class="multiply-help">Если сложно сократить дроби в уме, нажми «Перенести на черновик» и выполни сокращение там. Затем впиши ответ в поля ниже.</p></div>',answer:[fractionMake(n1*n2,d1*d2)],note:'Перемножь дроби и сократи результат. Если нужно, используй черновик.'};
  }else if(fractionMode==='fractions'&&fractionTopic==='target'){
-  const k=Math.floor(Math.random()*5)+2;fractionTask={html:'Приведи '+fractionHtml(a)+' к знаменателю <b>'+(a.d*k)+'</b>',answer:[fractionMake(a.n*k,a.d*k)],note:'Значение дроби должно остаться прежним'};
+  const k=Math.floor(mtAssignmentRandom()*5)+2;fractionTask={html:'Приведи '+fractionHtml(a)+' к знаменателю <b>'+(a.d*k)+'</b>',answer:[fractionMake(a.n*k,a.d*k)],note:'Значение дроби должно остаться прежним'};
  }else{
   const den=fractionLcm(a.d,b.d);fractionTask={html:'Приведи к общему знаменателю:<br>'+fractionHtml(a)+' и '+fractionHtml(b),answer:[fractionMake(a.n*(den/a.d),den),fractionMake(b.n*(den/b.d),den)],note:'Заполни обе дроби. Знаменатели должны совпадать'};
  }
@@ -1346,6 +1346,20 @@ let mtCurrentUserData = null;
 let mtSelectedClassId = null;
 let mtActiveAssignmentStudentId = null;
 let mtAssignmentSubmissionState = 'idle';
+let mtAssignmentRngState = 0;
+function mtAssignmentRandom(){
+  if(!window.mtAssignmentMode || !mtAssignmentRngState) return Math.random();
+  let x=mtAssignmentRngState>>>0;
+  x^=x<<13;x^=x>>>17;x^=x<<5;
+  mtAssignmentRngState=x>>>0;
+  return mtAssignmentRngState/4294967296;
+}
+function mtSeedAssignmentRandom(value){
+  let hash=2166136261;
+  const text=String(value);
+  for(let i=0;i<text.length;i++){hash^=text.charCodeAt(i);hash=Math.imul(hash,16777619);}
+  mtAssignmentRngState=(hash>>>0)||1;
+}
 function mtDashMessage(message, error) {
   const el = document.getElementById("mt-dash-message");
   el.textContent = message || "";
@@ -1607,11 +1621,16 @@ async function mtRenderStudentDashboard() {
       if(!task){mtActiveAssignmentStudentId=null;window.mtAssignmentMode=false;mtDashMessage("Не удалось найти назначенное задание. Обнови кабинет.",true);return;}
       maxTasks=Math.max(1,Number(task.question_count)||10);const countSelect=document.getElementById("total-tasks-select");
       if(!Array.from(countSelect.options).some(function(o){return Number(o.value)===maxTasks;})){const opt=document.createElement("option");opt.value=String(maxTasks);opt.textContent=String(maxTasks);countSelect.appendChild(opt);}
-      countSelect.value=String(maxTasks);const chosen=String(task.topic||"calc|addsub").split("|");const assignedMode=chosen.length>1?chosen[0]:"calc";const assignedTopic=chosen.length>1?chosen[1]:chosen[0];
+      countSelect.value=String(maxTasks);const chosen=String(task.topic||"").split("|");const assignedMode=chosen.length>1?chosen[0]:"";const assignedTopic=chosen.length>1?chosen[1]:"";
+      const allowedTopics=["arithmetic|add","arithmetic|sub","arithmetic|mul","arithmetic|div","calc|addsub","calc|mixed","calc|brackets","calc|worksheet","fractions|reduce","fractions|multiply","fractions|target","fractions|common","fractions|worksheet"];
+      if(!allowedTopics.includes(String(task.topic||""))){mtActiveAssignmentStudentId=null;window.mtAssignmentMode=false;mtDashMessage("У задания указана неизвестная тема. Попроси учителя пересоздать задание.",true);return;}
+      mtSeedAssignmentRandom(task.id);
       document.getElementById("mode-select").value=assignedMode;document.getElementById("mode-select").disabled=true;fractionMode=assignedMode;fractionSetTopicOptions();
       if(assignedMode==="arithmetic")currentOperation=assignedTopic;
       document.getElementById("topic-select").value=assignedTopic;document.getElementById("topic-select").disabled=true;fractionTopic=assignedTopic;document.getElementById("new-example-btn").hidden=true;
-      mtDashboard.hidden=true;mtApp.style.display="block";restartSession();window.scrollTo(0,0);
+      mtDashboard.hidden=true;mtApp.style.display="block";
+      window.mtAssignmentFinishTriggered=false;currentTaskIndex=1;correctCount=0;sessionStartedAt=Date.now();
+      document.getElementById("finish-modal").style.display="none";generateExample();window.scrollTo(0,0);
     });});
     const results=await mtDb("/rest/v1/results?select=correct_count,total_count,duration_seconds,completed_at&order=completed_at.desc&limit=30");
     const resultBox=document.getElementById("mt-student-results");
