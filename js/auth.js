@@ -31,15 +31,15 @@ async function mtDb(path, options) {
   options = options || {};
   const requestOptions = Object.assign({}, options, {headers:Object.assign({}, options.headers || {})});
   if (requestOptions.body && typeof requestOptions.body !== "string") requestOptions.body = JSON.stringify(requestOptions.body);
-  if (!mtCurrentSession?.access_token) throw new Error("Сессия пользователя отсутствует. Войди в аккаунт заново.");
+  if ((!mtCurrentSession||!mtCurrentSession.access_token)) throw new Error("Сессия пользователя отсутствует. Войди в аккаунт заново.");
   try {
     return await mtRequest(path, requestOptions, mtCurrentSession.access_token);
   } catch (error) {
     const tokenExpired = error.status === 401 || /jwt expired|invalid jwt|token is expired|invalid claim/i.test(String(error.message || ""));
-    if (!tokenExpired || !mtCurrentSession?.refresh_token) throw error;
+    if (!tokenExpired || (!mtCurrentSession||!mtCurrentSession.refresh_token)) throw error;
     console.warn("[auth] Access token expired; refreshing the current user's session.");
     const refreshed = await mtRefreshSession(mtCurrentSession);
-    if (!refreshed?.access_token) throw new Error("Не удалось обновить сессию. Войди в аккаунт заново.");
+    if ((!refreshed||!refreshed.access_token)) throw new Error("Не удалось обновить сессию. Войди в аккаунт заново.");
     mtCurrentSession = refreshed;
     mtCurrentUserData = mtCurrentUserData ? Object.assign({}, mtCurrentUserData, {user:refreshed.user || mtCurrentUserData.user}) : mtCurrentUserData;
     return mtRequest(path, requestOptions, mtCurrentSession.access_token);
@@ -76,7 +76,7 @@ function mtBuildTeacherNavigation() {
     panels[def.id]=panel;shell.appendChild(panel);
   });
   cards.forEach(function(card){
-    const heading=card.querySelector("h2")?.textContent.trim()||"";
+    const headingNode=card.querySelector("h2");const heading=headingNode?headingNode.textContent.trim():"";
     const def=definitions.find(function(item){return item.match.includes(heading);});
     panels[(def||definitions[0]).id].querySelector(".mt-dash-grid").appendChild(card);
   });
@@ -258,7 +258,7 @@ async function mtRenderStudentDashboard() {
       const code=document.getElementById("mt-join-class-code").value.trim().toUpperCase();
       const joined=await mtDb("/rest/v1/rpc/student_join_class",{method:"POST",body:{p_invite_code:code}});
       document.getElementById("mt-join-class-code").value="";
-      mtDashMessage("Ты присоединился к классу: "+(joined[0]?.class_name||"готово")+".");
+      mtDashMessage("Ты присоединился к классу: "+((joined[0]&&joined[0].class_name)||"готово")+".");
     }catch(err){mtDashMessage(err.message,true);}
     finally{button.disabled=false;}
   });
@@ -302,7 +302,7 @@ window.mtSubmitAssignmentResult=async function(d){
   const finishButton=document.getElementById("finish-action");
   if(mtAssignmentSubmissionState==="saving"||mtAssignmentSubmissionState==="saved")return;
   const assignmentStudentId=mtActiveAssignmentStudentId;
-  if(!assignmentStudentId||!mtCurrentSession||!mtCurrentUserData?.user?.id){
+  if(!assignmentStudentId||!mtCurrentSession||!(mtCurrentUserData&&mtCurrentUserData.user&&mtCurrentUserData.user.id)){
     mtAssignmentSubmissionState="error";
     if(modalNote)modalNote.textContent="Не удалось определить назначенное задание или активную сессию. Вернись в кабинет и открой задание заново.";
     if(finishButton){finishButton.disabled=false;finishButton.textContent="Вернуться в кабинет";finishButton.onclick=window.mtReturnToDashboard;}
@@ -311,9 +311,9 @@ window.mtSubmitAssignmentResult=async function(d){
   }
   const payload={
     assignment_student_id:assignmentStudentId,
-    correct_count:Math.max(0,Math.min(Number(d?.correctCount)||0,Number(d?.totalCount)||1)),
-    total_count:Math.max(1,Number(d?.totalCount)||1),
-    duration_seconds:Math.max(0,Number(d?.durationSeconds)||0)
+    correct_count:Math.max(0,Math.min(Number((d&&d.correctCount))||0,Number((d&&d.totalCount))||1)),
+    total_count:Math.max(1,Number((d&&d.totalCount))||1),
+    duration_seconds:Math.max(0,Number((d&&d.durationSeconds))||0)
   };
   mtAssignmentSubmissionState="saving";
   if(modalNote)modalNote.textContent="Отправляем результат в базу данных...";
@@ -342,7 +342,7 @@ window.mtSubmitAssignmentResult=async function(d){
     console.info("[assignment-submit] completed",{assignmentStudentId});
   }catch(err){
     mtAssignmentSubmissionState="error";
-    const message=err?.message||String(err);
+    const message=(err&&err.message)||String(err);
     const networkFailure=!navigator.onLine||/failed to fetch|networkerror|network request failed|load failed|timeout|jwt expired|401|502|503|504/i.test(message);
     const userMessage=networkFailure
       ?"Сбой сети или соединения с сервером. Результат не подтверждён и не сохранён локально. Проверь интернет, затем нажми «Повторить отправку»."
@@ -369,7 +369,7 @@ function mtGetSession() {
   catch { return null; }
 }
 function mtSaveSession(session) {
-  if (session?.access_token && session?.refresh_token) localStorage.setItem(MT_SESSION_KEY, JSON.stringify(session));
+  if (session && session.access_token && session.refresh_token) localStorage.setItem(MT_SESSION_KEY, JSON.stringify(session));
   else localStorage.removeItem(MT_SESSION_KEY);
 }
 async function mtRequest(path, options = {}, token = null) {
@@ -394,7 +394,7 @@ async function mtRequest(path, options = {}, token = null) {
   return data;
 }
 async function mtRefreshSession(session) {
-  if (!session?.refresh_token) return null;
+  if ((!session||!session.refresh_token)) return null;
   const fresh = await mtRequest("/auth/v1/token?grant_type=refresh_token", {
     method: "POST",
     body: JSON.stringify({ refresh_token: session.refresh_token })
@@ -404,7 +404,7 @@ async function mtRefreshSession(session) {
 }
 async function mtLoadProfile(session) {
   const user = session.user;
-  if (!user?.id) throw new Error("Supabase не вернул данные пользователя.");
+  if ((!user||!user.id)) throw new Error("Supabase не вернул данные пользователя.");
   const rows = await mtRequest("/rest/v1/profiles?id=eq." + encodeURIComponent(user.id) + "&select=id,role,display_name,must_change_password", {}, session.access_token);
   if (!Array.isArray(rows) || !rows.length) throw new Error("Профиль не найден. Обратись к учителю или администратору.");
   const profile = rows[0];
@@ -524,7 +524,7 @@ async function mtDeleteOwnAccount(event) {
   if(!window.confirm("Удалить аккаунт навсегда? Все связанные классы, задания и результаты также будут удалены. Это действие нельзя отменить."))return;
   button.disabled=true;message.textContent="Удаляем аккаунт и связанные данные...";
   try{
-    const email=mtCurrentUserData?.user?.email;
+    const email=(mtCurrentUserData&&mtCurrentUserData.user&&mtCurrentUserData.user.email);
     if(!email)throw new Error("Не удалось определить почту аккаунта.");
     const verified=await mtLogin(email,password);
     const response=await fetch(MT_SUPABASE_URL+"/functions/v1/delete-own-account",{
@@ -545,7 +545,7 @@ async function mtDeleteOwnAccount(event) {
 async function mtLogout() {
   const session = mtGetSession();
   try {
-    if (session?.access_token) await mtRequest("/auth/v1/logout", { method: "POST" }, session.access_token);
+    if (session && session.access_token) await mtRequest("/auth/v1/logout", { method: "POST" }, session.access_token);
   } catch (error) { console.warn("Sign-out request:", error.message); }
   mtSaveSession(null);
   location.reload();
@@ -591,7 +591,7 @@ mtForm.addEventListener("submit", async event => {
       if(!metadata.display_name)throw new Error("Введи своё имя.");
       const result=await mtRequest("/auth/v1/signup",{method:"POST",body:JSON.stringify({email,password,data:metadata})});
       const session=result.session||(result.access_token?result:null);
-      if(!session?.access_token){
+      if(!session||!session.access_token){
         mtSetMessage("Аккаунт создан. Проверь электронную почту и подтверди адрес, затем войди в тренажёр.",false);
         return;
       }
@@ -627,7 +627,7 @@ mtForm.addEventListener("submit", async event => {
     await mtShowApp(current);
   } catch (error) {
     mtSaveSession(null);
-    const authError = String(error?.message || "");
+    const authError = String((error&&error.message) || "");
     const invalidRefresh = /invalid refresh token|refresh token not found|refresh_token_not_found/i.test(authError);
     mtSetMessage(invalidRefresh
       ? "Сессия устарела или уже завершилась. Войди в аккаунт ещё раз."
