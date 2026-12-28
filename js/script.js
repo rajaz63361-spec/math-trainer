@@ -169,12 +169,12 @@ if (currentOperation === 'pow') {
 let tokens = [];
 let b1 = powData.p1.base.toString();
 for (let ch of b1) tokens.push({ text: ch, sup: '' });
-tokens.at(-1).sup = powData.p1.exp.toString();
+tokens[tokens.length - 1].sup = powData.p1.exp.toString();
 if (powData.isSum) {
 tokens.push({ text: '+', sup: '' });
 let b2 = powData.p2.base.toString();
 for (let ch of b2) tokens.push({ text: ch, sup: '' });
-tokens.at(-1).sup = powData.p2.exp.toString();
+tokens[tokens.length - 1].sup = powData.p2.exp.toString();
 }
 tokens.push({ text: '=', sup: '' });
 let totalCols = Math.max(tokens.length + ansStr.length + 3, 14);
@@ -228,7 +228,7 @@ inputFlow.push(...rowInputs);
 container.appendChild(scratchRow);
 }
 bindFlowNavigation();
-focusFirstInput(ansInputs.at(0));
+focusFirstInput(ansInputs[0]);
 return;
 }
 let s1 = num1.toString();
@@ -286,7 +286,7 @@ rowAns.appendChild(createCell(''));
 container.appendChild(rowAns);
 inputFlow.push(...ansInputs.slice().reverse());
 bindFlowNavigation();
-focusFirstInput(inputFlow.at(0));
+focusFirstInput(inputFlow[0]);
 } else {
 let totalCols = Math.max(s1.length + s2.length + 4, 16);
 let row1 = createRowElement();
@@ -332,7 +332,7 @@ answerRow.appendChild(createCell(''));
 container.appendChild(answerRow);
 inputFlow.push(...quotientInputs);
 bindFlowNavigation();
-focusFirstInput(quotientInputs.at(0));
+focusFirstInput(quotientInputs[0]);
 }
 }
 function createRowElement() {
@@ -376,7 +376,7 @@ this.className = '';
 if (currentOperation === 'div' && this.closest('.division-work-row')) {
 this.parentElement.classList.toggle('progress-underline', this.value !== '');
 }
-const nextInp = inputFlow.at(idx + 1);
+const nextInp = inputFlow[idx + 1];
 if (this.value.length === 1 && nextInp) {
 nextInp.focus();
 
@@ -386,7 +386,7 @@ inp.addEventListener('keydown', function(e) {
 if (e.key === 'Backspace') {
 if (this.value === '' && idx - 1 >= 0) {
 e.preventDefault();
-const prevInp = inputFlow.at(idx - 1);
+const prevInp = inputFlow[idx - 1];
 if (prevInp) {
 prevInp.focus();
 prevInp.value = '';
@@ -861,8 +861,12 @@ document.getElementById('guide-prev').addEventListener('click',()=>{if(guideInde
 document.getElementById('guide-next').addEventListener('click',()=>{if(guideIndex<guidePages.length-1){guideIndex++;renderGuide();}});
 renderGuide();
 function initFractionTrainer(){fractionSetTopicOptions();generateExample();}
-const guideResizeObserver=new ResizeObserver(()=>{if(pad.style.display==='flex')requestAnimationFrame(resizeCanvas);});
-guideResizeObserver.observe(pad);
+if(typeof ResizeObserver!=='undefined'){
+ const guideResizeObserver=new ResizeObserver(()=>{if(pad.style.display==='flex')requestAnimationFrame(resizeCanvas);});
+ guideResizeObserver.observe(pad);
+}else{
+ window.addEventListener('resize',()=>{if(pad.style.display==='flex')requestAnimationFrame(resizeCanvas);});
+}
 /* Подгоняем холст под реальный размер изменяемого окна */
 function resizeCanvas(){
  if(pad.style.display!=='flex'||document.getElementById('pad-canvas-pane').hidden)return;
