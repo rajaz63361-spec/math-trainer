@@ -11,6 +11,14 @@ let mtCurrentUserData = null;
 let mtSelectedClassId = null;
 let mtActiveAssignmentStudentId = null;
 let mtAssignmentSubmissionState = 'idle';
+function mtOpenFreePractice(){
+ if(window.mtAssignmentMode&&!window.mtAssignmentCompleted){mtDashMessage("Сначала заверши назначенное задание и дождись подтверждения отправки результата.",true);return;}
+ window.mtAssignmentMode=false;window.mtAssignmentCompleted=false;window.mtAssignmentFinishTriggered=false;mtActiveAssignmentStudentId=null;mtAssignmentSubmissionState="idle";
+ document.getElementById("total-tasks-select").disabled=false;
+ document.getElementById("mode-select").disabled=false;document.getElementById("topic-select").disabled=false;document.getElementById("new-example-btn").hidden=false;
+ document.getElementById("finish-modal").style.display="none";
+ mtDashboard.hidden=true;mtApp.style.display="block";window.restartSession();window.scrollTo(0,0);
+}
 function mtDashMessage(message, error) {
   const el = document.getElementById("mt-dash-message");
   el.textContent = message || "";
@@ -114,7 +122,7 @@ async function mtRenderTeacherDashboard() {
       const classId=btn.dataset.deleteClassId;
       const item=classes.find(function(c){return c.id===classId;});
       if(!item)return;
-      const confirmed=window.confirm('Удалить класс «'+item.name+'»?\\n\\nБудут удалены участники класса, назначенные в нём задания и результаты по этим заданиям. Аккаунты учеников останутся. Это действие нельзя отменить.');
+      const confirmed=window.confirm('Удалить класс «'+item.name+'»?\n\nБудут удалены участники класса, назначенные в нём задания и результаты по этим заданиям. Аккаунты учеников останутся. Это действие нельзя отменить.');
       if(!confirmed)return;
       btn.disabled=true;
       try{
@@ -241,10 +249,7 @@ async function mtRenderStudentDashboard() {
   content.querySelectorAll("[data-student-back]").forEach(function(button){
     button.addEventListener("click",function(){mtStudentShowPanel(null);});
   });
-  content.querySelector("[data-student-practice]").addEventListener("click",function(){
-    mtActiveAssignmentStudentId=null;mtAssignmentSubmissionState="idle";window.mtAssignmentMode=false;window.mtAssignmentCompleted=false;
-    mtDashboard.hidden=true;mtApp.style.display="block";document.getElementById("mode-select").disabled=false;document.getElementById("topic-select").disabled=false;document.getElementById("new-example-btn").hidden=false;window.scrollTo(0,0);
-  });
+  content.querySelector("[data-student-practice]").addEventListener("click",mtOpenFreePractice);
   document.getElementById("mt-join-class-form").addEventListener("submit",async function(e){
     e.preventDefault();
     const button=this.querySelector("button");button.disabled=true;
@@ -265,16 +270,18 @@ async function mtRenderStudentDashboard() {
     if(!links.length)taskBox.innerHTML='<div class="mt-dash-empty">Учитель пока не назначил заданий.</div>';
     else taskBox.innerHTML='<div class="mt-dash-list">'+links.map(function(l){const t=byId[l.assignment_id]||{};return '<div class="mt-dash-item"><span><strong>'+mtEsc(t.title||"Задание")+'</strong><small>'+mtEsc(({"arithmetic|add":"Обычные вычисления: сложение","arithmetic|sub":"Обычные вычисления: вычитание","arithmetic|mul":"Обычные вычисления: умножение","arithmetic|div":"Обычные вычисления: деление","calc|addsub":"Сложение и вычитание дробей","calc|mixed":"Смешанные числа","calc|brackets":"Выражения со скобками","calc|worksheet":"Примеры из учебника","fractions|reduce":"Сокращение дробей","fractions|multiply":"Умножение дробей","fractions|target":"Заданный знаменатель","fractions|common":"Общий знаменатель","fractions|worksheet":"Примеры из учебника","addsub":"Сложение и вычитание дробей","mixed":"Смешанные числа","brackets":"Выражения со скобками"})[t.topic]||t.topic||"Математика")+' · '+(t.question_count||10)+' примеров</small></span><button type="button" class="mt-dash-btn primary" data-start-assignment="'+mtEsc(l.id)+'">Начать</button></div>';}).join("")+'</div>';
     taskBox.querySelectorAll("[data-start-assignment]").forEach(function(btn){btn.addEventListener("click",async function(){
-      mtActiveAssignmentStudentId=btn.dataset.startAssignment;mtAssignmentSubmissionState="idle";window.mtAssignmentMode=true;window.mtAssignmentCompleted=false;window.mtAssignmentFinishTriggered=false;
+      const assignmentStudentId=btn.dataset.startAssignment;
+      const link=links.find(function(x){return x.id===assignmentStudentId;});const task=link&&byId[link.assignment_id];
+      if(!task){mtDashMessage("Не удалось найти назначенное задание. Обнови кабинет.",true);return;}
+      const chosen=String(task.topic||"").split("|");const assignedMode=chosen.length>1?chosen[0]:"";const assignedTopic=chosen.length>1?chosen[1]:"";
+      const allowedTopics=["arithmetic|add","arithmetic|sub","arithmetic|mul","arithmetic|div","calc|addsub","calc|mixed","calc|brackets","calc|worksheet","fractions|reduce","fractions|multiply","fractions|target","fractions|common","fractions|worksheet"];
+      if(!allowedTopics.includes(String(task.topic||""))){mtDashMessage("У задания указана неизвестная тема. Попроси учителя пересоздать задание.",true);return;}
+      mtActiveAssignmentStudentId=assignmentStudentId;mtAssignmentSubmissionState="idle";window.mtAssignmentMode=true;window.mtAssignmentCompleted=false;window.mtAssignmentFinishTriggered=false;
       try{await mtDb("/rest/v1/assignment_students?id=eq."+encodeURIComponent(mtActiveAssignmentStudentId),{method:"PATCH",headers:{"Prefer":"return=minimal"},body:{status:"started"}});}
       catch(err){mtActiveAssignmentStudentId=null;window.mtAssignmentMode=false;mtDashMessage(err.message,true);return;}
-      const link=links.find(function(x){return x.id===mtActiveAssignmentStudentId;});const task=link&&byId[link.assignment_id];
-      if(!task){mtActiveAssignmentStudentId=null;window.mtAssignmentMode=false;mtDashMessage("Не удалось найти назначенное задание. Обнови кабинет.",true);return;}
       maxTasks=Math.max(1,Number(task.question_count)||10);const countSelect=document.getElementById("total-tasks-select");
       if(!Array.from(countSelect.options).some(function(o){return Number(o.value)===maxTasks;})){const opt=document.createElement("option");opt.value=String(maxTasks);opt.textContent=String(maxTasks);countSelect.appendChild(opt);}
-      countSelect.value=String(maxTasks);const chosen=String(task.topic||"").split("|");const assignedMode=chosen.length>1?chosen[0]:"";const assignedTopic=chosen.length>1?chosen[1]:"";
-      const allowedTopics=["arithmetic|add","arithmetic|sub","arithmetic|mul","arithmetic|div","calc|addsub","calc|mixed","calc|brackets","calc|worksheet","fractions|reduce","fractions|multiply","fractions|target","fractions|common","fractions|worksheet"];
-      if(!allowedTopics.includes(String(task.topic||""))){mtActiveAssignmentStudentId=null;window.mtAssignmentMode=false;mtDashMessage("У задания указана неизвестная тема. Попроси учителя пересоздать задание.",true);return;}
+      countSelect.value=String(maxTasks);countSelect.disabled=true;
       window.mtSeedAssignmentRandom(task.id);
       document.getElementById("mode-select").value=assignedMode;document.getElementById("mode-select").disabled=true;fractionMode=assignedMode;fractionSetTopicOptions();
       if(assignedMode==="arithmetic")currentOperation=assignedTopic;
@@ -288,7 +295,7 @@ async function mtRenderStudentDashboard() {
     resultBox.innerHTML=results.length?'<table class="mt-dash-table"><thead><tr><th>Результат</th><th>Время</th><th>Дата</th></tr></thead><tbody>'+results.map(function(r){return '<tr><td>'+r.correct_count+' / '+r.total_count+'</td><td>'+r.duration_seconds+' сек.</td><td>'+new Date(r.completed_at).toLocaleDateString("ru-RU")+'</td></tr>';}).join("")+'</tbody></table>':'<div class="mt-dash-empty">Здесь появятся результаты после выполнения заданий.</div>';
   }catch(err){mtDashMessage("Не удалось загрузить кабинет: "+err.message,true);}
 }
-window.mtReturnToDashboard=function(){window.mtAssignmentMode=false;window.mtAssignmentCompleted=false;window.mtAssignmentFinishTriggered=false;mtActiveAssignmentStudentId=null;mtAssignmentSubmissionState="idle";document.getElementById("finish-modal").style.display="none";document.getElementById("mode-select").disabled=false;document.getElementById("topic-select").disabled=false;document.getElementById("new-example-btn").hidden=false;mtApp.style.display="none";mtDashboard.hidden=false;mtRenderStudentDashboard().catch(function(err){mtDashMessage("Не удалось обновить кабинет: "+err.message,true);});window.scrollTo(0,0);};
+window.mtReturnToDashboard=function(){window.mtAssignmentMode=false;window.mtAssignmentCompleted=false;window.mtAssignmentFinishTriggered=false;mtActiveAssignmentStudentId=null;mtAssignmentSubmissionState="idle";document.getElementById("finish-modal").style.display="none";document.getElementById("total-tasks-select").disabled=false;document.getElementById("mode-select").disabled=false;document.getElementById("topic-select").disabled=false;document.getElementById("new-example-btn").hidden=false;mtApp.style.display="none";mtDashboard.hidden=false;mtRenderStudentDashboard().catch(function(err){mtDashMessage("Не удалось обновить кабинет: "+err.message,true);});window.scrollTo(0,0);};
 window.mtSubmitAssignmentResult=async function(d){
   const modalNote=document.querySelector("#finish-modal .modal-meta");
   const finishButton=document.getElementById("finish-action");
@@ -424,6 +431,7 @@ async function mtShowApp(session) {
   dashContent.hidden = !!data.profile.must_change_password;
   dashMessage.hidden = !!data.profile.must_change_password;
   accountSecurity.hidden = !!data.profile.must_change_password;
+  document.getElementById("mt-password-logout").onclick=mtLogout;
   if (data.profile.must_change_password) {
     document.getElementById("mt-first-password-form").onsubmit = mtHandleFirstPasswordChange;
     return;
@@ -435,7 +443,7 @@ async function mtShowApp(session) {
   document.getElementById("mt-delete-account-form").onsubmit = mtDeleteOwnAccount;
   const practice = document.getElementById("mt-dash-practice");
   practice.hidden = data.profile.role !== "student";
-  practice.onclick = function(){ mtActiveAssignmentStudentId=null;mtAssignmentSubmissionState='idle';window.mtAssignmentMode=false;window.mtAssignmentCompleted=false;mtDashboard.hidden = true; mtApp.style.display = "block"; document.getElementById('mode-select').disabled=false;document.getElementById('topic-select').disabled=false;document.getElementById('new-example-btn').hidden=false;window.scrollTo(0,0); };
+  practice.onclick = mtOpenFreePractice;
   let bar = document.getElementById("mt-auth-user");
   if (!bar) { bar = document.createElement("div"); bar.id = "mt-auth-user"; mtApp.prepend(bar); }
   bar.style.display = "flex";
@@ -444,7 +452,7 @@ async function mtShowApp(session) {
   userLabel.textContent = (data.profile.display_name || data.user.email || "Пользователь") + " · " + (data.profile.role === "teacher" ? "Учитель" : "Ученик");
   const cabinetButton = document.createElement("button");
   cabinetButton.type = "button"; cabinetButton.textContent = "Кабинет";
-  cabinetButton.addEventListener("click", function(){ mtApp.style.display = "none"; mtDashboard.hidden = false; window.scrollTo(0,0); });
+  cabinetButton.addEventListener("click", function(){ if(window.mtAssignmentMode&&!window.mtAssignmentCompleted){mtDashMessage("Сначала заверши назначенное задание и дождись подтверждения отправки результата.",true);return;} mtApp.style.display = "none"; mtDashboard.hidden = false; window.scrollTo(0,0); });
   const logoutButton = document.createElement("button");
   logoutButton.type = "button"; logoutButton.textContent = "Выйти из аккаунта"; logoutButton.addEventListener("click", mtLogout);
   bar.append(userLabel, cabinetButton, logoutButton);
@@ -487,6 +495,7 @@ async function mtHandlePasswordChange(event) {
   try {
     const verified=await mtLogin(mtCurrentUserData.user.email,current);
     if(!verified.access_token)throw new Error("Не удалось подтвердить текущий пароль.");
+    mtCurrentSession=verified;mtSaveSession(verified);
     await mtUpdateAuthPassword(a);
     this.reset();
     mtDashMessage("Пароль успешно изменён. Старый пароль больше не действует.",false);
@@ -558,6 +567,10 @@ function mtUpdateAuthForm(){
   document.getElementById("mt-auth-name-wrap").hidden=!registering;
   document.getElementById("mt-auth-password").autocomplete=registering?"new-password":"current-password";
   document.getElementById("mt-auth-password").minLength=registering?8:1;
+  const agreement=document.getElementById("mt-auth-agreement");
+  agreement.required=registering;
+  document.getElementById("mt-auth-agreement-wrap").hidden=!registering;
+  if(!registering)agreement.checked=false;
   mtSubmit.textContent=registering?"Зарегистрировать ученика":"Войти";
   mtAuthToggle.textContent=registering?"У меня уже есть аккаунт":"Создать аккаунт";
   mtSetMessage("");
@@ -571,6 +584,7 @@ mtForm.addEventListener("submit", async event => {
   try {
     const email=document.getElementById("mt-auth-email").value.trim().toLowerCase();
     const password=document.getElementById("mt-auth-password").value;
+    if(mtAuthMode==="register"&&!document.getElementById("mt-auth-agreement").checked)throw new Error("Для регистрации нужно принять Пользовательское соглашение.");
     if(mtAuthMode==="register"){
       const metadata={
         display_name:document.getElementById("mt-auth-name").value.trim(),
@@ -580,7 +594,8 @@ mtForm.addEventListener("submit", async event => {
       const result=await mtRequest("/auth/v1/signup",{method:"POST",body:JSON.stringify({email,password,data:metadata})});
       const session=result.session||(result.access_token?result:null);
       if(!session?.access_token){
-        throw new Error("Supabase всё ещё требует подтверждение почты. Чтобы регистрация проходила сразу, отключи Confirm email в настройках Auth.");
+        mtSetMessage("Аккаунт создан. Проверь электронную почту и подтверди адрес, затем войди в тренажёр.",false);
+        return;
       }
       mtSaveSession(session);
       await mtShowApp(session);
@@ -599,7 +614,7 @@ mtForm.addEventListener("submit", async event => {
     mtSetMessage(friendly);
   } finally {
     mtSubmit.disabled = false;
-    mtSubmit.textContent = mtAuthMode==="register"?"Зарегистрироваться":"Войти";
+    mtSubmit.textContent = mtAuthMode==="register"?"Зарегистрировать ученика":"Войти";
   }
 });
 (async function mtInitAuth() {
