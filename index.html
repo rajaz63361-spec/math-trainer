@@ -5,7 +5,7 @@
 <!-- Заглушка для favicon, убирает ошибку 404 в консоли -->
 <link rel="icon" href="data:,"> 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Тренажёр 5 класса: Строгий режим</title>
+<title>Математический тренажёр</title>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -17,8 +17,9 @@
   <p class="mt-auth-desc" id="mt-auth-desc">Войди в свой аккаунт ученика или учителя, чтобы продолжить работу.</p>
   <div class="mt-auth-field" id="mt-auth-name-wrap" hidden><label for="mt-auth-name">Твоё имя</label><input id="mt-auth-name" maxlength="80" autocomplete="name"></div>
     <div class="mt-auth-field"><label for="mt-auth-email">Электронная почта</label><input id="mt-auth-email" type="email" autocomplete="username" required></div>
-  <div class="mt-auth-field"><label for="mt-auth-password">Пароль</label><input id="mt-auth-password" type="password" autocomplete="current-password" minlength="8" required></div>
+  <div class="mt-auth-field"><label for="mt-auth-password">Пароль</label><input id="mt-auth-password" type="password" autocomplete="current-password" minlength="1" required></div>
   <button id="mt-auth-submit" type="submit">Войти</button>
+  <div id="mt-auth-agreement-wrap" hidden><label class="mt-auth-agreement"><input id="mt-auth-agreement" type="checkbox"><span>Я ознакомился(лась) и принимаю <a href="https://raw.githubusercontent.com/rajaz63361-spec/math-trainer/b1412d7841e0c37e82bb95a2a074ec8507c9008f/USER_AGREEMENT.md" target="_blank" rel="noopener noreferrer">Пользовательское соглашение</a>.</span></label></div>
   <button id="mt-auth-toggle" type="button" class="mt-auth-toggle">Создать аккаунт</button>
   <p id="mt-auth-message" role="status" aria-live="polite"></p>
  </form>
@@ -38,9 +39,10 @@
   <label>Новый пароль <span class="mt-password-input"><input id="mt-first-password" type="password" minlength="8" autocomplete="new-password" required><button type="button" data-toggle-password="mt-first-password">Показать</button></span></label>
   <label>Повтори новый пароль <span class="mt-password-input"><input id="mt-first-password-repeat" type="password" minlength="8" autocomplete="new-password" required><button type="button" data-toggle-password="mt-first-password-repeat">Показать</button></span></label>
   <p class="mt-password-help">Минимум 8 символов. Не используй временный пароль повторно.</p>
-  <p class="mt-password-agreement">Нажимая кнопку «Продолжить», вы подтверждаете, что ознакомились и принимаете <a href="https://github.com/rajaz63361-spec/math-trainer/blob/registration-work-in-progress/USER_AGREEMENT.md" target="_blank" rel="noopener noreferrer">Пользовательское соглашение</a>.</p>
+  <p class="mt-password-agreement">Нажимая кнопку «Продолжить», вы подтверждаете, что ознакомились и принимаете <a href="https://raw.githubusercontent.com/rajaz63361-spec/math-trainer/b1412d7841e0c37e82bb95a2a074ec8507c9008f/USER_AGREEMENT.md" target="_blank" rel="noopener noreferrer">Пользовательское соглашение</a>.</p>
   <button type="submit">Продолжить</button>
  </form>
+ <button type="button" id="mt-password-logout" class="mt-dash-btn danger">Выйти из аккаунта</button>
  <p id="mt-first-password-message" role="status" aria-live="polite"></p>
 </section>
 <section class="mt-dash-card mt-dash-wide" id="mt-account-security">
