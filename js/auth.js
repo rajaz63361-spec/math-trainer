@@ -89,7 +89,8 @@ function mtBuildTeacherNavigation() {
     actions.appendChild(mtTeacherLogoutNode);securityGrid.appendChild(actions);
   }
   shell.appendChild(nav);
-  content.replaceChildren(shell);
+  content.innerHTML="";
+  content.appendChild(shell);
   nav.addEventListener("click",function(event){
     const button=event.target.closest("[data-teacher-tab]");
     if(!button)return;
@@ -353,9 +354,6 @@ window.mtSubmitAssignmentResult=async function(d){
   }
 };
 
-window.addEventListener("mt-session-finished",function(event){
-  window.mtSubmitAssignmentResult(event.detail||{});
-});
 
 const mtForm = document.getElementById("mt-auth-form");
 const mtMessage = document.getElementById("mt-auth-message");
