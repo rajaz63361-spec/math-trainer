@@ -1,3 +1,9 @@
+function playVibrate(pattern){
+ if(typeof navigator!=='undefined'&&typeof navigator.vibrate==='function'){
+  try{navigator.vibrate(pattern);}catch(error){/* vibration is optional */}
+ }
+}
+let answerChecked=false;
 let mtAssignmentRngState = 0;
 function mtAssignmentRandom(){
   if(!window.mtAssignmentMode || !mtAssignmentRngState) return Math.random();
@@ -428,6 +434,7 @@ else if (cellRect.left < wrapperRect.left) wrapper.scrollLeft -= wrapperRect.lef
 });
 }
 function legacyCheckAnswer() {
+if(answerChecked)return;
 const msg = document.getElementById('result-msg');
 let allCorrect = true;
 let hasEmptyFields = false;
@@ -445,6 +452,7 @@ const emptyCell = solutionMatrix.slice().reverse().find(el => el.value.trim() ==
 if (emptyCell) emptyCell.focus();
 return;
 }
+answerChecked=true;
 document.querySelectorAll('.matrix-cell input').forEach(inp => inp.disabled = true);
 solutionMatrix.forEach(input => {
 let userVal = input.value.trim();
@@ -482,7 +490,8 @@ function showFinalModal() {
  window.mtAssignmentFinishTriggered=true;
  const now=new Date();
  const dateStr=now.toLocaleDateString('ru-RU')+' '+now.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
- const topicTitle=operationNames[currentOperation]||'Математика';
+ const fractionTopicNames={addsub:'Сложение и вычитание дробей',mixed:'Смешанные числа',brackets:'Выражения со скобками',worksheet:'Примеры из учебника',reduce:'Сокращение дробей',multiply:'Умножение дробей',target:'Приведение к заданному знаменателю',common:'Общий знаменатель'};
+ const topicTitle=fractionMode==='arithmetic'?(operationNames[currentOperation]||'Обычные вычисления'):(fractionTopicNames[fractionTopic]||'Математика');
  const duration=formatSessionDuration(Date.now()-sessionStartedAt);
  document.getElementById('final-score').innerHTML=`Тема: <b>${topicTitle}</b><br>Ваш итоговый результат:<br><b style="font-size:2rem;color:#2ecc71;">${correctCount}</b> из ${maxTasks} правильных<br>Время: <b>${duration}</b><span class="modal-meta">Выполнено: ${dateStr}</span>`;
  document.getElementById('finish-modal').style.display='flex';
@@ -504,7 +513,7 @@ function showFinalModal() {
 }
 
 function goToNextTask() {
-
+if(!answerChecked)return;
 if (currentTaskIndex < maxTasks) {
 currentTaskIndex++;
 generateExample();
@@ -709,7 +718,7 @@ const fractionWorksheetTasks=[{html:fractionHtml({n:1,d:3})+' + '+fractionHtml({
 {html:fractionHtml({n:1,d:2})+' + '+fractionHtml({n:3,d:4})+' + '+fractionHtml({n:5,d:8}),answer:[fractionMake(15,8)],note:'№ 5.415 а. Три дроби.'},
 {html:fractionHtml({n:5,d:8})+' + '+fractionHtml({n:1,d:3})+' + '+fractionHtml({n:7,d:12}),answer:[fractionMake(37,24)],note:'№ 5.415 в.'},
 {html:fractionHtml({n:23,d:24})+' − '+fractionHtml({n:5,d:6})+' − '+fractionHtml({n:1,d:4}),answer:[fractionMake(-1,8)],note:'№ 5.415 б.'},
-{html:'3 '+fractionHtml({n:5,d:7})+' + 4 '+fractionHtml({n:9,d:14})+' − 2 '+fractionHtml({n:5,d:21}),answer:[fractionMake(116,21)],note:'№ 5.415 д. Смешанные числа.'},
+{html:'3 '+fractionHtml({n:5,d:7})+' + 4 '+fractionHtml({n:9,d:14})+' − 2 '+fractionHtml({n:5,d:21}),answer:[fractionMake(257,42)],note:'№ 5.415 д. Смешанные числа.'},
 {html:'(25 × 18 − 25 × 6) / (25 × 18 + 25 × 6)',answer:[fractionMake(1,2)],note:'№ 5.384 1. Вынеси общий множитель 25 за скобки.'},{html:'(91 × 18 − 15 × 91) / (91 × 18 + 91 × 4)',answer:[fractionMake(3,22)],note:'№ 5.384 2. Вынеси общий множитель 91 за скобки.'},{html:'Сократи '+fractionHtml({n:10,d:12}),answer:[fractionMake(5,6)],note:'№ 5.388 а.'},
 {html:'Сократи '+fractionHtml({n:39,d:45}),answer:[fractionMake(13,15)],note:'№ 5.388 б.'},
 {html:'Сократи '+fractionHtml({n:75,d:125}),answer:[fractionMake(3,5)],note:'№ 5.388 в.'},
@@ -724,6 +733,7 @@ const fractionWorksheetTasks=[{html:fractionHtml({n:1,d:3})+' + '+fractionHtml({
 {html:'Приведи к общему знаменателю: '+fractionHtml({n:6,d:17})+' и '+fractionHtml({n:2,d:11}),answer:[{n:66,d:187},{n:34,d:187}],note:'№ 5.389 д. Заполни обе дроби.'},
 {html:'Приведи к общему знаменателю: '+fractionHtml({n:17,d:24})+' и '+fractionHtml({n:5,d:8}),answer:[{n:17,d:24},{n:15,d:24}],note:'№ 5.389 е. Заполни обе дроби.'}];
 function generateExample(){
+ answerChecked=false;
  if(!window.mtAssignmentMode)maxTasks=parseInt(document.getElementById('total-tasks-select').value,10)||10;
  if(fractionMode==='arithmetic'){
   document.getElementById('fraction-task').hidden=true;document.getElementById('fraction-task').style.display='none';
@@ -745,7 +755,7 @@ function generateExample(){
  }else if(fractionMode==='calc'&&fractionTopic==='addsub'){
   const subtract=mtAssignmentRandom()<.5;const left=subtract&&a.n/a.d<b.n/b.d?b:a;const right=left===a?b:a;
   const third=fractionRandom(),useThird=mtAssignmentRandom()<.35;
-  fractionTask={html:fractionHtml(left)+' '+(subtract?'−':'+')+' '+fractionHtml(right)+(useThird?' + '+fractionHtml(third):''),answer:[useThird?fractionAdd(fractionAdd(subtract?left:fractionMake(-left.n,left.d),subtract?fractionMake(-right.n,right.d):right),third):(subtract?fractionSub(left,right):fractionAdd(left,right))],note:useThird?'Вычисли три дроби и сократи ответ.':'Вычисли и запиши несократимую дробь'};
+  fractionTask={html:fractionHtml(left)+' '+(subtract?'−':'+')+' '+fractionHtml(right)+(useThird?' + '+fractionHtml(third):''),answer:[useThird?fractionAdd(fractionSub(left,right),third):(subtract?fractionSub(left,right):fractionAdd(left,right))],note:useThird?'Вычисли три дроби и сократи ответ.':'Вычисли и запиши несократимую дробь'};
  }else if(fractionMode==='calc'&&fractionTopic==='mixed'){
   const whole=Math.floor(mtAssignmentRandom()*4)+2;fractionTask={html:whole+' + '+fractionHtml(a),answer:[fractionMake(whole*a.d+a.n,a.d)],note:'Преобразуй смешанное число и вычисли'};
  }else if(fractionMode==='calc'&&fractionTopic==='brackets'){
@@ -756,9 +766,9 @@ function generateExample(){
   const n1=a.n,n2=b.n,d1=a.d,d2=b.d;
   fractionTask={html:'<div class="multiply-work"><div class="multiply-factors">'+fractionHtml({n:n1,d:d1})+' × '+fractionHtml({n:n2,d:d2})+'</div><p class="multiply-help">Если сложно сократить дроби в уме, нажми «Перенести на черновик» и выполни сокращение там. Затем впиши ответ в поля ниже.</p></div>',answer:[fractionMake(n1*n2,d1*d2)],note:'Перемножь дроби и сократи результат. Если нужно, используй черновик.'};
  }else if(fractionMode==='fractions'&&fractionTopic==='target'){
-  const k=Math.floor(mtAssignmentRandom()*5)+2;fractionTask={html:'Приведи '+fractionHtml(a)+' к знаменателю <b>'+(a.d*k)+'</b>',answer:[fractionMake(a.n*k,a.d*k)],note:'Значение дроби должно остаться прежним'};
+  const k=Math.floor(mtAssignmentRandom()*5)+2;fractionTask={html:'Приведи '+fractionHtml(a)+' к знаменателю <b>'+(a.d*k)+'</b>',answer:[{n:a.n*k,d:a.d*k}],note:'Значение дроби должно остаться прежним'};
  }else{
-  const den=fractionLcm(a.d,b.d);fractionTask={html:'Приведи к общему знаменателю:<br>'+fractionHtml(a)+' и '+fractionHtml(b),answer:[fractionMake(a.n*(den/a.d),den),fractionMake(b.n*(den/b.d),den)],note:'Заполни обе дроби. Знаменатели должны совпадать'};
+  const den=fractionLcm(a.d,b.d);fractionTask={html:'Приведи к общему знаменателю:<br>'+fractionHtml(a)+' и '+fractionHtml(b),answer:[{n:a.n*(den/a.d),d:den},{n:b.n*(den/b.d),d:den}],note:'Заполни обе дроби. Знаменатели должны совпадать'};
  }
  currentCorrectAnswer=fractionTask.answer.length===1?fractionTask.answer[0]:fractionTask.answer;
  document.getElementById('fraction-task').innerHTML='<div class="task-note">'+fractionTask.note+'</div>'+fractionTask.html+'<button type="button" class="task-transfer-btn" onclick="transferTaskToDraft()">Перенести на черновик</button>';
@@ -773,7 +783,7 @@ function buildInteractiveGrid(){
   const caption=document.createElement('div');caption.className='answer-caption';caption.textContent=fractionTask.answer.length>1?'Дробь '+(index+1):'Твой ответ';wrap.appendChild(caption);
   const addNumber=(value,label)=>{
    const cell=document.createElement('div');cell.className='matrix-cell';
-   const input=document.createElement('input');input.type='text';input.inputMode=value<0?'text':'numeric';input.pattern='[0-9-]*';input.maxLength=String(Math.abs(value)).length+(value<0?1:0);input.autocomplete='off';input.setAttribute('aria-label',label);input.dataset.expected=String(value);input.dataset.digits=String(Math.abs(value)).length;if(value<0)input.dataset.allowNegative='true';
+   const input=document.createElement('input');input.type='text';input.inputMode=value<0?'text':'numeric';input.pattern=value<0?'[0-9-]*':'[0-9]*';input.maxLength=String(Math.abs(value)).length+(value<0?1:0);input.autocomplete='off';input.setAttribute('aria-label',label);input.dataset.expected=String(value);input.dataset.digits=String(Math.abs(value)).length;if(value<0)input.dataset.allowNegative='true';
    cell.appendChild(input);wrap.appendChild(cell);solutionMatrix.push(input);inputFlow.push(input);
   };
   addNumber(f.n,'Числитель дроби '+(index+1));
@@ -812,11 +822,20 @@ function generateAnotherExample(){
 }
 const originalFractionCheck=checkAnswer;
 function checkAnswer(){
+ if(answerChecked)return;
  if(fractionMode==='arithmetic'){legacyCheckAnswer();return;}
  const msg=document.getElementById('result-msg'),empty=solutionMatrix.find(input=>!input.value.trim());
  if(empty){msg.textContent='Заполни все клетки ответа.';msg.className='incorrect-text';empty.focus();return;}
  let correct=true;
- solutionMatrix.forEach(input=>{const ok=input.value.trim()===input.dataset.expected;input.classList.toggle('cell-correct',ok);input.classList.toggle('cell-incorrect',!ok);input.disabled=true;if(!ok)correct=false;});
+ const strictFractionAnswer=fractionMode==='fractions'&&['reduce','target','common'].includes(fractionTopic);
+ fractionTask.answer.forEach((expected,index)=>{
+  const numerator=Number(solutionMatrix[index*2]?.value),denominator=Number(solutionMatrix[index*2+1]?.value);
+  const userFraction={n:numerator,d:denominator};
+  const ok=Number.isFinite(numerator)&&Number.isFinite(denominator)&&denominator>0&&(strictFractionAnswer?(numerator===expected.n&&denominator===expected.d):fractionEquivalent(userFraction,expected));
+  [solutionMatrix[index*2],solutionMatrix[index*2+1]].forEach(input=>{input.classList.toggle('cell-correct',ok);input.classList.toggle('cell-incorrect',!ok);input.disabled=true;});
+  if(!ok)correct=false;
+ });
+ answerChecked=true;
  if(correct){correctCount++;msg.textContent='Верно. Задание выполнено.';msg.className='correct-text';playVibrate([40,30,50]);}
  else{msg.textContent='Пока неверно. Правильный ответ: '+fractionTask.answer.map(f=>fractionText(f)).join(' и ');msg.className='incorrect-text';playVibrate([80,40,80]);}
  document.getElementById('check-btn').style.display='none';document.getElementById('next-btn').style.display='flex';document.getElementById('correct-counter').textContent=correctCount;
