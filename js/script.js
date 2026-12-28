@@ -87,8 +87,8 @@ function transferTaskToDraft(){
  if(!fractionTask)return;
  const source=document.getElementById('fraction-task');
  const clone=source.cloneNode(true);
- clone.querySelector('.task-note')?.remove();
- clone.querySelector('.task-transfer-btn')?.remove();
+ const taskNote=clone.querySelector('.task-note');if(taskNote)taskNote.remove();
+ const transferButton=clone.querySelector('.task-transfer-btn');if(transferButton)transferButton.remove();
  clone.querySelectorAll('button').forEach(el=>{const span=document.createElement('span');span.className=el.className;span.innerHTML=el.innerHTML;el.replaceWith(span);});
  clone.querySelectorAll('.cancel-controls,#cancel-steps').forEach(el=>el.remove());
  draftSpriteContent.innerHTML=clone.innerHTML;
@@ -826,12 +826,12 @@ function checkAnswer(){
  if(fractionMode==='arithmetic'){legacyCheckAnswer();return;}
  const msg=document.getElementById('result-msg'),empty=solutionMatrix.find(input=>!input.value.trim());
  if(empty){msg.textContent='Заполни все клетки ответа.';msg.className='incorrect-text';empty.focus();return;}
- const invalidDenominator=fractionTask.answer.findIndex((expected,index)=>Number(solutionMatrix[index*2+1]?.value)<=0||!Number.isFinite(Number(solutionMatrix[index*2+1]?.value)));
+ const invalidDenominator=fractionTask.answer.findIndex((expected,index)=>Number(solutionMatrix[index*2+1].value)<=0||!Number.isFinite(Number(solutionMatrix[index*2+1].value)));
  if(invalidDenominator>=0){const denominatorInput=solutionMatrix[invalidDenominator*2+1];msg.textContent='Знаменатель дроби должен быть положительным числом.';msg.className='incorrect-text';denominatorInput.focus();return;}
  let correct=true;
  const strictFractionAnswer=fractionMode==='fractions'&&['reduce','target','common'].includes(fractionTopic);
  fractionTask.answer.forEach((expected,index)=>{
-  const numerator=Number(solutionMatrix[index*2]?.value),denominator=Number(solutionMatrix[index*2+1]?.value);
+  const numerator=Number(solutionMatrix[index*2].value),denominator=Number(solutionMatrix[index*2+1].value);
   const userFraction={n:numerator,d:denominator};
   const ok=Number.isFinite(numerator)&&Number.isFinite(denominator)&&denominator>0&&(strictFractionAnswer?(numerator===expected.n&&denominator===expected.d):fractionEquivalent(userFraction,expected));
   [solutionMatrix[index*2],solutionMatrix[index*2+1]].forEach(input=>{input.classList.toggle('cell-correct',ok);input.classList.toggle('cell-incorrect',!ok);input.disabled=true;});
