@@ -826,6 +826,8 @@ function checkAnswer(){
  if(fractionMode==='arithmetic'){legacyCheckAnswer();return;}
  const msg=document.getElementById('result-msg'),empty=solutionMatrix.find(input=>!input.value.trim());
  if(empty){msg.textContent='Заполни все клетки ответа.';msg.className='incorrect-text';empty.focus();return;}
+ const invalidDenominator=fractionTask.answer.findIndex((expected,index)=>Number(solutionMatrix[index*2+1]?.value)<=0||!Number.isFinite(Number(solutionMatrix[index*2+1]?.value)));
+ if(invalidDenominator>=0){const denominatorInput=solutionMatrix[invalidDenominator*2+1];msg.textContent='Знаменатель дроби должен быть положительным числом.';msg.className='incorrect-text';denominatorInput.focus();return;}
  let correct=true;
  const strictFractionAnswer=fractionMode==='fractions'&&['reduce','target','common'].includes(fractionTopic);
  fractionTask.answer.forEach((expected,index)=>{
