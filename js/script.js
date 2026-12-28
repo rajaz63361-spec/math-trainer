@@ -479,6 +479,7 @@ playVibrate([80, 40, 80]);
 document.getElementById('check-btn').style.display = 'none';
 document.getElementById('next-btn').style.display = 'flex';
 document.getElementById('correct-counter').textContent = correctCount;
+if(window.mtAssignmentMode&&currentTaskIndex>=maxTasks){document.getElementById('next-btn').style.display='none';showFinalModal();}
 }
 function formatSessionDuration(ms) {
  const totalSeconds=Math.max(0,Math.floor(ms/1000));
@@ -841,6 +842,7 @@ function checkAnswer(){
  if(correct){correctCount++;msg.textContent='Верно. Задание выполнено.';msg.className='correct-text';playVibrate([40,30,50]);}
  else{msg.textContent='Пока неверно. Правильный ответ: '+fractionTask.answer.map(f=>fractionText(f)).join(' и ');msg.className='incorrect-text';playVibrate([80,40,80]);}
  document.getElementById('check-btn').style.display='none';document.getElementById('next-btn').style.display='flex';document.getElementById('correct-counter').textContent=correctCount;
+ if(window.mtAssignmentMode&&currentTaskIndex>=maxTasks){document.getElementById('next-btn').style.display='none';showFinalModal();}
 }
 /* Справочник: 20 коротких, листаемых страниц с алгоритмами и примерами */
 const guidePages=[
