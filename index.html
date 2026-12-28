@@ -1619,60 +1619,28 @@ async function mtRenderStudentDashboard() {
   }catch(err){mtDashMessage("Не удалось загрузить кабинет: "+err.message,true);}
 }
 window.mtReturnToDashboard=function(){window.mtAssignmentMode=false;window.mtAssignmentCompleted=false;window.mtAssignmentFinishTriggered=false;mtActiveAssignmentStudentId=null;mtAssignmentSubmissionState="idle";document.getElementById("finish-modal").style.display="none";document.getElementById("mode-select").disabled=false;document.getElementById("topic-select").disabled=false;document.getElementById("new-example-btn").hidden=false;mtApp.style.display="none";mtDashboard.hidden=false;mtRenderStudentDashboard().catch(function(err){mtDashMessage("Не удалось обновить кабинет: "+err.message,true);});window.scrollTo(0,0);};
-const MT_PENDING_RESULTS_KEY="math-trainer-pending-assignment-results";
-function mtReadPendingResults(){
-  try{
-    const rows=JSON.parse(localStorage.getItem(MT_PENDING_RESULTS_KEY)||"[]");
-    return Array.isArray(rows)?rows.filter(function(row){return row&&row.user_id&&row.assignment_student_id&&row.payload;}):[];
-  }catch(error){console.warn("[assignment-submit] pending queue unreadable",error);return[];}
-}
-function mtWritePendingResults(rows){
-  try{localStorage.setItem(MT_PENDING_RESULTS_KEY,JSON.stringify(rows));return true;}
-  catch(error){console.error("[assignment-submit] cannot persist pending result",error);return false;}
-}
-function mtQueueAssignmentResult(assignmentStudentId,payload){
-  const userId=mtCurrentUserData?.user?.id;
-  if(!userId)throw new Error("Не удалось определить аккаунт ученика для сохранения результата.");
-  const rows=mtReadPendingResults();
-  const existing=rows.find(function(row){return row.user_id===userId&&row.assignment_student_id===assignmentStudentId;});
-  if(existing){existing.payload=payload;existing.updated_at=Date.now();}
-  else rows.push({user_id:userId,assignment_student_id:assignmentStudentId,payload:payload,created_at:Date.now()});
-  if(!mtWritePendingResults(rows))throw new Error("Браузер не смог сохранить результат на устройстве. Освободи место в хранилище и повтори отправку.");
-}
-function mtRemoveQueuedAssignmentResult(userId,assignmentStudentId){
-  mtWritePendingResults(mtReadPendingResults().filter(function(row){return !(row.user_id===userId&&row.assignment_student_id===assignmentStudentId);}));
-}
-window.mtSubmitAssignmentResult=async function(d,queuedItem){
+window.mtSubmitAssignmentResult=async function(d){
   const modalNote=document.querySelector("#finish-modal .modal-meta");
   const finishButton=document.getElementById("finish-action");
-  if(mtAssignmentSubmissionState==="saving")return;
-  const assignmentStudentId=queuedItem?.assignment_student_id||mtActiveAssignmentStudentId;
+  if(mtAssignmentSubmissionState==="saving"||mtAssignmentSubmissionState==="saved")return;
+  const assignmentStudentId=mtActiveAssignmentStudentId;
   if(!assignmentStudentId||!mtCurrentSession||!mtCurrentUserData?.user?.id){
     mtAssignmentSubmissionState="error";
-    const reason=!assignmentStudentId?"Не найдено назначенное задание.":"Сессия пользователя недоступна.";
-    if(modalNote)modalNote.textContent="Результат не отправлен: "+reason+" Войди в аккаунт и повтори отправку.";
-    if(finishButton){finishButton.disabled=false;finishButton.textContent="Повторить отправку";finishButton.onclick=function(){window.mtRetryPendingAssignmentResults();};}
+    if(modalNote)modalNote.textContent="Не удалось определить назначенное задание или активную сессию. Вернись в кабинет и открой задание заново.";
+    if(finishButton){finishButton.disabled=false;finishButton.textContent="Вернуться в кабинет";finishButton.onclick=window.mtReturnToDashboard;}
     console.error("[assignment-submit] missing context",{hasAssignmentId:!!assignmentStudentId,hasSession:!!mtCurrentSession});
     return;
   }
-  const userId=mtCurrentUserData.user.id;
-  const payload=queuedItem?.payload||{
+  const payload={
     assignment_student_id:assignmentStudentId,
     correct_count:Math.max(0,Math.min(Number(d?.correctCount)||0,Number(d?.totalCount)||1)),
     total_count:Math.max(1,Number(d?.totalCount)||1),
     duration_seconds:Math.max(0,Number(d?.durationSeconds)||0)
   };
-  try{mtQueueAssignmentResult(assignmentStudentId,payload);}
-  catch(error){
-    mtAssignmentSubmissionState="error";
-    if(modalNote)modalNote.textContent="Не удалось сохранить результат на устройстве: "+error.message;
-    if(finishButton){finishButton.disabled=false;finishButton.textContent="Повторить сохранение";finishButton.onclick=function(){window.mtSubmitAssignmentResult(d,queuedItem);};}
-    return;
-  }
   mtAssignmentSubmissionState="saving";
-  if(modalNote)modalNote.textContent="Результат сохранён на устройстве. Отправляем учителю...";
+  if(modalNote)modalNote.textContent="Отправляем результат в базу данных...";
   if(finishButton){finishButton.disabled=true;finishButton.textContent="Отправляем результат...";}
-  console.info("[assignment-submit] queued and sending",{assignmentStudentId,payload});
+  console.info("[assignment-submit] started",{assignmentStudentId,payload});
   try{
     await mtDb("/rest/v1/results?on_conflict=assignment_student_id",{
       method:"POST",
@@ -1685,9 +1653,8 @@ window.mtSubmitAssignmentResult=async function(d,queuedItem){
       body:{status:"completed"}
     });
     if(!Array.isArray(updatedRows)||!updatedRows.some(function(row){return row.id===assignmentStudentId&&row.status==="completed";})){
-      throw new Error("Результат сохранён, но база не подтвердила завершение задания.");
+      throw new Error("Сервер не подтвердил завершение задания. Обнови страницу и проверь задание в кабинете.");
     }
-    mtRemoveQueuedAssignmentResult(userId,assignmentStudentId);
     mtAssignmentSubmissionState="saved";
     window.mtAssignmentCompleted=true;
     if(modalNote)modalNote.textContent="Результат подтверждён базой данных и отправлен учителю.";
@@ -1697,24 +1664,17 @@ window.mtSubmitAssignmentResult=async function(d,queuedItem){
     console.info("[assignment-submit] completed",{assignmentStudentId});
   }catch(err){
     mtAssignmentSubmissionState="error";
-    console.error("[assignment-submit] failed",{assignmentStudentId,error:err?.message||String(err)});
-    if(modalNote)modalNote.textContent="Результат сохранён на устройстве, но не подтверждён сервером: "+err.message;
-    if(finishButton){finishButton.disabled=false;finishButton.textContent="Принудительно отправить результат";finishButton.onclick=function(){window.mtRetryPendingAssignmentResults();};}
-    mtDashMessage("Результат пока не отправлен. Он сохранён на устройстве. "+err.message,true);
+    const message=err?.message||String(err);
+    const networkFailure=!navigator.onLine||/failed to fetch|networkerror|network request failed|load failed|timeout|jwt expired|401|502|503|504/i.test(message);
+    const userMessage=networkFailure
+      ?"Сбой сети или соединения с сервером. Результат не подтверждён и не сохранён локально. Проверь интернет, затем нажми «Повторить отправку»."
+      :"Не удалось подтвердить отправку результата: "+message+" Результат не сохранён локально. Нажми «Повторить отправку» после проверки соединения.";
+    console.error("[assignment-submit] failed",{assignmentStudentId,error:message});
+    if(modalNote)modalNote.textContent=userMessage;
+    if(finishButton){finishButton.disabled=false;finishButton.textContent="Повторить отправку";finishButton.onclick=function(){mtAssignmentSubmissionState="idle";window.mtSubmitAssignmentResult(d);};}
+    mtDashMessage(userMessage,true);
   }
 };
-window.mtRetryPendingAssignmentResults=async function(){
-  if(!mtCurrentUserData?.user?.id){mtDashMessage("Войди в аккаунт, чтобы отправить сохранённые результаты.",true);return;}
-  const userId=mtCurrentUserData.user.id;
-  const pending=mtReadPendingResults().filter(function(row){return row.user_id===userId;});
-  if(!pending.length){mtDashMessage("Нет результатов, ожидающих отправки.",false);return;}
-  const item=pending[0];
-  mtActiveAssignmentStudentId=item.assignment_student_id;
-  mtAssignmentSubmissionState="idle";
-  await window.mtSubmitAssignmentResult(item.payload,item);
-  if(pending.length>1&&mtAssignmentSubmissionState==="saved")window.mtRetryPendingAssignmentResults();
-};
-window.addEventListener("online",function(){if(mtCurrentUserData?.user?.id)window.mtRetryPendingAssignmentResults();});
 
 window.addEventListener("mt-session-finished",function(event){
   window.mtSubmitAssignmentResult(event.detail||{});
@@ -1820,14 +1780,7 @@ async function mtShowApp(session) {
   bar.append(userLabel, cabinetButton, logoutButton);
   if (data.profile.role === "teacher") await mtRenderTeacherDashboard();
   else await mtRenderStudentDashboard();
-  if(data.profile.role==="student"&&mtReadPendingResults().some(function(row){return row.user_id===data.user.id;})){
-    mtDashMessage("Есть сохранённый результат, который ещё не подтверждён сервером. Нажми «Отправить сохранённые результаты».",true);
-    const resultsPanel=document.querySelector('[data-student-panel="results"]');
-    if(resultsPanel&&!resultsPanel.querySelector("[data-retry-pending-results]")){
-      const retry=document.createElement("button");retry.type="button";retry.dataset.retryPendingResults="true";retry.className="mt-dash-btn primary";retry.textContent="Отправить сохранённые результаты";retry.style.margin="0 0 12px";retry.addEventListener("click",window.mtRetryPendingAssignmentResults);resultsPanel.insertBefore(retry,resultsPanel.querySelector("#mt-student-results"));
-    }
-    window.mtRetryPendingAssignmentResults();
-  }
+  
   if (data.profile.must_change_password) mtDashMessage("Для этого аккаунта требуется сменить временный пароль.", true);
 }
 async function mtUpdateAuthPassword(newPassword) {
