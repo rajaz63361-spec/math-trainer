@@ -11,6 +11,7 @@ let mtCurrentUserData = null;
 let mtSelectedClassId = null;
 let mtActiveAssignmentStudentId = null;
 let mtAssignmentSubmissionState = 'idle';
+let mtTeacherResultsRefreshTimer = null;
 function mtOpenFreePractice(){
  if(window.mtAssignmentMode&&!window.mtAssignmentCompleted){mtDashMessage("Сначала заверши назначенное задание и дождись подтверждения отправки результата.",true);return;}
  window.mtAssignmentMode=false;window.mtAssignmentCompleted=false;window.mtAssignmentFinishTriggered=false;mtActiveAssignmentStudentId=null;mtAssignmentSubmissionState="idle";
@@ -180,6 +181,12 @@ async function mtRenderTeacherDashboard() {
   });
   await mtRenderTeacherAssignments();
   await mtRenderTeacherResults();
+  if(mtTeacherResultsRefreshTimer!==null)window.clearInterval(mtTeacherResultsRefreshTimer);
+  mtTeacherResultsRefreshTimer=window.setInterval(function(){
+    if(!mtDashboard.hidden&&document.visibilityState==="visible"&&mtCurrentUserData&&mtCurrentUserData.profile&&mtCurrentUserData.profile.role==="teacher"){
+      mtRenderTeacherResults();
+    }
+  },8000);
 }
 async function mtRenderTeacherAssignments() {
   const box=document.getElementById("mt-teacher-assignments");
@@ -320,18 +327,17 @@ window.mtSubmitAssignmentResult=async function(d){
   if(finishButton){finishButton.disabled=true;finishButton.textContent="Отправляем результат...";}
   console.info("[assignment-submit] started",{assignmentStudentId,payload});
   try{
-    await mtDb("/rest/v1/results?on_conflict=assignment_student_id",{
+    const confirmation=await mtDb("/rest/v1/rpc/submit_assignment_result",{
       method:"POST",
-      headers:{"Prefer":"resolution=ignore-duplicates,return=minimal"},
-      body:payload
+      body:{
+        p_assignment_student_id:assignmentStudentId,
+        p_correct_count:payload.correct_count,
+        p_total_count:payload.total_count,
+        p_duration_seconds:payload.duration_seconds
+      }
     });
-    const updatedRows=await mtDb("/rest/v1/assignment_students?id=eq."+encodeURIComponent(assignmentStudentId)+"&select=id,status",{
-      method:"PATCH",
-      headers:{"Prefer":"return=representation"},
-      body:{status:"completed"}
-    });
-    if(!Array.isArray(updatedRows)||!updatedRows.some(function(row){return row.id===assignmentStudentId&&row.status==="completed";})){
-      throw new Error("Сервер не подтвердил завершение задания. Обнови страницу и проверь задание в кабинете.");
+    if(!confirmation||confirmation.success!==true||confirmation.assignment_student_id!==assignmentStudentId||confirmation.status!=="completed"){
+      throw new Error("База данных не подтвердила сохранение результата.");
     }
     mtAssignmentSubmissionState="saved";
     window.mtAssignmentCompleted=true;
@@ -543,6 +549,7 @@ async function mtDeleteOwnAccount(event) {
   }
 }
 async function mtLogout() {
+  if(mtTeacherResultsRefreshTimer!==null){window.clearInterval(mtTeacherResultsRefreshTimer);mtTeacherResultsRefreshTimer=null;}
   const session = mtGetSession();
   try {
     if (session && session.access_token) await mtRequest("/auth/v1/logout", { method: "POST" }, session.access_token);
