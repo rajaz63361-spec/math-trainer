@@ -11,20 +11,6 @@ let mtCurrentUserData = null;
 let mtSelectedClassId = null;
 let mtActiveAssignmentStudentId = null;
 let mtAssignmentSubmissionState = 'idle';
-let mtAssignmentRngState = 0;
-function mtAssignmentRandom(){
-  if(!window.mtAssignmentMode || !mtAssignmentRngState) return Math.random();
-  let x=mtAssignmentRngState>>>0;
-  x^=x<<13;x^=x>>>17;x^=x<<5;
-  mtAssignmentRngState=x>>>0;
-  return mtAssignmentRngState/4294967296;
-}
-function mtSeedAssignmentRandom(value){
-  let hash=2166136261;
-  const text=String(value);
-  for(let i=0;i<text.length;i++){hash^=text.charCodeAt(i);hash=Math.imul(hash,16777619);}
-  mtAssignmentRngState=(hash>>>0)||1;
-}
 function mtDashMessage(message, error) {
   const el = document.getElementById("mt-dash-message");
   el.textContent = message || "";
@@ -289,7 +275,7 @@ async function mtRenderStudentDashboard() {
       countSelect.value=String(maxTasks);const chosen=String(task.topic||"").split("|");const assignedMode=chosen.length>1?chosen[0]:"";const assignedTopic=chosen.length>1?chosen[1]:"";
       const allowedTopics=["arithmetic|add","arithmetic|sub","arithmetic|mul","arithmetic|div","calc|addsub","calc|mixed","calc|brackets","calc|worksheet","fractions|reduce","fractions|multiply","fractions|target","fractions|common","fractions|worksheet"];
       if(!allowedTopics.includes(String(task.topic||""))){mtActiveAssignmentStudentId=null;window.mtAssignmentMode=false;mtDashMessage("У задания указана неизвестная тема. Попроси учителя пересоздать задание.",true);return;}
-      mtSeedAssignmentRandom(task.id);
+      window.mtSeedAssignmentRandom(task.id);
       document.getElementById("mode-select").value=assignedMode;document.getElementById("mode-select").disabled=true;fractionMode=assignedMode;fractionSetTopicOptions();
       if(assignedMode==="arithmetic")currentOperation=assignedTopic;
       document.getElementById("topic-select").value=assignedTopic;document.getElementById("topic-select").disabled=true;fractionTopic=assignedTopic;document.getElementById("new-example-btn").hidden=true;
