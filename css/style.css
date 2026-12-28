@@ -120,7 +120,7 @@ body{background:#edf2f6;padding:22px 14px;color:var(--ink)}
 .fraction .numerator{padding:0 5px 3px;border-bottom:1.6px solid currentColor}.fraction .denominator{padding:3px 5px 0}
 .fraction-answer{display:flex;justify-content:center;align-items:center;gap:18px;flex-wrap:wrap;padding:16px 8px 20px;min-height:90px;width:100%;box-sizing:border-box}
 .fraction-answer .answer-fraction{min-width:84px;padding:8px 10px;border:1px solid #dce6ee;border-radius:10px;background:#f8fbfd}
-.fraction-answer .answer-fraction input{width:64px;height:40px;font-size:19px;touch-action:manipulation};text-align:center;border-bottom:1px solid #9aabba;background:transparent
+.fraction-answer .answer-fraction input{width:64px;height:40px;font-size:19px;touch-action:manipulation;text-align:center;border-bottom:1px solid #9aabba;background:transparent
 .fraction-answer .answer-bar{width:64px;height:2px;min-height:2px;background:#526d83;align-self:center;flex:none}
 .answer-fraction .answer-caption{font:600 11px Inter,system-ui,sans-serif;color:#708195;margin-bottom:3px}
 #new-example-btn{background:#edf4f9;color:#315d7e;border:1px solid #d5e4ef;flex:1}
@@ -345,3 +345,5 @@ button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{backgroun
 .mt-teacher-panel .mt-dash-card{min-width:0}
 @media(max-width:680px){.mt-teacher-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.mt-teacher-tab{padding:11px 6px}.mt-teacher-panel-title{font-size:17px}}
 @media(max-width:680px){#mt-dashboard{margin:10px 8px;padding:17px 13px}.mt-dash-grid{grid-template-columns:1fr}.mt-dash-wide{grid-column:auto}.mt-dash-head{align-items:flex-start;flex-direction:column}.mt-dash-head h1{font-size:20px}}
+
+.mt-auth-agreement{display:flex;align-items:flex-start;gap:9px;margin:12px 0;color:#526477;font-size:12px;line-height:1.5;text-align:left}.mt-auth-agreement input{width:16px;height:16px;flex:none;margin-top:2px}.mt-auth-agreement a{color:#246da5;text-decoration:underline}
