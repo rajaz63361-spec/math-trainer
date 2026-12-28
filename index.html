@@ -1630,7 +1630,28 @@ async function mtRenderStudentDashboard() {
       document.getElementById("topic-select").value=assignedTopic;document.getElementById("topic-select").disabled=true;fractionTopic=assignedTopic;document.getElementById("new-example-btn").hidden=true;
       mtDashboard.hidden=true;mtApp.style.display="block";
       window.mtAssignmentFinishTriggered=false;currentTaskIndex=1;correctCount=0;sessionStartedAt=Date.now();
-      document.getElementById("finish-modal").style.display="none";generateExample();window.scrollTo(0,0);
+      document.getElementById("finish-modal").style.display="none";
+      const taskSurface=document.getElementById("fraction-task");
+      const answerSurface=document.getElementById("fraction-answer");
+      const matrixSurface=document.getElementById("math-matrix-container");
+      taskSurface.innerHTML="";answerSurface.innerHTML="";matrixSurface.innerHTML="";
+      taskSurface.hidden=false;taskSurface.style.display="";
+      answerSurface.hidden=false;answerSurface.style.display="";
+      matrixSurface.hidden=true;matrixSurface.style.display="none";
+      try{
+        generateExample();
+        const rendered= fractionMode==="arithmetic"
+          ? matrixSurface.childElementCount>0
+          : !!fractionTask && !!taskSurface.textContent.trim() && answerSurface.childElementCount>0;
+        if(!rendered)throw new Error("Генератор не создал содержимое примера для темы "+task.topic+".");
+      }catch(renderError){
+        console.error("[assignment-render] failed",renderError,{topic:task.topic,mode:fractionMode,subtopic:fractionTopic});
+        taskSurface.hidden=false;taskSurface.style.display="block";
+        taskSurface.innerHTML='<div class="task-note">Не удалось создать пример</div><p style="color:#a33">Ошибка генерации задания. Обнови кабинет и открой назначение ещё раз. Если ошибка повторится, сообщи учителю.</p>';
+        answerSurface.hidden=true;answerSurface.style.display="none";
+        matrixSurface.hidden=true;matrixSurface.style.display="none";
+      }
+      window.scrollTo(0,0);
     });});
     const results=await mtDb("/rest/v1/results?select=correct_count,total_count,duration_seconds,completed_at&order=completed_at.desc&limit=30");
     const resultBox=document.getElementById("mt-student-results");
