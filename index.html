@@ -1255,7 +1255,7 @@ function generateCourseExample(){
  if(fractionMode==='selfcheck'){const item=coursePick(selfCheckTasks);task=courseTask(item[0],item[1],'Проверь вычисление и единицы измерения.',item[2]||'number');}
  else task=makeCourseTask(fractionTopic);
  courseCurrentTask=task;
- document.getElementById('fraction-task').innerHTML='<div class="task-note">'+task.note+'</div>'+task.prompt;
+ document.getElementById('fraction-task').innerHTML='<div class="task-note">'+task.note+'</div>'+task.prompt+'<button type="button" class="task-transfer-btn" onclick="transferTaskToDraft()">Перенести на черновик</button>';
  document.getElementById('fraction-answer').innerHTML='<div class="answer-fraction"><div class="answer-caption">Твой ответ</div><input id="course-answer" type="text" inputmode="text" autocomplete="off" spellcheck="false" aria-label="Твой ответ"></div>';
  const input=document.getElementById('course-answer');
  input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();checkAnswer();}});
