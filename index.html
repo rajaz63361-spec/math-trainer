@@ -280,7 +280,7 @@ button#check-btn{background:#315f82;color:white;flex:1}button#next-btn{backgroun
 <div>Верно: <span id="correct-counter">0</span></div>
 </div>
 <section class="mode-panel" aria-label="Выбор режима">
-<div class="field-group"><label for="mode-select">Режим</label><div class="select-wrap"><select id="mode-select" onchange="changeFractionMode()"><option value="calc">Вычисления с дробями</option><option value="arithmetic">Обычные вычисления</option><option value="fractions">Работа с дробями</option></select><span class="select-chevron" aria-hidden="true"></span></div></div>
+<div class="field-group"><label for="mode-select">Режим</label><div class="select-wrap"><select id="mode-select" onchange="changeFractionMode()"><option value="calc">Вычисления с дробями</option><option value="arithmetic">Обычные вычисления</option><option value="fractions">Работа с дробями</option><option value="natural">Натуральные числа</option><option value="fraction-course">Обыкновенные и десятичные дроби</option><option value="geometry">Геометрия и измерения</option><option value="problems">Задачи и данные</option><option value="selfcheck">Самопроверка</option></select><span class="select-chevron" aria-hidden="true"></span></div></div>
 <div class="field-group"><label for="topic-select">Тип задания</label><div class="select-wrap"><select id="topic-select" onchange="changeFractionTopic()"><option value="addsub">Сложение и вычитание</option><option value="mixed">Смешанные числа</option><option value="brackets">Выражения со скобками</option></select><span class="select-chevron" aria-hidden="true"></span></div></div>
 </section>
 <details class="materials-menu"><summary>Доп. материалы</summary><div class="materials-menu-list"><button type="button" onclick="openMaterial('draft')">Черновик</button><button type="button" onclick="openMaterial('guide')">Справочник</button></div></details>
@@ -794,7 +794,7 @@ function showFinalModal() {
  const now=new Date();
  const dateStr=now.toLocaleDateString('ru-RU')+' '+now.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
  const fractionTopicNames={addsub:'Сложение и вычитание дробей',mixed:'Смешанные числа',brackets:'Выражения со скобками',worksheet:'Примеры из учебника',reduce:'Сокращение дробей',multiply:'Умножение дробей',target:'Приведение к заданному знаменателю',common:'Общий знаменатель'};
- const topicTitle=fractionMode==='arithmetic'?(operationNames[currentOperation]||'Обычные вычисления'):(fractionTopicNames[fractionTopic]||'Математика');
+ const topicTitle=isCourseMode()?(courseTopicNames[fractionTopic]||'Самопроверка'):(fractionMode==='arithmetic'?(operationNames[currentOperation]||'Обычные вычисления'):(fractionTopicNames[fractionTopic]||'Математика'));
  const duration=formatSessionDuration(Date.now()-sessionStartedAt);
  document.getElementById('final-score').innerHTML=`Тема: <b>${topicTitle}</b><br>Ваш итоговый результат:<br><b style="font-size:2rem;color:#2ecc71;">${correctCount}</b> из ${maxTasks} правильных<br>Время: <b>${duration}</b><span class="modal-meta">Выполнено: ${dateStr}</span>`;
  document.getElementById('finish-modal').style.display='flex';
@@ -982,7 +982,22 @@ function fractionRandom(){const d=Math.floor(Math.random()*9)+3;return fractionM
 function fractionHtml(f){return '<span class="fraction"><span class="numerator">'+f.n+'</span><span class="denominator">'+f.d+'</span></span>';}
 function fractionText(f){return f.n+'/'+f.d;}
 function fractionEquivalent(a,b){return Number(a.n)*Number(b.d)===Number(b.n)*Number(a.d);}
-function fractionSetTopicOptions(){const s=document.getElementById('topic-select');const opts=fractionMode==='arithmetic'?[['add','Сложение (+)'],['sub','Вычитание (−)'],['mul','Умножение (×)'],['div','Деление (÷)']]:fractionMode==='calc'?[['addsub','Сложение и вычитание'],['mixed','Смешанные числа'],['brackets','Выражения со скобками'],['worksheet','Примеры из учебника']]:[['reduce','Сокращение дробей'],['multiply','Умножение с сокращением'],['target','К заданному знаменателю'],['common','Общий знаменатель'],['worksheet','Примеры из учебника']];s.innerHTML=opts.map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('');fractionTopic=opts[0][0];}
+function fractionSetTopicOptions(){
+ const s=document.getElementById('topic-select');
+ const groups={
+  natural:[['natural-record','Разряды и запись чисел'],['natural-roman','Римская нумерация'],['natural-ray','Координатный луч и сравнение'],['natural-round','Округление натуральных чисел'],['natural-addsub','Сложение и вычитание'],['natural-muldiv','Умножение и деление'],['natural-unknown','Неизвестный компонент'],['natural-properties','Свойства действий'],['natural-divisors','Делители и кратные'],['natural-divisibility','Признаки делимости'],['natural-remainder','Деление с остатком'],['natural-power-order','Степени и порядок действий'],['natural-estimate','Прикидка']],
+  'fraction-course':[['fraction-part','Доля и обыкновенная дробь'],['fraction-types','Правильные и неправильные дроби'],['fraction-property','Основное свойство и сокращение'],['fraction-compare','Сравнение дробей'],['fraction-addsub','Сложение и вычитание дробей'],['fraction-mixed','Смешанные числа'],['fraction-multiply','Умножение дробей'],['fraction-divide','Деление дробей'],['fraction-part-whole','Часть от целого и целое по части'],['decimal-notation','Десятичная запись'],['decimal-compare-round','Сравнение и округление десятичных дробей'],['decimal-addsub','Сложение и вычитание десятичных дробей'],['decimal-multiply','Умножение десятичных дробей'],['decimal-divide','Деление десятичных дробей'],['decimal-ten','Умножение и деление на 10, 100, 1000']],
+  geometry:[['geo-lines','Точка, прямая, луч, отрезок и ломаная'],['geo-angles','Углы и транспортир'],['geo-polygons','Многоугольники и периметр'],['geo-circle','Окружность и круг'],['geo-equal','Равенство и построение фигур'],['geo-area','Площадь прямоугольника и составной фигуры'],['geo-units','Единицы величин'],['geo-solids','Параллелепипед, куб и развёртки'],['geo-volume','Объём']],
+  problems:[['problem-text','Текстовые задачи'],['problem-speed','Скорость, время и расстояние'],['problem-cost','Цена, количество и стоимость'],['problem-data','Таблицы и диаграммы'],['problem-logic','Логические задачи и перебор']],
+  selfcheck:[['selfcheck-mixed','Смешанные задания по всем темам']]
+ };
+ const opts=fractionMode==='arithmetic'?[['add','Сложение (+)'],['sub','Вычитание (−)'],['mul','Умножение (×)'],['div','Деление (÷)']]:
+ fractionMode==='calc'?[['addsub','Сложение и вычитание'],['mixed','Смешанные числа'],['brackets','Выражения со скобками'],['worksheet','Примеры из учебника']]:
+ fractionMode==='fractions'?[['reduce','Сокращение дробей'],['multiply','Умножение с сокращением'],['target','К заданному знаменателю'],['common','Общий знаменатель'],['worksheet','Примеры из учебника']]:
+ (groups[fractionMode]||[['addsub','Сложение и вычитание']]);
+ s.innerHTML=opts.map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('');
+ fractionTopic=opts[0][0];
+}
 function changeFractionMode(){fractionMode=document.getElementById('mode-select').value;fractionSetTopicOptions();restartSession();}
 function changeFractionTopic(){fractionTopic=document.getElementById('topic-select').value;restartSession();}
 function selectOperation(){restartSession();}
@@ -1021,6 +1036,7 @@ const fractionWorksheetTasks=[{html:fractionHtml({n:1,d:3})+' + '+fractionHtml({
 {html:'Приведи к общему знаменателю: '+fractionHtml({n:6,d:17})+' и '+fractionHtml({n:2,d:11}),answer:[{n:66,d:187},{n:34,d:187}],note:'№ 5.389 д. Заполни обе дроби.'},
 {html:'Приведи к общему знаменателю: '+fractionHtml({n:17,d:24})+' и '+fractionHtml({n:5,d:8}),answer:[{n:17,d:24},{n:15,d:24}],note:'№ 5.389 е. Заполни обе дроби.'}];
 function generateExample(){
+ if(isCourseMode()){generateCourseExample();return;}
  answerChecked=false;
  maxTasks=parseInt(document.getElementById('total-tasks-select').value,10)||10;
  if(fractionMode==='arithmetic'){
@@ -1107,6 +1123,7 @@ function bindFractionAnswerInputs(){
 function generateAnotherExample(){generateExample();}
 const originalFractionCheck=checkAnswer;
 function checkAnswer(){
+ if(isCourseMode()){checkCourseAnswer();return;}
  if(answerChecked)return;
  if(fractionMode==='arithmetic'){legacyCheckAnswer();return;}
  const msg=document.getElementById('result-msg'),empty=solutionMatrix.find(input=>!input.value.trim());
@@ -1153,6 +1170,166 @@ const guidePages=[
 ];
 let guideIndex=0;
 let multiplyCancellationDone=false,multiplySelected=[],multiplyApplied=[];
+
+
+/* ===== Темы курса 5 класса: обычная практика и справочник ===== */
+const courseTopicNames={
+'natural-record':'Разряды и запись чисел','natural-roman':'Римская нумерация','natural-ray':'Координатный луч и сравнение','natural-round':'Округление натуральных чисел','natural-addsub':'Сложение и вычитание','natural-muldiv':'Умножение и деление','natural-unknown':'Неизвестный компонент','natural-properties':'Свойства действий','natural-divisors':'Делители и кратные','natural-divisibility':'Признаки делимости','natural-remainder':'Деление с остатком','natural-power-order':'Степени и порядок действий','natural-estimate':'Прикидка',
+'fraction-part':'Доля и обыкновенная дробь','fraction-types':'Правильные и неправильные дроби','fraction-property':'Основное свойство и сокращение','fraction-compare':'Сравнение дробей','fraction-addsub':'Сложение и вычитание дробей','fraction-mixed':'Смешанные числа','fraction-multiply':'Умножение дробей','fraction-divide':'Деление дробей','fraction-part-whole':'Часть от целого и целое по части','decimal-notation':'Десятичная запись','decimal-compare-round':'Сравнение и округление десятичных дробей','decimal-addsub':'Сложение и вычитание десятичных дробей','decimal-multiply':'Умножение десятичных дробей','decimal-divide':'Деление десятичных дробей','decimal-ten':'Умножение и деление на 10, 100, 1000',
+'geo-lines':'Точка, прямая, луч, отрезок и ломаная','geo-angles':'Углы и транспортир','geo-polygons':'Многоугольники и периметр','geo-circle':'Окружность и круг','geo-equal':'Равенство и построение фигур','geo-area':'Площадь прямоугольника и составной фигуры','geo-units':'Единицы величин','geo-solids':'Параллелепипед, куб и развёртки','geo-volume':'Объём',
+'problem-text':'Текстовые задачи','problem-speed':'Скорость, время и расстояние','problem-cost':'Цена, количество и стоимость','problem-data':'Таблицы и диаграммы','problem-logic':'Логические задачи и перебор','selfcheck-mixed':'Смешанные задания по всем темам'
+};
+function isCourseMode(){return ['natural','fraction-course','geometry','problems','selfcheck'].includes(fractionMode);}
+function courseInt(min,max){return Math.floor(Math.random()*(max-min+1))+min;}
+function coursePick(a){return a[courseInt(0,a.length-1)];}
+function courseGcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){const t=b;b=a%b;a=t;}return a||1;}
+function courseFrac(n,d){const g=courseGcd(n,d);return {n:n/g,d:d/g};}
+function courseFracText(f){return f.d===1?String(f.n):f.n+'/'+f.d;}
+function courseRoman(n){
+ const vals=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];
+ let out='';for(const [v,sym] of vals)while(n>=v){out+=sym;n-=v;}return out;
+}
+function courseTask(prompt,answer,note,type){return {prompt,answer,note:note||'Вычисли и запиши ответ.',type:type||'number'};}
+function makeCourseTask(id){
+ let a,b,c,n,d,q,r,den,ans,op;
+ switch(id){
+ case 'natural-record': n=courseInt(12000,98765);return courseTask('Число '+n+'. Какая цифра стоит в разряде сотен?',Math.floor(n/100)%10,'Вспомни порядок разрядов справа налево.');
+ case 'natural-roman': n=coursePick([4,9,14,24,39,58,99,146,2026]);return courseTask('Запиши римское число '+courseRoman(n)+' арабскими цифрами.',n,'Сложи значения знаков, учитывая стандартные пары вычитания.');
+ case 'natural-ray': a=courseInt(100,9999);b=courseInt(100,9999);return courseTask('На координатном луче какое число расположено правее: '+a+' или '+b+'? Введи знак <, > или =.',a>b?'>':a<b?'<':'=','Чем правее точка на числовом луче, тем больше число.','text');
+ case 'natural-round': n=courseInt(1200,98765);den=coursePick([10,100,1000]);return courseTask('Округли '+n+' до '+({10:'десятков',100:'сотен',1000:'тысяч'}[den])+'.',Math.round(n/den)*den,'Посмотри на первую цифру справа от выбранного разряда.');
+ case 'natural-addsub': a=courseInt(1000,90000);b=courseInt(100,Math.min(9000,a));op=Math.random()<.5?'+':'−';return courseTask(a+' '+op+' '+b+' = ?',op==='+'?a+b:a-b,'Вычисляй по разрядам. При вычитании занимай из старшего разряда.');
+ case 'natural-muldiv': if(Math.random()<.5){a=courseInt(12,99);b=courseInt(2,12);return courseTask(a+' × '+b+' = ?',a*b,'Проверь умножение обратным действием.');}b=courseInt(2,12);q=courseInt(12,99);return courseTask((b*q)+' : '+b+' = ?',q,'Проверь деление умножением.');
+ case 'natural-unknown': {const kind=courseInt(0,2);a=courseInt(8,70);b=courseInt(80,160);if(kind===0)return courseTask('x + '+a+' = '+b+'. Найди x.',b-a,'Неизвестное слагаемое равно сумме минус известное.');if(kind===1)return courseTask(b+' − x = '+a+'. Найди x.',b-a,'Вычитаемое равно уменьшаемому минус разность.');return courseTask('x × '+a+' = '+(a*b)+'. Найди x.',b,'Неизвестный множитель найди делением.');}
+ case 'natural-properties': a=coursePick([4,5,10,20,25]);b=courseInt(11,39);return courseTask(a+' × '+b+' × '+(a===25?4:10)+' = ?',a*b*(a===25?4:10),'Используй сочетательное и переместительное свойства умножения.');
+ case 'natural-divisors': n=coursePick([12,18,20,24,30,36,40,48]);{let count=0;for(let i=1;i<=n;i++)if(n%i===0)count++;return courseTask('Сколько положительных делителей у числа '+n+'?',count,'Перечисли все числа, на которые '+n+' делится без остатка.');}
+ case 'natural-divisibility': n=courseInt(100,999);d=coursePick([2,3,5,9,10]);return courseTask('Делится ли '+n+' на '+d+' без остатка? Ответь «да» или «нет».',n%d===0?'да':'нет','Проверь последнюю цифру или сумму цифр.','text');
+ case 'natural-remainder': b=courseInt(3,12);a=courseInt(30,150);q=Math.floor(a/b);r=a%b;return courseTask(a+' : '+b+'. Запиши частное и остаток, например: 7 остаток 5.',q+' остаток '+r,'Остаток должен быть меньше делителя.','text');
+ case 'natural-power-order': {const x=courseInt(2,6),p=courseInt(2,3),m=courseInt(2,8),k=courseInt(2,5);return courseTask(x+'^'+p+' + '+m+' × '+k+' = ?',Math.pow(x,p)+m*k,'Сначала вычисли степень, затем умножение, затем сложение.');}
+ case 'natural-estimate': a=courseInt(120,980);b=courseInt(12,98);return courseTask('Оцени произведение округлением множителей до десятков: '+a+' × '+b+'. Введи произведение округлённых чисел.',Math.round(a/10)*10*Math.round(b/10)*10,'Округли оба множителя до ближайших десятков и перемножь.');
+ case 'fraction-part': a=courseInt(1,5);b=courseInt(a+1,9);return courseTask('Запиши дробью: взяли '+a+' равных частей из '+b+'.',courseFrac(a,b),'Числитель показывает число взятых частей, знаменатель — число всех равных частей.','fraction');
+ case 'fraction-types': a=courseInt(1,5);b=courseInt(2,9);n=b*courseInt(1,4)+a;return courseTask('Преобразуй неправильную дробь '+n+'/'+b+' в смешанное число. Можно ввести смешанное число или равную неправильную дробь.',courseFrac(n,b),'Раздели числитель на знаменатель: частное — целая часть, остаток — числитель.','fraction');
+ case 'fraction-property': a=courseInt(2,8);b=courseInt(a+1,12);n=courseInt(2,5);return courseTask('Сократи дробь '+(a*n)+'/'+(b*n)+'.',courseFrac(a,b),'Раздели числитель и знаменатель на их общий делитель.','fraction');
+ case 'fraction-compare': {const f1=courseFrac(courseInt(1,8),courseInt(2,9)),f2=courseFrac(courseInt(1,8),courseInt(2,9));return courseTask('Сравни дроби '+courseFracText(f1)+' и '+courseFracText(f2)+'. Введи знак <, > или =.',f1.n*f2.d>f2.n*f1.d?'>':f1.n*f2.d<f2.n*f1.d?'<':'=','Приведи дроби к общему знаменателю или сравни перекрёстные произведения.','text');}
+ case 'fraction-addsub': {const f1=courseFrac(courseInt(1,5),courseInt(2,9)),f2=courseFrac(courseInt(1,5),courseInt(2,9));op=Math.random()<.5?'+':'−';const left=op==='−'&&f1.n/f1.d<f2.n/f2.d?f2:f1,right=left===f1?f2:f1;return courseTask(courseFracText(left)+' '+op+' '+courseFracText(right)+' = ?',op==='+'?courseFrac(left.n*right.d+right.n*left.d,left.d*right.d):courseFrac(left.n*right.d-right.n*left.d,left.d*right.d),'Приведи дроби к общему знаменателю, затем выполни действие.','fraction');}
+ case 'fraction-mixed': {const w1=courseInt(1,4),w2=courseInt(1,3),d=coursePick([2,3,4,5,6]),n1=courseInt(1,d-1),n2=courseInt(1,d-1);return courseTask(w1+' '+n1+'/'+d+' + '+w2+' '+n2+'/'+d+' = ?',courseFrac((w1+w2)*d+n1+n2,d),'Переведи смешанные числа в неправильные дроби, сложи и выдели целую часть.','fraction');}
+ case 'fraction-multiply': {const f1=courseFrac(courseInt(1,8),courseInt(2,9)),f2=courseFrac(courseInt(1,8),courseInt(2,9));return courseTask(courseFracText(f1)+' × '+courseFracText(f2)+' = ?',courseFrac(f1.n*f2.n,f1.d*f2.d),'Перемножь числители и знаменатели, затем сократи.','fraction');}
+ case 'fraction-divide': {const f1=courseFrac(courseInt(1,8),courseInt(2,9)),f2=courseFrac(courseInt(1,8),courseInt(2,9));return courseTask(courseFracText(f1)+' : '+courseFracText(f2)+' = ?',courseFrac(f1.n*f2.d,f1.d*f2.n),'Умножь первую дробь на обратную второй.','fraction');}
+ case 'fraction-part-whole': {a=courseInt(2,8);b=courseInt(2,5);n=a*b;return courseTask('Найди '+a+'/'+b+' от '+(n*courseInt(2,8))+'.',null,'Умножь целое число на дробь.');}
+ case 'decimal-notation': {const whole=courseInt(1,9),tenths=courseInt(1,9),hundredths=courseInt(0,9);const val=whole+tenths/10+hundredths/100;return courseTask('Запиши десятичную дробь '+val.toFixed(2).replace('.',',')+' в виде обыкновенной дроби.',courseFrac(whole*100+tenths*10+hundredths,100),'Убери запятую, запиши число над 100 и сократи.','fraction');}
+ case 'decimal-compare-round': {const val=courseInt(100,999)/100;return courseTask('Округли '+val.toFixed(2).replace('.',',')+' до десятых.',Math.round(val*10)/10,'Посмотри на цифру сотых.');}
+ case 'decimal-addsub': {a=courseInt(10,900)/10;b=courseInt(1,500)/100;op=Math.random()<.5?'+':'−';if(op==='−'&&a<b)[a,b]=[b,a];return courseTask(a.toFixed(1).replace('.',',')+' '+op+' '+b.toFixed(2).replace('.',',')+' = ?',Number((op==='+'?a+b:a-b).toFixed(2)),'Запиши запятую под запятой.');}
+ case 'decimal-multiply': {a=courseInt(11,99)/10;b=courseInt(2,9)/10;return courseTask(a.toFixed(1).replace('.',',')+' × '+b.toFixed(1).replace('.',',')+' = ?',Number((a*b).toFixed(2)),'Умножь как целые числа и отсчитай общее число знаков после запятой.');}
+ case 'decimal-divide': {b=coursePick([0.2,0.3,0.4,0.5,0.6,0.8]);q=courseInt(2,30)/10;return courseTask((b*q).toFixed(2).replace('.',',')+' : '+b.toFixed(1).replace('.',',')+' = ?',Number(q.toFixed(1)),'Перенеси запятую в делимом и делителе на одинаковое число позиций.');}
+ case 'decimal-ten': {a=courseInt(1,999)/100;const mul=coursePick([10,100,1000]);const divide=Math.random()<.5;return courseTask(a.toFixed(2).replace('.',',')+(divide?' : ':' × ')+mul+' = ?',Number((divide?a/mul:a*mul).toFixed(5)),'При умножении запятая перемещается вправо, при делении — влево.');}
+ case 'geo-lines': a=courseInt(2,9);b=courseInt(2,9);c=courseInt(2,9);return courseTask('Ломаная состоит из звеньев '+a+' см, '+b+' см и '+c+' см. Найди её длину.',a+b+c,'Сложи длины всех звеньев.');
+ case 'geo-angles': n=coursePick([35,45,60,75,90,110,125,150]);return courseTask('Угол равен '+n+'°. Сколько градусов составляет угол?',n,'При измерении совмести центр транспортира с вершиной, а нулевую линию — со стороной.');
+ case 'geo-polygons': a=courseInt(3,12);b=courseInt(3,10);return courseTask('Найди периметр прямоугольника со сторонами '+a+' см и '+b+' см.',2*(a+b),'Периметр — сумма длин всех сторон.');
+ case 'geo-circle': a=courseInt(2,15);return courseTask('Радиус окружности '+a+' см. Найди диаметр.',2*a,'Диаметр равен двум радиусам.');
+ case 'geo-equal': a=courseInt(2,8);b=courseInt(2,8);return courseTask('Прямоугольник занимает '+a+' × '+b+' клеток. Сколько единичных клеток внутри?',a*b,'Поворот не меняет размеры; число клеток равно длине, умноженной на ширину.');
+ case 'geo-area': a=courseInt(3,12);b=courseInt(3,10);return courseTask('Найди площадь прямоугольника '+a+' см × '+b+' см.',a*b,'Площадь прямоугольника равна произведению длины и ширины.');
+ case 'geo-units': {const v=courseInt(2,20);return courseTask(v+' м = ? см',v*100,'В одном метре 100 сантиметров.');}
+ case 'geo-solids': return courseTask('Сколько граней у прямоугольного параллелепипеда?',6,'У прямоугольного параллелепипеда 6 граней, 12 рёбер и 8 вершин.');
+ case 'geo-volume': a=courseInt(2,8);b=courseInt(2,8);c=courseInt(2,8);return courseTask('Найди объём коробки '+a+' × '+b+' × '+c+' см.',a*b*c,'Объём равен произведению трёх измерений.');
+ case 'problem-text': a=courseInt(2,8);b=courseInt(3,12);c=courseInt(1,20);return courseTask('В '+a+' коробках по '+b+' карандашей, ещё '+c+' карандашей отдельно. Сколько всего карандашей?',a*b+c,'Сначала найди количество в коробках, затем прибавь остальные.');
+ case 'problem-speed': a=coursePick([30,40,50,60,70,80]);b=coursePick([1,2,3,4]);return courseTask('Автомобиль ехал со скоростью '+a+' км/ч '+b+' ч. Какое расстояние он прошёл?',a*b,'Расстояние = скорость × время.');
+ case 'problem-cost': a=courseInt(20,90);b=courseInt(2,9);return courseTask(b+' одинаковых тетрадей стоят по '+a+' рублей каждая. Сколько стоит покупка?',a*b,'Стоимость = цена × количество.');
+ case 'problem-data': {const one=courseInt(2,8),marks=courseInt(3,9);return courseTask('На диаграмме одно деление означает '+one+' книги. Столбец высотой '+marks+' делений. Сколько книг?',one*marks,'Умножь цену одного деления на количество делений.');}
+ case 'problem-logic': {const digits=coursePick([[1,2,3],[2,4,6],[1,3,5]]);return courseTask('Сколько двузначных чисел можно составить из цифр '+digits.join(', ')+' без повторения?',digits.length*(digits.length-1),'Для первой позиции выбери цифру, затем для второй — любую оставшуюся.');}
+ default:return courseTask('Вычисли 25 + 17.',42,'Сложи числа.');
+ }
+}
+const selfCheckTasks=[
+['Округли 68 749 до сотен.',68700],['Найди 720 : 8 × 3.',270],['Выполни деление 58 на 7. Запиши частное и остаток.', '8 остаток 2','text'],['Вычисли 3/4 + 5/6.','19/12','fraction'],['Вычисли 2 1/2 : 5/6.','3','fraction'],['Найди 2/7 от 63.',18],['Найди число, если 3/8 от него равны 15.',40],['Вычисли 7,2 − 0,85.',6.35],['Вычисли 0,24 × 0,5.',0.12],['Вычисли 5,46 : 0,7.',7.8],['Найди периметр прямоугольника 8 на 5 см.',26],['Найди объём коробки 2 × 3 × 4 дм.',24],['Турист идёт 4 км/ч 1 ч 30 мин. Какой путь он пройдёт?',6],['4 билета стоят 720 рублей. Сколько стоят 7 таких билетов?',1260]
+];
+function generateCourseExample(){
+ answerChecked=false;maxTasks=parseInt(document.getElementById('total-tasks-select').value,10)||10;
+ const msg=document.getElementById('result-msg');msg.textContent='';msg.className='';
+ document.getElementById('check-btn').style.display='flex';document.getElementById('next-btn').style.display='none';
+ document.getElementById('task-counter').textContent='Задание: '+currentTaskIndex+' из '+maxTasks;
+ document.getElementById('correct-counter').textContent=correctCount;
+ document.getElementById('fraction-task').hidden=false;document.getElementById('fraction-task').style.display='';
+ document.getElementById('fraction-answer').hidden=false;document.getElementById('fraction-answer').style.display='';
+ const matrix=document.getElementById('math-matrix-container');matrix.hidden=true;matrix.style.display='none';matrix.innerHTML='';
+ let task;
+ if(fractionMode==='selfcheck'){const item=coursePick(selfCheckTasks);task=courseTask(item[0],item[1],'Проверь вычисление и единицы измерения.',item[2]||'number');}
+ else task=makeCourseTask(fractionTopic);
+ courseCurrentTask=task;
+ document.getElementById('fraction-task').innerHTML='<div class="task-note">'+task.note+'</div>'+task.prompt;
+ document.getElementById('fraction-answer').innerHTML='<div class="answer-fraction"><div class="answer-caption">Твой ответ</div><input id="course-answer" type="text" inputmode="text" autocomplete="off" spellcheck="false" aria-label="Твой ответ"></div>';
+ const input=document.getElementById('course-answer');
+ input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();checkAnswer();}});
+ setTimeout(()=>input.focus(),50);
+ currentCorrectAnswer=task.answer;
+}
+let courseCurrentTask=null;
+function courseParseFraction(value){
+ const v=String(value).trim().replace(/\s+/g,' ');
+ let m=v.match(/^(-?\d+)\s+(\d+)\s*\/\s*(\d+)$/);
+ if(m){const sign=Number(m[1])<0?-1:1;return {n:sign*(Math.abs(Number(m[1]))*Number(m[3])+Number(m[2])),d:Number(m[3])};}
+ m=v.match(/^(-?\d+)\s*\/\s*(\d+)$/);if(m&&Number(m[2])!==0)return {n:Number(m[1]),d:Number(m[2])};
+ if(/^-?\d+$/.test(v))return {n:Number(v),d:1};return null;
+}
+function courseAnswerMatches(raw,task){
+ if(task.type==='fraction'){const got=courseParseFraction(raw),want=task.answer;return !!got&&got.d>0&&got.n*want.d===want.n*got.d;}
+ if(task.type==='text')return String(raw).trim().toLowerCase().replace(/\s+/g,' ').replace(/,/g,'')===String(task.answer).trim().toLowerCase().replace(/\s+/g,' ').replace(/,/g,'');
+ const normalized=String(raw).trim().replace(',','.');if(!normalized)return false;
+ const value=Number(normalized);return Number.isFinite(value)&&Math.abs(value-Number(task.answer))<1e-8;
+}
+function checkCourseAnswer(){
+ if(answerChecked)return;
+ const input=document.getElementById('course-answer'),msg=document.getElementById('result-msg');
+ if(!input||!input.value.trim()){msg.textContent='Введи ответ.';msg.className='incorrect-text';if(input)input.focus();return;}
+ const correct=courseAnswerMatches(input.value,courseCurrentTask);
+ answerChecked=true;input.disabled=true;input.classList.toggle('cell-correct',correct);input.classList.toggle('cell-incorrect',!correct);
+ if(correct){correctCount++;msg.textContent='Верно. Задание выполнено.';msg.className='correct-text';}
+ else{msg.textContent='Пока неверно. Правильный ответ: '+(courseCurrentTask.type==='fraction'?courseFracText(courseCurrentTask.answer):courseCurrentTask.answer)+'.';msg.className='incorrect-text';}
+ document.getElementById('check-btn').style.display='none';document.getElementById('next-btn').style.display='flex';document.getElementById('correct-counter').textContent=correctCount;
+}
+const courseGuidePages=[
+{title:'Натуральный ряд, ноль и запись чисел',body:'<p>Натуральные числа: 1, 2, 3, ... Нуль рассматривается отдельно. В записи числа каждая цифра занимает свой разряд: единицы, десятки, сотни, тысячи и далее.</p><div class="guide-example">50 307 = 50 000 + 300 + 7.</div><p>Нули сохраняют пустые разряды, поэтому их нельзя пропускать при записи числа.</p>'},
+{title:'Римская нумерация',body:'<p>Основные знаки: I = 1, V = 5, X = 10, L = 50, C = 100, D = 500, M = 1000. Обычно значения складывают. В парах IV, IX, XL, XC, CD, CM меньший знак перед большим означает вычитание.</p><div class="guide-example">XXIV = 10 + 10 + 4 = 24.</div><p>Нельзя произвольно вычитать любой меньший знак из большего.</p>'},
+{title:'Координатный луч и сравнение',body:'<p>На луче отметь начало 0, направление и единичный отрезок. Правее расположено большее число. Для натуральных чисел сначала сравни количество цифр, затем сами цифры слева направо.</p><div class="guide-example">7 правее 4; 10 002 > 9 999.</div>'},
+{title:'Округление натуральных чисел',body:'<p>Выбери разряд и посмотри на первую цифру справа от него. Если это 0–4, оставь выбранную цифру. Если 5–9, увеличь её на единицу. Все младшие разряды замени нулями.</p><div class="guide-example">47 650 до тысяч = 48 000.</div>'},
+{title:'Сложение и вычитание натуральных чисел',body:'<p>Записывай одинаковые разряды друг под другом. Сложение выполняй справа налево с переносом десятка. При вычитании при необходимости занимай единицу старшего разряда.</p><div class="guide-example">508 − 279 = 229. Проверка: 229 + 279 = 508.</div><p>В неотрицательных целых числах для a − b требуется a ≥ b.</p>'},
+{title:'Умножение и деление',body:'<p>При умножении столбиком вычисляй частичные произведения с разрядным сдвигом. При делении уголком повторяй шаги: неполное делимое, цифра частного, умножение, вычитание, снос следующей цифры.</p><div class="guide-example">234 × 12 = 2808; 936 : 4 = 234.</div><p>Нули внутри частного нельзя терять. На нуль делить нельзя.</p>'},
+{title:'Проверка действий и неизвестный компонент',body:'<p>Сложение проверяй вычитанием, вычитание — сложением, умножение — делением на ненулевой множитель, деление — умножением.</p><div class="guide-example">x + 27 = 63 → x = 36. 80 − x = 23 → x = 57.</div><p>После нахождения неизвестного подставь ответ в исходное равенство.</p>'},
+{title:'Свойства действий и буквенные выражения',body:'<p>Переместительное свойство: a + b = b + a и a × b = b × a. Сочетательное свойство позволяет менять группировку. Распределительное: a × (b + c) = a × b + a × c.</p><div class="guide-example">25 × 17 × 4 = (25 × 4) × 17 = 1700.</div><p>Вычитание и деление не обладают переместительным свойством.</p>'},
+{title:'Делители, кратные, простые числа',body:'<p>Делитель делит число без остатка. Кратное получается умножением числа на целое число. Простое натуральное число больше 1 имеет ровно два положительных делителя, составное — больше двух.</p><div class="guide-example">Делители 12: 1, 2, 3, 4, 6, 12. 60 = 2 × 2 × 3 × 5.</div><p>Число 1 не является ни простым, ни составным.</p>'},
+{title:'Признаки делимости',body:'<p>На 2 делятся числа с последней чётной цифрой; на 5 — с последней цифрой 0 или 5; на 10 — с последней цифрой 0. На 3 и 9 число делится, если сумма его цифр делится соответственно на 3 или 9.</p><div class="guide-example">У 234 сумма цифр 9, поэтому число делится на 3 и 9.</div>'},
+{title:'Деление с остатком',body:'<p>Деление с остатком записывают так: a = b × q + r, где b > 0 и 0 ≤ r < b.</p><div class="guide-example">47 : 6 = 7 (остаток 5), потому что 6 × 7 + 5 = 47.</div><p>Остаток всегда меньше делителя.</p>'},
+{title:'Степень и порядок действий',body:'<p>aⁿ — произведение n одинаковых множителей a. Сначала выполняют действия в скобках, затем степени, потом умножение и деление слева направо, затем сложение и вычитание слева направо.</p><div class="guide-example">3² + 24 : 6 × 2 = 9 + 4 × 2 = 17.</div>'},
+{title:'Прикидка результата',body:'<p>Перед точным вычислением замени числа близкими удобными значениями и оцени порядок результата. Затем сравни оценку с точным ответом.</p><div class="guide-example">198 × 51 ≈ 200 × 50 = 10 000. Точный ответ 10 098 выглядит правдоподобно.</div><p>Прикидка не заменяет точный ответ, если требуется точность.</p>'},
+{title:'Доля, обыкновенная дробь и числовой луч',body:'<p>Знаменатель показывает, на сколько равных частей разделено целое; числитель — сколько частей взято. Чтобы отметить дробь на луче, раздели единичный отрезок на равные части и отсчитай нужное количество.</p><div class="guide-example">3/5 — три пятых; эта точка находится между 0 и 1.</div>'},
+{title:'Правильные, неправильные и смешанные дроби',body:'<p>У правильной дроби числитель меньше знаменателя. У неправильной — не меньше знаменателя. Чтобы перевести смешанное число в неправильную дробь, умножь целую часть на знаменатель и прибавь числитель.</p><div class="guide-example">2 3/5 = 13/5; 17/4 = 4 1/4.</div>'},
+{title:'Основное свойство и сокращение дробей',body:'<p>Умножение или деление числителя и знаменателя на одно и то же ненулевое число не меняет значение дроби. Сокращая дробь, дели обе части на общий делитель.</p><div class="guide-example">18/24 = 3/4; 2/3 = 8/12.</div><p>Нельзя сокращать только числитель или только знаменатель.</p>'},
+{title:'Сравнение дробей',body:'<p>При одинаковых знаменателях больше дробь с большим числителем. В остальных случаях приведи дроби к общему знаменателю.</p><div class="guide-example">2/3 = 8/12, 3/4 = 9/12, значит 2/3 < 3/4.</div><p>При одинаковом числителе и положительных знаменателях больше дробь с меньшим знаменателем.</p>'},
+{title:'Сложение и вычитание дробей',body:'<p>Приведи дроби к общему знаменателю, выполни действие с числителями, знаменатель сохрани. Затем сократи результат и при необходимости выдели целую часть.</p><div class="guide-example">1/3 + 1/4 = 4/12 + 3/12 = 7/12.</div><p>Знаменатели складывать или вычитать нельзя.</p>'},
+{title:'Действия со смешанными числами',body:'<p>Надёжный способ: переведи смешанные числа в неправильные дроби, выполни действие и выдели целую часть.</p><div class="guide-example">2 1/3 − 1 5/6 = 7/3 − 11/6 = 1/2.</div><p>Так проще избежать ошибки при заимствовании целой единицы.</p>'},
+{title:'Умножение дробей',body:'<p>Перемножь числители и отдельно знаменатели. Перед умножением можно сократить общий множитель числителя и знаменателя.</p><div class="guide-example">2/3 × 9/10 = 18/30 = 3/5.</div><p>Приводить дроби к общему знаменателю перед умножением не требуется.</p>'},
+{title:'Деление дробей и обратные числа',body:'<p>Чтобы разделить на ненулевую дробь, умножь на обратную ей. Смешанные числа сначала переведи в неправильные дроби.</p><div class="guide-example">3/4 : 2/5 = 3/4 × 5/2 = 15/8.</div><p>Переворачивают делитель, а не делимое. У нуля нет обратного числа.</p>'},
+{title:'Часть от целого и целое по части',body:'<p>Чтобы найти часть от целого, умножь целое на соответствующую дробь. Чтобы найти целое по известной части, раздели известную часть на дробь.</p><div class="guide-example">3/5 от 40 = 40 × 3/5 = 24. Если 24 — это 3/5 числа, число равно 40.</div>'},
+{title:'Десятичная запись',body:'<p>После запятой идут десятые, сотые, тысячные и далее. Чтобы перевести десятичную дробь в обыкновенную, убери запятую и запиши число над 10, 100, 1000 и так далее по числу знаков после запятой. Затем сократи.</p><div class="guide-example">2,35 = 235/100 = 47/20; 0,4 = 0,40.</div>'},
+{title:'Сравнение и округление десятичных дробей',body:'<p>Сравни целые части, затем десятые, сотые и далее. Для удобства можно дописать справа нули. Округляй по следующей цифре: 0–4 оставь, 5–9 увеличь.</p><div class="guide-example">0,7 > 0,65, так как 0,70 > 0,65. 3,476 до сотых = 3,48.</div>'},
+{title:'Сложение и вычитание десятичных дробей',body:'<p>Запиши запятую под запятой, при необходимости допиши нули и выполняй действие по разрядам.</p><div class="guide-example">4,7 + 0,38 = 4,70 + 0,38 = 5,08. 5 − 2,36 = 2,64.</div><p>Выравнивай запятые, а не правые края записи.</p>'},
+{title:'Умножение десятичных дробей',body:'<p>Умножь числа как целые. В результате отдели справа столько десятичных знаков, сколько их было в обоих множителях вместе.</p><div class="guide-example">1,2 × 0,35: 12 × 35 = 420, всего три знака, ответ 0,420 = 0,42.</div>'},
+{title:'Деление десятичных дробей',body:'<p>При делении на десятичную дробь перенеси запятую в делимом и делителе на одинаковое число позиций, чтобы делитель стал целым.</p><div class="guide-example">4,68 : 0,6 = 46,8 : 6 = 7,8.</div><p>Перенос запятой только в делителе меняет ответ.</p>'},
+{title:'Умножение и деление на 10, 100 и 1000',body:'<p>При умножении перенеси запятую вправо на 1, 2 или 3 позиции. При делении — влево. Если цифр не хватает, допиши нули.</p><div class="guide-example">0,48 × 100 = 48; 7,2 : 100 = 0,072.</div>'},
+{title:'Точка, прямая, луч, отрезок и ломаная',body:'<p>Отрезок имеет два конца, луч имеет начало и направление, прямая не ограничена. Длина ломаной — сумма длин всех её звеньев.</p><div class="guide-example">Звенья 2 см, 3 см и 1,7 см дают 6,7 см.</div><p>Измеряй линейкой от нулевой отметки.</p>'},
+{title:'Углы и транспортир',body:'<p>Прямой угол равен 90°, острый меньше 90°, тупой больше 90°, но меньше 180°, развёрнутый равен 180°. Центр транспортира совмести с вершиной, нулевую линию — со стороной.</p><div class="guide-example">Для построения угла 60° отметь 60° на нужной шкале и проведи второй луч.</div>'},
+{title:'Многоугольники и периметр',body:'<p>Периметр — сумма длин всех сторон многоугольника. Для прямоугольника P = 2 × (a + b), для квадрата P = 4 × a.</p><div class="guide-example">При сторонах 7 см и 3 см периметр прямоугольника равен 20 см.</div><p>Периметр измеряется в единицах длины.</p>'},
+{title:'Окружность и круг',body:'<p>Окружность — граница, круг включает внутреннюю область. Радиус идёт от центра к окружности. Диаметр проходит через центр и равен двум радиусам.</p><div class="guide-example">Если радиус 3 см, диаметр 6 см.</div>'},
+{title:'Равенство и построение фигур',body:'<p>Равные фигуры можно совместить наложением. У прямоугольника все углы прямые, противоположные стороны равны. У квадрата дополнительно равны все стороны.</p><div class="guide-example">На клетчатой бумаге считай промежутки между линиями, а не сами линии.</div>'},
+{title:'Площадь прямоугольника и составной фигуры',body:'<p>Для прямоугольника S = a × b, для квадрата S = a². Составную фигуру разбей на прямоугольники без перекрытий или вычти вырез из большого прямоугольника.</p><div class="guide-example">Из 8 × 5 см вырезали 2 × 3 см: S = 40 − 6 = 34 см².</div>'},
+{title:'Единицы величин',body:'<p>1 м = 100 см; 1 км = 1000 м; 1 кг = 1000 г; 1 ч = 60 мин; 1 мин = 60 с. Для площади коэффициент перехода возводится в квадрат, для объёма — в куб.</p><div class="guide-example">1 м² = 10 000 см²; 1 м³ = 1 000 000 см³; 1,5 ч = 90 мин.</div>'},
+{title:'Параллелепипед, куб и развёртки',body:'<p>У прямоугольного параллелепипеда 6 граней, 12 рёбер и 8 вершин. Грани — прямоугольники. У куба все рёбра равны, грани — квадраты.</p><p>Развёртку проверь мысленным или бумажным складыванием: грани не должны перекрываться.</p>'},
+{title:'Объём',body:'<p>Объём прямоугольного параллелепипеда V = a × b × c, куба V = a³. Все измерения должны быть выражены в одной единице.</p><div class="guide-example">Коробка 4 × 3 × 2 см имеет объём 24 см³.</div><p>Объём измеряется в кубических единицах.</p>'},
+{title:'Универсальная схема текстовой задачи',body:'<p>Прочитай условие, выпиши данные с единицами, выдели вопрос, нарисуй схему или таблицу, составь план, выполни действия и проверь смысл ответа.</p><div class="guide-example">В 3 коробках по 8 тетрадей и ещё 5 отдельно: 3 × 8 + 5 = 29 тетрадей.</div><p>«На 5 больше» означает прибавить 5, а «в 5 раз больше» — умножить на 5.</p>'},
+{title:'Скорость, время и расстояние',body:'<p>При постоянной скорости: s = v × t, v = s : t, t = s : v. Единицы должны совпадать. При встречном движении скорости сближения складываются, при движении в одном направлении — вычитаются.</p><div class="guide-example">60 км/ч за 2,5 ч: путь 150 км.</div>'},
+{title:'Цена, количество и стоимость',body:'<p>Стоимость = цена за единицу × количество. Цена = стоимость : количество. Количество = стоимость : цена.</p><div class="guide-example">3 тетради по 40 рублей и ручка за 25 рублей: 3 × 40 + 25 = 145 рублей.</div><p>Цена одной вещи и стоимость покупки — разные величины.</p>'},
+{title:'Таблицы и столбчатые диаграммы',body:'<p>Прочитай названия строк, столбцов, осей и единицы. Проверь цену деления. Для построения выбери единый масштаб, подпиши оси и делай столбцы равной ширины.</p><div class="guide-example">Если одно деление означает 2 книги, 5 делений означают 10 книг.</div>'},
+{title:'Логические задачи и перебор',body:'<p>Выдели ограничения, выбери порядок перебора, перечисляй варианты систематически и исключай неподходящие. Проверь, что варианты не повторяются и ни один не пропущен.</p><div class="guide-example">Из цифр 1, 2, 3 без повторения можно составить 12, 13, 21, 23, 31, 32 — всего 6 чисел.</div>'}
+];
+guidePages.push(...courseGuidePages);
 
 function renderGuide(){
  const p=guidePages[guideIndex];document.getElementById('guide-title').textContent=p.title;
