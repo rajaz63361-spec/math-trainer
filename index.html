@@ -1330,10 +1330,11 @@ const courseGuidePages=[
 {title:'Таблицы и столбчатые диаграммы',body:'<p>Прочитай названия строк, столбцов, осей и единицы. Проверь цену деления. Для построения выбери единый масштаб, подпиши оси и делай столбцы равной ширины.</p><div class="guide-example">Если одно деление означает 2 книги, 5 делений означают 10 книг.</div>'},
 {title:'Логические задачи и перебор',body:'<p>Выдели ограничения, выбери порядок перебора, перечисляй варианты систематически и исключай неподходящие. Проверь, что варианты не повторяются и ни один не пропущен.</p><div class="guide-example">Из цифр 1, 2, 3 без повторения можно составить 12, 13, 21, 23, 31, 32 — всего 6 чисел.</div>'}
 ];
+courseGuidePages.forEach((page,index)=>{page.group=index<13?'НАТУРАЛЬНЫЕ ЧИСЛА':index<28?'ОБЫКНОВЕННЫЕ И ДЕСЯТИЧНЫЕ ДРОБИ':index<37?'ГЕОМЕТРИЯ И ИЗМЕРЕНИЯ':'ЗАДАЧИ И ДАННЫЕ';});
 guidePages.push(...courseGuidePages);
 
 function renderGuide(){
- const p=guidePages[guideIndex];document.getElementById('guide-title').textContent=p.title;
+ const p=guidePages[guideIndex];document.querySelector('.guide-kicker').textContent=p.group||'СПРАВОЧНИК ПО МАТЕМАТИКЕ';document.getElementById('guide-title').textContent=p.title;
  document.getElementById('guide-content').innerHTML=p.body;
  document.getElementById('guide-page-count').textContent=(guideIndex+1)+' / '+guidePages.length;
  document.getElementById('guide-prev').disabled=guideIndex===0;
